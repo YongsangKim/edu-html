@@ -1,47 +1,54 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>목차</title>
-    <link rel="stylesheet" href="../resources/css/common.css">
-    <style>
-        main{position:absolute;left:0;top:120px;width:1920px;height:960px;background:url('img/sa_bg.png') no-repeat}
-        .sa-home a:nth-child(1){position:absolute;left:0;top:330px}
-        .sa-home a:nth-child(2){position:absolute;left:660px;top:40px}
-        .sa-home a:nth-child(3){position:absolute;left:1200px;top:330px}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>목차</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<style>
+.stage > main{background:url('../sa/img/sa_bg.png') no-repeat}
+.sa-home a:nth-child(1){position:absolute;left:0;top:330px}
+.sa-home a:nth-child(2){position:absolute;left:660px;top:40px}
+.sa-home a:nth-child(3){position:absolute;left:1200px;top:330px}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main>
-            <div class="sa-home">
-                <a href="gate01.html" class="js-nav-effect">
-                    <img src="img/sa_item_01.png" data-src-alt="img/sa_item_01_on.png" data-src-over="img/sa_item_01_over.png" data-sound="sound/click.mp3" class="js-img-swap js-sfx" alt="">
-                </a>
-                <a href="gate02.html" class="js-nav-effect">
-                    <img src="img/sa_item_02.png" data-src-alt="img/sa_item_02_on.png" data-src-over="img/sa_item_02_over.png" data-sound="sound/click.mp3" class="js-img-swap js-sfx" alt="">
-                </a>
-                <a href="gate03.html" class="js-nav-effect">
-                    <img src="img/sa_item_03.png" data-src-alt="img/sa_item_03_on.png" data-src-over="img/sa_item_03_over.png" data-sound="sound/click.mp3" class="js-img-swap js-sfx" alt="">
-                </a>
-            </div>
-        </main>
-        <!-- <footer></footer> -->
-      </div>
-    </div>
-
-
-
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-
-  <script src="../resources/js/header.js" data-title="목차" data-no-next></script>
-  <script src="../resources/js/toc.js"></script>
-  <script src="../resources/js/common.js"></script>
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'skeleton', subject: 'sa', title: '목차', noNext: true };
+</script>
+<script src="../resources/js/toc-data-sa.js"></script>
+<script src="../resources/js/core.js"></script>
+<script>
+Templates.skeleton = function (page, main, core) {
+  var box = core.el('div', 'sa-home');
+  [
+    { href: 'gate01.html', n: '01' },
+    { href: 'gate02.html', n: '02' },
+    { href: 'gate03.html', n: '03' }
+  ].forEach(function (it) {
+    var a = core.el('a', 'js-nav-effect');
+    a.href = it.href;
+    var base = core.src('img/sa_item_' + it.n + '.png');
+    var over = core.src('img/sa_item_' + it.n + '_over.png');
+    var on = core.src('img/sa_item_' + it.n + '_on.png');
+    var img = core.el('img');
+    img.src = base;
+    img.alt = '';
+    [over, on].forEach(function (u) { new Image().src = u; });
+    a.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') img.src = over; });
+    a.addEventListener('pointerleave', function () { img.src = base; });
+    a.addEventListener('pointerdown', function () { img.src = on; });
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      core.go(it.href);
+    });
+    a.appendChild(img);
+    box.appendChild(a);
+  });
+  main.appendChild(box);
+};
+</script>
 </body>
 </html>

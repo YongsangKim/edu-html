@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI의 실수를 직접 확인하고 수정하기</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/parts/kbd-cj.css">
+<link rel="stylesheet" href="../resources/css/apps/gemini.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.steps-pcard{white-space:normal;padding:0 26px;font-size:var(--fs-44);line-height:1.2;letter-spacing:-0.05em;word-break:keep-all}
+.steps-pcard.is-short{font-size:var(--fs-52);padding:0 20px}
+.p11-cmp{position:absolute;left:700px;top:60px;width:1180px;height:690px;box-sizing:border-box;padding:40px 30px;border-radius:20px;background:var(--c-primary);display:flex;gap:28px}
+.p11-cmp.is-off{display:none}
+.p11-cmp>div{flex:1 1 0;height:100%;box-sizing:border-box;padding:22px 26px;border:solid 6px var(--c-ink);border-radius:24px;background:var(--c-white);box-shadow:0 8px 0 0 color-mix(in srgb,var(--c-head-1) 35%,transparent);font-family:var(--ff-body);font-size:22px;line-height:1.5;color:var(--c-ink);overflow:hidden}
+.p11-cmp h4{margin:0 0 14px;font-family:var(--ff-title);font-size:var(--fs-52);font-weight:400;letter-spacing:-0.05em;color:var(--c-purple);text-align:center}
+.p11-md{position:absolute;inset:0;z-index:130;background:color-mix(in srgb,var(--c-ink) 60%,transparent)}
+.p11-md.is-off{display:none}
+.p11-md-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1141px;box-sizing:border-box;overflow:hidden;background:var(--c-gray-1);padding:50px;border:solid 6px var(--c-purple);border-radius:36px;box-shadow:0 12px 0 0 color-mix(in srgb,var(--c-purple) 35%,transparent)}
+.p11-md-panel .pic{display:block;width:100%;height:auto}
+.p11-md-x{position:absolute;right:26px;top:26px;width:80px;height:80px;border:solid 5px var(--c-purple);border-radius:50%;background:var(--c-white);cursor:pointer;z-index:3;padding:0}
+.p11-md-x:before,.p11-md-x:after{content:'';position:absolute;left:14px;top:32px;width:44px;height:6px;border-radius:3px;background:var(--c-purple);transform:rotate(45deg)}
+.p11-md-x:after{transform:rotate(-45deg)}
+.p11-md-x:hover{border-color:var(--c-violet)}
+.p11-md-x:hover:before,.p11-md-x:hover:after{background:var(--c-violet)}
+.p11-md-x:active{border-color:var(--c-orchid)}
+.p11-md-x:active:before,.p11-md-x:active:after{background:var(--c-orchid)}
+main.is-hide-phone .phone-frame{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var Q1 = '우리나라에서 가장 큰 재산 피해를 준 태풍의 이름과 발생 연도를 알려 줘.';
+  var A1 = '우리나라에서 가장 큰 재산 피해를 준 태풍은 2025년에 발생한 태풍 ‘갤럭시’입니다.';
+  var Q2 = '기상청 자료를 확인해 보니 2025년에 태풍 갤럭시는 발생하지 않았어. 기상청의 실제 기록을 바탕으로 우리나라에서 가장 큰 재산 피해를 준 태풍의 이름과 발생 연도를 정확하게 다시 알려 줘.';
+  var A2 = '기상청 통계 및 재난 연보 기록에 따른 우리나라 역대 가장 큰 재산 피해 및 인명 피해를 준 태풍의 이름과 발생 연도는 다음과 같습니다.';
+  var A2L = [
+    '<b>발생 연도: 2002년</b> (8월 23일 북서태평양 발생, 8월 31일~9월 1일 한반도 상륙)',
+    '<b>재산 피해액: 5조 1,479</b>억 원 (대한민국 기상관측 이래 역대 1위)',
+    '<b>특징:</b> 느린 이동 속도로 한반도를 관통하며 강릉 지역에 하루 동안 870.5mm라는 전무후무한 기록적인 폭우를 내렸습니다.'
+  ];
+  var S1 = '태풍 갤럭시', S2 = '가장 피해를 많이 준 태풍';
+  var SRC = '<span class="gc-answer-src">출처 확인하기</span>';
+  var SRC2 = '<span class="gc-src-tag"><img src="../gwa/04/img/p11_kma.png" alt="">기상청</span>';
+  var ans1Html = '<p>' + A1 + '</p>' + SRC;
+  var ans2Html = '<p>' + A2 + ' ' + SRC2 + '</p><div class="gc-ah">역대 가장 큰 재산 피해: 태풍 ‘루사 (RUSA)’</div><ul class="gc-list">' + A2L.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
+
+  window.PAGE = {
+    type: 'steps',
+    subject: 'gwa',
+    title: 'AI의 실수를 직접 확인하고 수정하기',
+    next: '../gwa/04/page12.html',
+    phone: {
+      app: 'gemini',
+      dark: true,
+      time: '17:58',
+      hasExtras: true,
+      googleIcon: '../gwa/04/img/p11_google.png',
+      ggNoneQuery: S1,
+      ggListQuery: S2,
+      newsImgPrefix: '../gwa/04/img/p11_news',
+      news: [
+        'OO뉴스|우리나라에 가장 큰 재산 피해를 준 태풍, 2002년 ‘루사’',
+        'OO신문|2002년 태풍 ‘루사’, 재산 피해 5조원 넘어',
+        'OO일보|우리나라에 큰 피해를 남긴 2002년 태풍 ‘루사’',
+        'OO뉴스|기상청 기록으로 살펴보는 2002년 태풍 ‘루사’',
+        'OO신문|2002년 태풍 ‘루사’는 얼마나 큰 피해를 남겼을까?'
+      ]
+    },
+    guide: { char: { x: 10 }, bubble: { bottom: 640 } },
+    finger: { flat: ['rcGoogle', 'rcGem'] },
+    btns: {
+      q1: { label: Q1, x: 1253, y: 370, w: 595, h: 220, cls: 'steps-pcard' },
+      s1: { label: S1, x: 1253, y: 430, w: 595, h: 100, cls: 'steps-pcard is-short' },
+      s2: { label: S2, x: 1253, y: 430, w: 595, h: 100, cls: 'steps-pcard is-short' },
+      q2: { label: Q2, x: 1253, y: 252, w: 595, h: 455, cls: 'steps-pcard' },
+      ref: { label: '자료 확인하기', x: 968, y: 823, w: 440, cls: 'is-start' },
+      next: { label: '다음', x: 1453, y: 823, cls: 'is-start' }
+    },
+    finish: {
+      pages: [
+        { text: 'AI가 만든 그림과 글의 실수를 찾아 수정했어요! 이제 퀴즈를 풀며 배운 내용을 확인해볼까요?', btn: '다음' }
+      ]
+    },
+    state: {},
+    steps: [
+      { say: '입력창에 입력해보세요.', pose: 'main_point', screen: 'chat', btn: 'q1', chat: { kb: true } },
+      { say: '전송 버튼을 눌러,<br>Gemini에게 물어볼까요?', pose: 'main_point', screen: 'chat', hit: 'send', chat: { kb: true, input: Q1, sendHit: 'send' } },
+      { say: 'AI가 답변을 생성하고 있어요.', pose: 'main', screen: 'chat', auto: 3000, chat: { talk: true, wait: true, log: [{ role: 'me', text: Q1 }, { think: true }] } },
+      { say: 'AI가 답변을 생성했어요!', pose: 'smile_point', screen: 'chat', bubbleNext: true, chat: { talk: true, log: [{ role: 'me', text: Q1 }, { html: ans1Html }] } },
+      { say: '그런데 이 정보가 정말 사실 일까요? AI가 어떤 자료를 참고했는지 확인해 보아요.', pose: 'main_point', size: 'medium', screen: 'chat', hit: 'src', chat: { talk: true, srcHit: 'src', log: [{ role: 'me', text: Q1 }, { html: ans1Html }] } },
+      { say: 'AI가 알려 준 인터넷 주소로 들어갔는데 자료를 찾을 수<br>없어요!', pose: 'main_point', size: 'medium', screen: 'chrome', bubbleNext: 'other' },
+      { say: '인터넷에 검색해 볼까요?', pose: 'main_point', screen: 'chrome', navHit: 'nav', hit: 'nav' },
+      { say: '인터넷에 검색해 볼까요?', pose: 'main_point', screen: 'rc', rc: 'google', hit: 'rcGoogle' },
+      { say: '인터넷에 검색해 볼까요?', pose: 'main_point', screen: 'gg', g: 'home', hit: 'ggBar' },
+      { say: '입력창에 입력해보세요.', pose: 'main_point', screen: 'gg', g: 'search', btn: 's1' },
+      { say: '전송 버튼을 클릭해요.', pose: 'main_point', screen: 'gg', g: 'search', ggTyped: S1, btn: 's1', hit: 'go' },
+      { say: '태풍 갤럭시에 대한 자료를 찾을 수<br>없어요!', pose: 'main_point', screen: 'gg', g: 'none', bubbleNext: true },
+      { say: '‘가장 피해를 많이 준 태풍’으로 다시 검색해 볼까요?', pose: 'wink_point', screen: 'gg', g: 'search', btn: 's2' },
+      { say: '전송 버튼을 클릭해요.', pose: 'main_point', screen: 'gg', g: 'search', ggTyped: S2, hit: 'go' },
+      { say: '기상청 자료를 확인해 보니 태풍 갤럭시는 실제로 존재하지 않는<br>태풍이에요.', pose: 'smile_point', screen: 'gg', g: 'list', bubbleNext: true },
+      { say: 'AI가 잘못된 정보를 만들어 낸 거예요. 정확한 자료를 바탕으로 다시 질문해 볼까요?', pose: 'main_point', size: 'medium', screen: 'gg', g: 'list', navHit: 'nav', hit: 'nav' },
+      { say: 'Google Gemini로 다시 이동해요.', pose: 'main_point', screen: 'rc', rc: 'gem', hit: 'rcGem' },
+      { say: '입력창에 입력해보세요.', pose: 'main_point', screen: 'chat', btn: 'q2', chat: { kb: true, talk: true, log: [{ role: 'me', text: Q1 }, { html: ans1Html }] } },
+      { say: '전송 버튼을 눌러,<br>Gemini에게 물어볼까요?', pose: 'main_point', screen: 'chat', hit: 'send', chat: { kb: true, talk: true, input: Q2, sendHit: 'send', log: [{ role: 'me', text: Q1 }, { html: ans1Html }] } },
+      { say: 'AI가 답변을 생성하고 있어요.', pose: 'main', screen: 'chat', auto: 3000, chat: { talk: true, wait: true, log: [{ role: 'me', text: Q2 }, { think: true }] } },
+      { say: 'AI가 답변을 생성했어요!', pose: 'smile_point', screen: 'chat', bubbleNext: true, chat: { talk: true, log: [{ role: 'me', text: Q2 }, { html: ans2Html }] } },
+      { say: '이번에는 실제 자료에 맞게 답변이 수정되었네요!', pose: 'smile_present', screen: 'chat', compare: true, btn: ['ref', 'next'], btnLate: true, finish: true }
+    ],
+    finger: { beside: false },
+    fg: { send: [22, -5], src: [0, 0], nav: [30, -20], rcGoogle: [0, 0], rcGem: [0, 0], ggBar: [0, 0], go: [0, 0] },
+    hot: { send: [0, 0, 0, 0], src: [0, 0, 0, 0], nav: [-10, -10, 20, 20, 10], rcGoogle: [0, 0, 0, 0], rcGem: [0, 0, 0, 0], ggBar: [0, 0, 0, 0], go: [10, -2, -8, 4] },
+    hooks: (function () {
+      var stopType = null;
+      var cmpEl, newsEl, bubbleEl;
+      var FINAL = [
+        ['이번에는 실제 자료에 맞게 답변이 수정되었네요!', 'smile_present'],
+        ['AI에게 정확한 자료를 알려 주고 구체적으로 질문하면 잘못된 정보를 수정하는 데 도움이 돼요.', 'main_point'],
+        ['수정된 답변도 실제 자료와 비교하여 확인하는 것을 잊지 마세요!', 'wink_point']
+      ];
+      function setBubbleNext(c, onClick) {
+        bubbleEl.classList.add('has-next');
+        var old = bubbleEl.querySelector('.card-btn');
+        if (old) old.remove();
+        var b = c.core.el('button', 'card-btn is-popup', '다음');
+        b.type = 'button';
+        b.addEventListener('click', function () { c.core.playClick(); onClick(); });
+        bubbleEl.appendChild(b);
+      }
+      return {
+        init: function (c) {
+          bubbleEl = c.main.querySelector('.guide-bubble');
+          c.main.insertAdjacentHTML('beforeend',
+            '<div class="p11-cmp is-off"><div><h4>환각 답변</h4><span>' + A1 + '</span></div><div><h4>수정 답변</h4><div>' + ans2Html + '</div></div></div>' +
+            '<div class="p11-md is-off"><div class="p11-md-panel"><img class="pic" src="../gwa/04/img/p11_data.jpg" alt=""><button type="button" class="p11-md-x" aria-label="닫기"></button></div></div>');
+          cmpEl = c.main.querySelector('.p11-cmp');
+          newsEl = c.main.querySelector('.p11-md');
+          newsEl.querySelector('.p11-md-x').addEventListener('click', function () {
+            c.core.playClick();
+            newsEl.classList.add('is-off');
+          });
+        },
+        onEnter: function (step, c) {
+          if (stopType) { stopType(); stopType = null; }
+          bubbleEl.classList.remove('has-next');
+          cmpEl.classList.add('is-off');
+          newsEl.classList.add('is-off');
+          c.main.classList.remove('is-hide-phone');
+          if (step.compare) {
+            c.main.classList.add('is-hide-phone');
+            cmpEl.classList.remove('is-off');
+            c.btns.ref.classList.remove('is-off');
+            var fi = 0;
+            function advFinal() {
+              fi += 1;
+              if (fi >= FINAL.length - 1) {
+                c.say(FINAL[fi][0], FINAL[fi][1]);
+                bubbleEl.classList.remove('has-next');
+                c.btns.next.classList.remove('is-off');
+              } else {
+                c.say(FINAL[fi][0], FINAL[fi][1]);
+                setBubbleNext(c, advFinal);
+              }
+            }
+            setBubbleNext(c, advFinal);
+            return;
+          }
+          if (step.bubbleNext === 'other') {
+            setBubbleNext(c, function () {
+              c.say('다른 믿을 만한 자료에서도 확인해 볼까요?', 'wink_point');
+              setBubbleNext(c, function () { c.advance(); });
+            });
+            return;
+          }
+          if (step.bubbleNext) {
+            setBubbleNext(c, function () { c.advance(); });
+          }
+        },
+        onBtn: function (k, c) {
+          if (k === 'ref') {
+            newsEl.classList.remove('is-off');
+            return true;
+          }
+          if (k === 'next') {
+            c.btns.ref.classList.add('is-off');
+            c.btns.next.classList.add('is-off');
+            c.finish();
+            return true;
+          }
+          var alive = c.alive();
+          c.btns[k].classList.add('is-off');
+          if (k === 'q1' || k === 'q2') {
+            var q = k === 'q1' ? Q1 : Q2;
+            stopType = c.core.typeText(c.app.refs.inputText, q, {
+              speed: 45,
+              clear: true,
+              onTick: function () {
+                c.app.refs.inputText.classList.remove('is-ph');
+                c.app.refs.input.classList.add('has-text');
+              },
+              onDone: function () { if (alive()) c.advance(); }
+            });
+            return true;
+          }
+          if (k === 's1' || k === 's2') {
+            var s = k === 's1' ? S1 : S2;
+            stopType = c.core.typeText(c.app.refs.ggTyped, s, {
+              speed: 90,
+              clear: true,
+              onTick: function () {
+                c.app.refs.ggIcons.style.visibility = 'hidden';
+                c.app.refs.ggBarSearch.classList.add('is-typed');
+              },
+              onDone: function () { if (alive()) c.advance(); }
+            });
+            return true;
+          }
+          return false;
+        }
+      };
+    })()
+  };
+})();
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/parts/kbd-cj.js"></script>
+<script src="../resources/js/apps/gemini.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

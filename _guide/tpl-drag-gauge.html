@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>끌어 놓기 게이지 견본</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/gauge.css">
+<link rel="stylesheet" href="../resources/css/templates/drag.css">
+<style>
+.p02-gauge{left:62px;top:36px;width:757px;z-index:5}
+.drag-board.is-puzzle .drag-panel.is-puz{display:none}
+.drag-board.is-puzzle .drag-steps{left:0;top:0;width:1920px;height:960px;display:block;pointer-events:none}
+.drag-board.is-puzzle .drag-slot{position:absolute;border:dashed 5px var(--c-purple);border-radius:22px;background:color-mix(in srgb,var(--c-purple) 12%,transparent);transition:all .4s;pointer-events:auto}
+.drag-board.is-puzzle .drag-slot .pz-svg,
+.drag-board.is-puzzle .drag-slot .drag-pz-num,
+.drag-board.is-puzzle .drag-slot .drag-pz-label,
+.drag-board.is-puzzle .drag-slot .drag-pz-no{display:none}
+.drag-board.is-puzzle .drag-slot[data-id="mouth"]{left:888px;top:288px;width:82px;height:56px;border-color:var(--c-card-yellow-2);background:color-mix(in srgb,var(--c-card-yellow-1) 28%,transparent)}
+.drag-board.is-puzzle .drag-slot[data-id="stomach"]{left:938px;top:452px;width:88px;height:82px;border-color:var(--c-card-blue-1);background:color-mix(in srgb,var(--c-card-blue-1) 28%,transparent)}
+.drag-board.is-puzzle .drag-slot[data-id="intestine"]{left:888px;top:536px;width:150px;height:136px;border-color:var(--c-card-orange-2);background:color-mix(in srgb,var(--c-card-orange-1) 28%,transparent)}
+.drag-board.is-puzzle .drag-slot[data-filled]{border:solid 5px var(--c-ok);background:color-mix(in srgb,var(--c-ok) 30%,transparent);box-shadow:0 0 30px 8px color-mix(in srgb,var(--c-ok) 65%,transparent)}
+.drag-board.is-puzzle .drag-slot[data-filled] .drag-card{display:none}
+.drag-board.is-puzzle .drag-slot.is-over{outline:6px solid var(--c-yellow);outline-offset:-6px}
+.drag-board.is-puzzle .drag-slot.is-pickable{cursor:pointer;box-shadow:0 0 0 6px color-mix(in srgb,var(--c-yellow) 90%,transparent)}
+.drag-board.is-puzzle .drag-tray{left:1390px;top:117px;width:450px;height:554px;box-sizing:border-box;border-radius:30px;background:color-mix(in srgb,var(--c-white) 65%,transparent);border:solid 4px color-mix(in srgb,var(--c-white) 90%,transparent);display:block;padding:0}
+.drag-board.is-puzzle .drag-hold{position:absolute;left:55px;width:340px;height:150px}
+.drag-board.is-puzzle .drag-hold:nth-child(1){top:52px;z-index:9}
+.drag-board.is-puzzle .drag-hold:nth-child(2){top:202px;z-index:8}
+.drag-board.is-puzzle .drag-hold:nth-child(3){top:352px;z-index:7}
+.drag-board.is-puzzle .drag-card.is-puz{width:340px;height:150px;padding:4px 0 0;gap:18px;font-size:var(--fs-60);color:var(--c-ink);-webkit-text-stroke:8px var(--c-white);paint-order:stroke fill}
+.drag-board.is-puzzle .drag-card.is-puz .pz-svg{width:340px;height:178px;transform-origin:170px 75px;transition:transform .15s ease}
+.drag-board.is-puzzle .drag-card.is-puz.is-dragging .pz-svg,
+.drag-board.is-puzzle .drag-card.is-puz.is-dragging .p02-piece-in{transform:scale(.75)}
+.drag-board.is-puzzle .drag-card.is-puz.is-picked{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c-yellow) 95%,transparent)) drop-shadow(0 6px 0 color-mix(in srgb,var(--c-ink) 16%,transparent))}
+.p02-piece-in{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:18px;transition:transform .15s ease;pointer-events:none}
+.p02-piece-img{width:80px;height:80px;object-fit:contain;filter:drop-shadow(0 2px 4px color-mix(in srgb,var(--c-black) 15%,transparent))}
+.p02-icon{position:absolute;left:40px;top:710px;width:236px;height:236px;box-sizing:border-box;border-radius:50%;border:solid 6px var(--c-purple);background:var(--c-purple) url('../gwa/09/img/p02_aro_face.png') center bottom / contain no-repeat;box-shadow:0 12px 0 0 color-mix(in srgb,var(--c-purple) 18%,transparent);z-index:1}
+.p02-order{position:absolute;left:175px;top:755px;width:1210px;height:156px;box-sizing:border-box;padding:0 40px 0 120px;display:flex;align-items:center;margin:0;background:var(--c-white);border:solid 6px var(--c-purple);border-radius:78px;box-shadow:0 12px 0 0 color-mix(in srgb,var(--c-purple) 18%,transparent);font-family:var(--ff-title);font-size:var(--fs-48);line-height:1.15;color:var(--c-purple);letter-spacing:-0.05em;word-break:keep-all;text-align:left}
+.p02-order.is-hint{color:var(--c-accent)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/parts/gauge.js"></script>
+<script>
+var P = '../gwa/09/img/';
+var STEPS = [
+  { id: 'mouth', theme: 'yellow', text: '입', img: P + 'p15_mouth.png', ask: '음식이 가장 먼저 들어가는 곳은 어디일까?', wrongText: '음식은 가장 먼저 입으로 들어가요. 입 퍼즐을 찾아볼까요?', gauge: 30 },
+  { id: 'stomach', theme: 'blue', text: '위', img: P + 'p15_stomach.png', ask: '입에서 잘게 씹은 음식은 다음으로 어디에 도착할까?', wrongText: '입 다음에 음식이 도착하는 곳을 다시 찾아보세요!', gauge: 60 },
+  { id: 'intestine', theme: 'coral', text: '장', img: P + 'p15_intestine.png', ask: '위를 지난 음식은 마지막으로 어디로 이동할까?', wrongText: '음식은 입과 위를 지나 장으로 이동해요. 장 퍼즐을 찾아볼까요?', gauge: 100 }
+];
+var curStep = 0;
+var askEl = null;
+function showAsk(text, isHint) {
+  if (!askEl) return;
+  askEl.querySelector('span').textContent = text;
+  askEl.classList.toggle('is-hint', !!isHint);
+}
+window.PAGE = {
+  type: 'drag',
+  subject: 'gwa',
+  title: '차례대로 맞추는 몸속 퍼즐 게임',
+  layout: 'puzzle',
+  sequential: true,
+  slop: 75,
+  bg: P + 'p02_bg_full.jpg',
+  gauge: { cls: 'p02-gauge', value: 0 },
+  steps: STEPS,
+  onRound: function (i, board) {
+    curStep = 0;
+    var icon = Core.el('div', 'p02-icon');
+    askEl = Core.el('p', 'p02-order');
+    askEl.appendChild(Core.el('span'));
+    board.appendChild(icon);
+    board.appendChild(askEl);
+    showAsk(STEPS[0].ask, false);
+
+    var cards = Array.prototype.slice.call(board.querySelectorAll('.drag-card'));
+    var slots = Array.prototype.slice.call(board.querySelectorAll('.drag-slot'));
+    var picked = null;
+
+    cards.forEach(function (card) {
+      var st = STEPS.filter(function (s) { return s.id === card.dataset.id; })[0];
+      var span = card.querySelector('span');
+      var wrap = Core.el('div', 'p02-piece-in');
+      var img = Core.picture(st.img);
+      img.className = 'p02-piece-img';
+      wrap.appendChild(img);
+      if (span) wrap.appendChild(span);
+      card.appendChild(wrap);
+
+      var moved = false;
+      var sx = 0;
+      var sy = 0;
+      card.addEventListener('pointerdown', function (e) { moved = false; sx = e.clientX; sy = e.clientY; });
+      card.addEventListener('pointermove', function (e) { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) moved = true; });
+      card.addEventListener('click', function () {
+        if (moved || card.dataset.placed) return;
+        Core.playClick();
+        if (picked) picked.classList.remove('is-picked');
+        picked = picked === card ? null : card;
+        if (picked) picked.classList.add('is-picked');
+        slots.forEach(function (z) { z.classList.toggle('is-pickable', !!picked && !z.dataset.filled); });
+      });
+    });
+
+    slots.forEach(function (slot) {
+      slot.addEventListener('click', function () {
+        if (!picked || slot.dataset.filled) return;
+        var card = picked;
+        picked.classList.remove('is-picked');
+        picked = null;
+        slots.forEach(function (z) { z.classList.remove('is-pickable'); });
+        if (card.dataset.id === slot.dataset.id && card.dataset.id === STEPS[curStep].id) {
+          card.dataset.placed = '1';
+          slot.dataset.filled = '1';
+          slot.appendChild(card);
+          Core.play('drag');
+          slots.forEach(function (s) { s.classList.remove('is-now'); });
+          var nextSlot = slots.filter(function (s) { return !s.dataset.filled; })[0];
+          if (nextSlot) nextSlot.classList.add('is-now');
+          Core.gauge('.p02-gauge', STEPS[curStep].gauge);
+          curStep += 1;
+          if (curStep >= STEPS.length) {
+            setTimeout(function () { Core.play('correct'); }, 300);
+            setTimeout(function () { Core.go(window.PAGE.next, { silent: true }); }, 1800);
+          } else {
+            showAsk(STEPS[curStep].ask, false);
+          }
+        } else {
+          Core.play('wrong');
+          void card.offsetWidth;
+          card.classList.add('is-wrong');
+          showAsk(STEPS[curStep].hint || STEPS[curStep].wrongText, true);
+        }
+      });
+    });
+  },
+  onDrop: function (info) {
+    if (info.right) {
+      Core.gauge('.p02-gauge', STEPS[curStep].gauge);
+      curStep += 1;
+      if (curStep < STEPS.length) showAsk(STEPS[curStep].ask, false);
+    } else {
+      showAsk(STEPS[curStep].wrongText, true);
+    }
+  },
+  next: 'tokens.html'
+};
+</script>
+<script src="../resources/js/templates/drag.js"></script>
+</body>
+</html>

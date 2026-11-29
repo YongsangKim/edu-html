@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내가 모은 데이터로 AI에게 질문하기</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/parts/kbd-cj.css">
+<link rel="stylesheet" href="../resources/css/apps/notebook.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.p24-panel{position:absolute;left:1248px;top:156px;width:584px;height:656px;background:var(--c-ink);border-radius:28px;box-sizing:border-box;padding:28px 44px}
+.p24-panel.is-off{display:none}
+.p24-panel h3{margin:0 0 28px;text-align:center;font-family:var(--ff-title);font-size:var(--fs-52);font-weight:normal;color:var(--c-white);letter-spacing:-0.04em}
+.p24-opt.card-btn{display:block;width:100%;min-width:0;height:104px;margin:0 0 30px;padding:0;white-space:normal;font-size:var(--fs-44);line-height:1.3;word-break:keep-all}
+.p24-opt.is-first{height:auto;min-height:104px;padding:12px 14px;line-height:1.2}
+.p24-opt.is-selected{translate:0 8px;box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line);color:var(--c-orchid)}
+.p24-act.card-btn{position:absolute;right:1280px;top:222px;min-width:117px;height:62px;padding:0 10px;font-size:var(--fs-36);line-height:1;z-index:3}
+.p24-act.is-off{display:none}
+.p24-act.is-disabled{opacity:.4;pointer-events:none}
+.guide-bubble.has-act{padding-bottom:50px;font-size:var(--fs-44);text-align:left}
+.p25-again{width:395px;height:180px;font-size:var(--fs-70);line-height:1.15;padding:0 10px}
+.p25-next{width:395px;height:120px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'steps',
+  subject: 'gwa',
+  title: '내가 모은 데이터로 AI에게 질문하기',
+  next: '../gwa/01/page11.html',
+  phone: {
+    app: 'notebook',
+    dark: true,
+    time: '12:45',
+    imgBase: '../gwa/01/img/',
+    avatar: { bg: '#12a58a', label: '나' },
+    fabBottom: 50,
+    newHit: 'new',
+    textIcons: true,
+    shareIcon: 'src_icon_share.png',
+    imgTabs: true,
+    sheet: {
+      title: '다음에서 AI 오디오 오버뷰를 만드세요',
+      sub: '내 문서',
+      items: [
+        { icon: 'gn_src_file.png', label: '파일' },
+        { icon: 'gn_src_photo.png', label: '사진', hit: 'photo' },
+        { icon: 'gn_src_web.png', label: '웹사이트', hit: 'web' },
+        { icon: 'gn_src_text.png', label: '복사된 텍스트' },
+        { icon: 'gn_src_play.png', label: 'Google Play 북' },
+        { icon: 'gn_src_drive.png', label: 'Drive' }
+      ]
+    },
+    photos: [
+      { img: 'p13_photo_news1.png', ok: true, aria: '청소년 과학 체험 교실 뉴스' },
+      { img: 'p13_photo_news2.png', ok: false, aria: '강아지 사진' },
+      { img: 'p13_photo_news3.png', ok: true, aria: '깨끗한 바다 뉴스' },
+      { img: 'p13_photo_news4.png', ok: false, aria: '떡볶이 사진' },
+      { img: 'p13_photo_news5.png', ok: true, aria: '오늘 전국 날씨 뉴스' },
+      { img: 'p13_photo_news6.png', ok: false, aria: '야경 사진' }
+    ],
+    chatTitle: '내가 모은 데이터로 AI에게 질문하기',
+    summaryHtml: '제시된 자료들은 <b>대한민국의 최신 기상 정보</b>를 상세히 다루며, 전반적인 기온 변화와 강수 전망을 설명합니다. 중부 지방은 <b>낮 기온이 30도 미만</b>으로 떨어지며 더위가 다소 주춤하겠으나, 남부 지방은 <b>폭염 특보</b>와 함께 습도 높은 무더위가 지속될 것으로 보입니다. 대기 불안정으로 인해 충청과 남부, 제주도 등 여러 지역에 <b>강한 소나기나 약한 비</b>가 예보되어 있어 주의가 필요합니다. 또한, 해상에서는 <b>비교적 높은 물결</b>이 일겠으며 내륙에는 구름 많은 날씨가 이어질 전망입니다. 특히 기온 변화와 함께 <b>설악산의 첫 단풍</b> 소식이 전해지며 가을이 다가오고 있음을 알리고 있습니다. 모든 정보는 시민들이 <b>기상 변화</b>에 대비할 수 있도록 구체적인 수치와 지역별 상황을 종합하여 전달합니다.'
+  },
+  finger: { beside: false },
+  warn: '뉴스 기사 이미지만 선택해볼까요?',
+  btns: {
+    again: { label: '다른 질문<br>확인하기', x: 1440, y: 580, cls: 'p25-again' },
+    next: { label: '다음', x: 1440, y: 800, cls: 'p25-next' }
+  },
+  finish: {
+    pages: [
+      {
+        title: 'AI와 함께 날씨 정보를 분석하고, 요약했어요!',
+        text: '이제 퀴즈를 풀며 배운 내용을 확인해볼까요?',
+        btn: '다음'
+      }
+    ]
+  },
+  state: {},
+  steps: [
+    { say: '내가 수집한 날씨 데이터를 Gemini Notebook을 활용하여 AI에게 질문해볼까요?', pose: 'main', size: 'medium', time: '12:45', screen: 'home', hit: 'app', first: true },
+    { say: '아래의 + 새로 만들기 버튼을<br>클릭해보세요.', pose: 'wink_point4', time: '11:24', battery: '81', screen: 'start', hit: 'new' },
+    { say: '‘사진’ 버튼을 눌러,<br>날씨 기사 이미지 파일을<br>선택해주세요.', pose: 'wink_point2', time: '11:55', battery: '77', screen: 'sheet', hit: 'photo' },
+    { say: '뉴스 기사 이미지만 선택해볼까요?', pose: 'wink_present', time: '11:55', battery: '77', screen: 'photoPick' },
+    { say: 'Gemini Notebook에 날씨 뉴스 이미지가 업로드 중이에요..', pose: 'main', time: '10:55', battery: '84', screen: 'sources', nbTitle: '제목 없는 노트북',
+      sources: [
+        { spin: true, label: 'image_picker_081FCDA7-5836-4794-A…' },
+        { spin: true, label: 'image_picker_4C09E2B1-77AD-4E3C-9…' },
+        { spin: true, label: 'image_picker_B7F0A3D2-1E5C-4B28-8…' }
+      ] },
+    { say: '유튜브 링크를<br>추가해볼까요?', pose: 'wink_point3', time: '11:55', battery: '77', screen: 'sheet', hit: 'web' },
+    { say: '유튜브 링크를<br>추가해볼까요?', pose: 'wink_point4', time: '10:55', battery: '84', screen: 'urlInput' },
+    { say: '유튜브 링크를<br>추가해볼까요?', pose: 'wink_present', time: '11:52', battery: '83', screen: 'recents', hit: 'youtube' },
+    { say: '유튜브 링크를<br>추가해볼까요?', pose: 'wink_point', time: '11:52', battery: '83', screen: 'ytVideo', hit: 'more' },
+    { say: '유튜브 링크를<br>추가해볼까요?', pose: 'wink_present', time: '1:16', battery: '55', screen: 'ytShare', hit: 'copy' },
+    { say: '유튜브 링크를<br>추가해볼까요?', pose: 'smile_point', time: '10:55', battery: '84', screen: 'urlInput', hit: 'url' },
+    { say: 'Gemini Notebook에<br>유튜브 동영상<br>업로드 중이에요..', pose: '', time: '10:55', battery: '84', screen: 'sources', nbTitle: '내가 모은 데이터로 AI에게 질문하기',
+      sources: [
+        { img: 'src_icon_photo_red.png', label: 'image_날씨뉴스기사1' },
+        { img: 'src_icon_photo_red.png', label: 'image_날씨뉴스기사2' },
+        { img: 'src_icon_photo_red.png', label: 'image_날씨뉴스기사3' },
+        { spin: true, id: 'gnYtRow', label: 'https://youtu.be/…' }
+      ] },
+    { say: 'Gemini Notebook이<br>이미지와 영상을<br>학습하고 있어요..', pose: '', time: '10:56', battery: '84', screen: 'chatLearn', auto: 5000 },
+    { say: '날씨 데이터가 학습된<br>AI에게 질문 해볼까요?', pose: 'wink_point3', time: '10:56', battery: '84', screen: 'chatSummary', hit: 'ask' },
+    { say: '어떤 질문을 해볼까요?<br>질문을 직접 선택해<br>만들어보아요.', pose: 'wink_present', time: '10:57', battery: '84', screen: 'chatCompose' },
+    { say: 'AI가 생성한 답변을<br>확인해보세요.', pose: '', time: '10:57', battery: '83', screen: 'chatAnswer', btn: ['again', 'next'], btnLate: true, finish: true }
+  ],
+  fg: { app: [0, 0], new: [0, 0], photo: [0, 0], check: [0, 0], add: [0, 0], web: [-70, -20], back: [24, -34], youtube: [-10, -60], more: [30, 0], copy: [0, 0], url: [0, 0], addUrl: [-40, -30], chat: [30, -20], ask: [0, 0], act: [0, 0] },
+  hot: { app: [0, 0, 0, 0], new: [0, 0, 0, 0], photo: [0, 0, 0, 0], check: [0, 0, 0, 0], add: [0, 0, 0, 0], web: [0, 0, 0, 0], back: [-20, 0, 40, 0], youtube: [0, 0, 0, 0], more: [15, 20, 11, 0], copy: [0, 0, 0, 0], url: [0, 0, 0, 0], addUrl: [0, 0, 0, 0], chat: [-40, 0, 80, 0], ask: [0, 0, 0, 0], act: [0, 0, 0, 0] },
+  hooks: (function () {
+    var P24 = [
+      { options: ['첨부한 신문 기사와 동영상에서'], action: '다음' },
+      { options: ['서울의 최고 기온을', '오후 날씨 상태를'], action: '다음' },
+      { options: ['가르쳐 줘.', '요약해 줘.'], action: '입력 완료' }
+    ];
+    var AI = '<img class="gn-ai" src="../resources/img/common/logo_gemini.png" alt="">';
+    var ANSWERS = {
+      '기온|가르쳐': [
+        '<b>' + AI + 'AI 답변 (단순 정보 추출)</b>',
+        '첨부하신 신문기사와 날씨 영상에 따르면, 오늘 <b>서울의 낮 최고 기온은 24도</b>입니다.'
+      ],
+      '기온|요약': [
+        '<b>' + AI + 'AI 답변 (맥락과 소스 종합 요약)</b>',
+        '기사와 영상 속 서울 기온 관련 핵심 내용을 정리한 요약입니다.',
+        '• <b>서울 최고 기온:</b> 낮 최고 <b>24도</b>로 확인됩니다.',
+        '• <b>체감 특징:</b> 전국 낮 최고 기온(30도)에 비하면 서울은 기온이 상대적으로 낮지만, 영상과 기사에서 공통적으로 강조하듯 <b>75% 안팎의 높은 습도</b> 때문에 실제 체감 온도는 기온보다 높고 꿉꿉하게 느껴집니다.'
+      ],
+      '날씨|가르쳐': [
+        '<b>' + AI + 'AI 답변 (명시적 정보 및 행동 안내)</b>',
+        '신문기사와 영상 소스를 통해 확인된 오늘 오후 날씨 상태 및 주의사항입니다.',
+        '☔ <b>오후 강수:</b> 오후부터 비구름이 들어오며 강수 확률 70%로 비가 시작됩니다.',
+        '☂️ <b>준비물:</b> 기상캐스터 및 기사 안내에 따라 <b>외출 시 우산을 꼭 챙기셔야 합니다.</b>',
+        '⚠️ <b>안전 주의:</b> 비가 밤까지 이어질 수 있으므로 미끄러운 빗길 이동 시 안전에 주의하시기 바랍니다.'
+      ],
+      '날씨|요약': [
+        '<b>' + AI + 'AI 답변 (전체 멀티미디어 종합 요약)</b>',
+        '제공된 기사 3편과 날씨 뉴스 영상 전체를 분석하여 정리한 오후 날씨 종합 요약입니다.',
+        '1. <b>비 시작 및 지속성 (레이더 영상 분석):</b> 오후부터 강수 확률 70%로 비가 오기 시작하며, 밤까지 비가 지속되는 곳이 있습니다.',
+        '2. <b>높은 습도와 후텁지근한 무더위:</b> 비가 내려도 기온이 낮 최고 30도까지 오르고, 습도가 75% 안팎으로 높아 오후 내내 꿉꿉하고 후텁지근한 날씨가 이어집니다.',
+        '3. <b>종합 결론:</b> 텍스트와 영상 모두 ‘오후 비 + 높은 습도 + 체감 더위’를 핵심 특징으로 지목하고 있으므로, 우산 지참과 빗길 안전사고 대비가 필요합니다.'
+      ]
+    };
+    var p24Panel, opt1, opt2, act, curCtx;
+    var photoLocked = false;
+    var p24Step = 0;
+    var p24Picked = [];
+
+    function pointBack(c) {
+      c.app.refs.navBack.classList.add('is-ready');
+      c.arm('back');
+      c.core.finger(c.app.refs.navBack, { dx: 24, dy: -34, w: 80, pulse: true, beside: false, key: 'back' });
+    }
+    function renderP24(c) {
+      var s = P24[p24Step];
+      opt1.textContent = s.options[0];
+      opt1.classList.toggle('is-first', p24Step === 0);
+      opt2.textContent = s.options[1] || '';
+      opt2.style.display = s.options[1] ? '' : 'none';
+      opt1.classList.remove('is-selected');
+      opt2.classList.remove('is-selected');
+      act.textContent = s.action;
+      act.classList.add('is-disabled');
+      c.app.refs.composeText.textContent = p24Picked.join(' ');
+      c.core.clearFingers();
+    }
+
+    return {
+      init: function (c) {
+        curCtx = c;
+        var el = c.core.el;
+        p24Panel = el('div', 'p24-panel is-off');
+        p24Panel.innerHTML = '<h3>프롬프트 선택하기</h3><button type="button" class="card-btn p24-opt" id="p24Opt1"></button><button type="button" class="card-btn p24-opt" id="p24Opt2"></button>';
+        act = el('button', 'card-btn p24-act is-off is-disabled');
+        act.type = 'button';
+        act.dataset.hit = 'act';
+        c.main.appendChild(p24Panel);
+        c.main.appendChild(act);
+        opt1 = p24Panel.querySelector('#p24Opt1');
+        opt2 = p24Panel.querySelector('#p24Opt2');
+        c.hitPad(act, 'act');
+
+        var photos = Array.prototype.slice.call(c.app.refs.photoChecks);
+        var check = c.app.refs.photoDone;
+        var NEED = photos.filter(function (p) { return p.dataset.correct === 'true'; }).length;
+        function guidePhoto() {
+          c.core.clearFingers();
+          var allDone = photos.every(function (p) { return (p.dataset.correct === 'true') === p.classList.contains('is-on'); });
+          if (allDone) c.finger('check', true);
+        }
+        photos.forEach(function (p) {
+          p.addEventListener('click', function () {
+            if (curCtx.index !== 3 || photoLocked) return;
+            p.classList.toggle('is-on');
+            check.classList.toggle('is-ready', photos.some(function (x) { return x.classList.contains('is-on'); }));
+            guidePhoto();
+            c.core.playClick();
+          });
+        });
+        check.addEventListener('click', function () {
+          if (curCtx.index !== 3 || photoLocked) return;
+          var picked = photos.filter(function (p) { return p.classList.contains('is-on'); });
+          if (!picked.length) return;
+          var ok = picked.length === NEED && picked.every(function (p) { return p.dataset.correct === 'true'; });
+          var alive = curCtx.alive();
+          if (ok) {
+            photoLocked = true;
+            c.core.play('correct');
+            setTimeout(function () { if (alive()) curCtx.advance(); }, 700);
+          } else {
+            photos.forEach(function (p) { p.classList.remove('is-on'); });
+            check.classList.remove('is-ready');
+            c.core.clearFingers();
+            curCtx.warn();
+          }
+        });
+
+        [opt1, opt2].forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (curCtx.index !== 14) return;
+            opt1.classList.toggle('is-selected', btn === opt1);
+            opt2.classList.toggle('is-selected', btn === opt2);
+            p24Picked[p24Step] = btn.textContent;
+            curCtx.app.refs.composeText.textContent = p24Picked.join(' ');
+            act.classList.remove('is-disabled');
+            c.core.finger(act, { dx: 0, dy: 0, pulse: true, beside: false, key: 'act' });
+            c.core.playClick();
+          });
+        });
+        act.addEventListener('click', function () {
+          if (curCtx.index !== 14 || act.classList.contains('is-disabled')) return;
+          c.core.playClick();
+          if (p24Step < P24.length - 1) {
+            p24Step += 1;
+            renderP24(curCtx);
+            return;
+          }
+          try { sessionStorage.setItem('gwa01_prompt', p24Picked.join(' ')); } catch (e) {}
+          var alive = curCtx.alive();
+          setTimeout(function () { if (alive()) curCtx.advance(); }, 300);
+        });
+      },
+      onEnter: function (step, c) {
+        curCtx = c;
+        photoLocked = false;
+        var alive = c.alive();
+        var bubble = c.main.querySelector('.guide-bubble');
+        if (bubble) bubble.classList.toggle('has-act', step.screen === 'chatCompose');
+        p24Panel.classList.toggle('is-off', step.screen !== 'chatCompose');
+        act.classList.toggle('is-off', step.screen !== 'chatCompose');
+
+        if (c.index === 4) {
+          var rows = Array.prototype.slice.call(c.app.refs.srcs.children);
+          var gap = c.core.editMode ? 0 : 2333;
+          rows.forEach(function (row, i) {
+            setTimeout(function () {
+              if (!alive()) return;
+              row.innerHTML = '<img class="gn-thumb" src="../gwa/01/img/src_icon_photo_red.png" alt=""><span>image_날씨뉴스기사' + (i + 1) + '</span>';
+            }, gap * (i + 1));
+          });
+          setTimeout(function () {
+            if (!alive()) return;
+            c.say('Gemini Notebook에 날씨 뉴스 이미지가 업로드 되었어요! 이제 유튜브 링크를 추가해볼까요?', 'wink_present');
+            c.app.refs.nbTitle.textContent = '내가 모은 데이터로 AI에게 질문하기';
+            setTimeout(function () {
+              if (!alive()) return;
+              c.app.refs.addDummy.style.display = 'none';
+              c.app.refs.addBtn.style.display = 'inline-flex';
+              c.arm('add');
+            }, c.core.editMode ? 0 : 1000);
+          }, gap * 3);
+        } else if (c.index === 6) {
+          pointBack(c);
+        } else if (c.index === 11) {
+          c.later(function () {
+            if (!alive()) return;
+            var yt = c.app.refs.srcs.querySelector('#gnYtRow');
+            if (yt) yt.innerHTML = '<img class="gn-thumb" src="../gwa/01/img/src_icon_youtube.png" alt=""><span>[날씨클릭] 오늘 곳곳 비·소나기...습도 높은 무…</span>';
+            c.say('AI에게 이미지와 영상을<br>학습 시켜볼까요?', 'wink_present');
+            setTimeout(function () { if (alive()) c.arm('chat'); }, c.core.editMode ? 0 : 1000);
+          }, 7000);
+        } else if (c.index === 14) {
+          p24Step = 0;
+          p24Picked = [];
+          renderP24(c);
+        } else if (c.index === 15) {
+          var q = '첨부한 신문 기사와 동영상에서 오후 날씨 상태를 요약해 줘.';
+          try { q = sessionStorage.getItem('gwa01_prompt') || q; } catch (e) {}
+          c.app.refs.askQ.textContent = q;
+          c.later(function () {
+            if (!alive()) return;
+            c.app.refs.wait.classList.add('gn-off');
+            c.app.refs.answer.classList.remove('gn-off');
+            var kind = (q.indexOf('기온') >= 0 ? '기온' : '날씨') + '|' + (q.indexOf('요약') >= 0 ? '요약' : '가르쳐');
+            c.app.refs.answerText.innerHTML = ANSWERS[kind].map(function (h) { return '<p class="gn-ln">' + h + '</p>'; }).join('');
+            var lines = Array.prototype.slice.call(c.app.refs.answerText.querySelectorAll('.gn-ln'));
+            if (c.core.editMode) {
+              lines.forEach(function (ln) { ln.classList.add('is-on'); });
+              c.btns.again.classList.remove('is-off');
+              c.btns.next.classList.remove('is-off');
+              return;
+            }
+            lines.forEach(function (ln, i) {
+              setTimeout(function () { if (alive()) ln.classList.add('is-on'); }, 500 + i * 500);
+            });
+            setTimeout(function () {
+              if (!alive()) return;
+              c.btns.again.classList.remove('is-off');
+              c.btns.next.classList.remove('is-off');
+            }, 500 + lines.length * 500 + 500);
+          }, 5000);
+        }
+      },
+      onHit: function (key, c) {
+        var alive = c.alive();
+        if (key === 'copy' && c.index === 9) {
+          c.core.playClick();
+          c.core.clearFingers();
+          c.app.refs.toast.classList.remove('gn-off');
+          c.later(function () {
+            if (!alive()) return;
+            c.app.refs.toast.classList.add('gn-off');
+            c.arm('back');
+            pointBack(c);
+          }, 3000);
+          return true;
+        }
+        if (key === 'url' && c.index === 10) {
+          c.core.playClick();
+          c.core.clearFingers();
+          c.app.refs.urlText.textContent = 'https://youtu.be/…';
+          c.later(function () {
+            if (!alive()) return;
+            c.app.refs.addUrlBtn.classList.add('is-ready');
+            c.arm('addUrl');
+          }, 600);
+          return true;
+        }
+        return false;
+      },
+      onBtn: function (k, c) {
+        if (k === 'again') {
+          if (c.go) {
+            c.go(15);
+            return true;
+          }
+          return false;
+        }
+        return false;
+      }
+    };
+  })()
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/parts/kbd-cj.js"></script>
+<script src="../resources/js/apps/notebook.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

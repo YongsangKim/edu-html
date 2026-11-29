@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>여행 정보를 찾아라!</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/gauge.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/templates/quiz.css">
+<style>
+.r2d-gauge{left:768px;top:45px;width:1050px}
+.r2d-gauge.is-thin:before{left:-116px;top:-32px;width:166px;height:158px;background-image:url('../sa/08/img/p13_flag.png')}
+.r2d-phone{left:80px}
+.r2d-screen{background:var(--c-bg-soft) center top / 100% 100% no-repeat}
+.r2d-bg{position:absolute;background:var(--c-white)}
+.r2d-tile{position:absolute;border-radius:12px;background:var(--c-gray-1) center / cover no-repeat}
+.quiz-body.is-side .quiz-side-ask{position:absolute;left:603px;top:140px;width:1254px;height:268px;padding:15px 40px;background:var(--c-bg-soft);border:solid 5px var(--c-priv-navy);border-radius:12px;font-size:var(--fs-60);line-height:1.3}
+.quiz-body.is-side .quiz-choices.is-grid{position:absolute;left:603px;top:437px;width:1254px;height:475px;box-sizing:border-box;padding:43px 34px 0;grid-template-columns:1fr 1fr;grid-auto-rows:180px;gap:35px 36px;align-content:start;background:var(--c-primary);border-radius:14px}
+.quiz-body.is-side .quiz-choice.card-btn{min-width:0;width:100%;height:180px;padding:0 20px;font-size:var(--fs-52);line-height:1.15}
+.quiz-body.is-side .quiz-choice img{max-width:140px;max-height:130px;object-fit:contain;display:block;margin:0 auto;mix-blend-mode:multiply}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var P = '../sa/08/img/';
+var TILES = [
+  { cls: 'r2d-bg', style: 'left:0;top:36.5%;width:100.2%;height:16.4%' },
+  { cls: 'r2d-bg', style: 'left:0;top:62.5%;width:100.2%;height:16.4%' },
+  { cls: 'r2d-tile', style: 'left:3.9%;top:37.1%;width:47.3%;height:15%;background-image:url(' + P + 'p13_ph_a.png)' },
+  { cls: 'r2d-tile', style: 'left:52.7%;top:37.1%;width:47.3%;height:15%;background-image:url(' + P + 'p13_ph_b.png)' },
+  { cls: 'r2d-tile', style: 'left:3.9%;top:62.9%;width:47.3%;height:15%;background-image:url(' + P + 'p13_ph_c.png)' },
+  { cls: 'r2d-tile', style: 'left:52.7%;top:62.9%;width:47.3%;height:15%;background-image:url(' + P + 'p13_ph_d.png)' }
+];
+window.PAGE = {
+  type: 'quiz',
+  subject: 'sa',
+  title: '여행 정보를 찾아라!',
+  gauge: { cls: 'is-thin r2d-gauge' },
+  side: 'phone',
+  shuffle: true,
+  questions: [
+    {
+      ask: '어느 곳으로 여행을 가나요?',
+      phone: { cls: 'r2d-phone', screenCls: 'r2d-screen', bg: P + 'p13_q1.jpg' },
+      choices: ['서울 국립중앙박물관', '부산 광안리 해수욕장', '안동 하회마을', '수원 화성'],
+      choiceLayout: 'grid',
+      answer: 0,
+      hl: [[2, 52, 60, 5], [2, 62, 45, 4]]
+    },
+    {
+      ask: '화요일에 놀러 가고 싶어요!<br>운영 시간은 언제 인가요?',
+      phone: { cls: 'r2d-phone', screenCls: 'r2d-screen', bg: P + 'p13_q2.jpg' },
+      choices: ['10:00~17:30', '휴관일', '09:30~17:30', '09:30~21:00'],
+      choiceLayout: 'grid',
+      answer: 2,
+      hl: [[9, 50.4, 62, 3.6]]
+    },
+    {
+      ask: '네이버 지도의 추천 경로를 모두 골라보세요!',
+      phone: { cls: 'r2d-phone', screenCls: 'r2d-screen', bg: P + 'p13_q3.jpg' },
+      choices: ['지하철 4호선', '지하철 6호선', '버스 502번', '버스 205번'],
+      choiceLayout: 'grid',
+      answer: [0, 2],
+      hl: [[2, 51.2, 96, 7.5], [20, 89.8, 72, 4]]
+    },
+    {
+      ask: '국립중앙박물관의 주변에서<br>함께 볼 수 있는 명소가 아닌 것은 무엇인가요?',
+      phone: { cls: 'r2d-phone', screenCls: 'r2d-screen', bg: P + 'p13_q4.jpg', tiles: TILES },
+      choices: ['국립중앙박물관거울못', '용산 가족공원', '행궁동 벽화마을', '용산공원 반환부지'],
+      choiceLayout: 'grid',
+      answer: 2,
+      hl: [[2, 29.2, 96, 6.5], [2, 55.4, 96, 6.5], [2, 81.4, 96, 6.5]]
+    },
+    {
+      ask: '장소를 저장하려면<br>어떤 버튼을 선택해야 하나요?',
+      phone: { cls: 'r2d-phone', screenCls: 'r2d-screen', bg: P + 'p13_q5.jpg' },
+      choices: [
+        { img: P + 'p13_q5_opt1.jpg' },
+        { img: P + 'p13_q5_opt2.jpg' },
+        { img: P + 'p13_q5_opt3.jpg' },
+        { img: P + 'p13_q5_opt4.jpg' }
+      ],
+      choiceLayout: 'grid',
+      answer: 0,
+      hl: [[76.5, 52.2, 10, 4.8]]
+    }
+  ],
+  next: 'tokens.html'
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/parts/gauge.js"></script>
+<script src="../resources/js/templates/quiz.js"></script>
+</body>
+</html>

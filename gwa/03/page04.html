@@ -1,146 +1,133 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>음식 속에 숨겨진 정보를 찾아라!</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p04-panel{background:0 0 no-repeat}
-        .p04-round3{background-image:url('img/p04_bg_round3.jpg')}
-        .p04-round4{background-image:url('img/p04_bg_round4.jpg')}
-        .p04-round5{background-image:url('img/p04_bg_round5.jpg')}
-        .p04-opt{position:absolute;top:730px;width:220px;height:220px;border:0}
-        .p04-opt1{left:565px}
-        .p04-opt2{left:845px}
-        .p04-opt3{left:1125px}
-        .p04-food{position:absolute;top:528px;width:170px;height:155px;display:flex;align-items:center;justify-content:center;pointer-events:none}
-        .p04-food img{max-width:100%;max-height:100%}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>음식 속에 숨겨진 정보를 찾아라!</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/step-flow.css">
+<link rel="stylesheet" href="../../resources/css/parts/answer-pick.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/effects.css">
+<style>
+.step-panel{width:1920px;height:960px;background:0 0 no-repeat}
+.p04-round3{background-image:url('../../gwa/03/img/p04_bg_round3.jpg')}
+.p04-round4{background-image:url('../../gwa/03/img/p04_bg_round4.jpg')}
+.p04-round5{background-image:url('../../gwa/03/img/p04_bg_round5.jpg')}
+.p04-opt{position:absolute;top:730px;width:220px;height:220px;border:0;padding:0;background:none;cursor:pointer}
+.p04-opt img{display:block;width:100%}
+.p04-opt1{left:565px}
+.p04-opt2{left:845px}
+.p04-opt3{left:1125px}
+.p04-food{position:absolute;top:528px;width:170px;height:155px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.p04-food img{max-width:100%;max-height:100%}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main>
-          <div class="step-flow">
-            <div class="step-panel p04-panel p04-round3" data-round="3"></div>
-            <div class="step-panel p04-panel p04-round4" data-round="4"></div>
-            <div class="step-panel p04-panel p04-round5" data-round="5"></div>
-          </div>
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'gwa', title: '음식 속에 숨겨진 정보를 찾아라!', next: 'page05.html' };
+</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var FOODS = [
+    { key: 'chicken', name: '고기' },
+    { key: 'orange', name: '과일' },
+    { key: 'salmon', name: '생선' }
+  ];
+  var PLATES = { 3: [635, 1290], 4: [330, 985, 1630], 5: [330, 985, 1630] };
+  var pick = function (x, y) { return Math.random() < 0.5 ? x : y; };
+  var plate = function (x, y) { return [x, y, pick(x, y)]; };
 
-          <div class="ox-result-correct is-avatar is-off" data-sound="sound/correct.mp3">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_correct_gwa.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text">정답이에요!</p>
-              </div>
-              <div class="avatar-popup-extra"><img src="../../resources/img/common/icon_correct.png" alt=""></div>
-            </div>
-          </div>
-          <div class="ox-result-wrong is-avatar is-off" data-sound="sound/incorrect.mp3">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text">다시 한번 살펴볼까요?</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="avatar-modal is-off" id="p04Done">
-            <div class="avatar-card">
-              <img class="avatar-card-avatar" src="../../resources/img/common/avatar_finish.png" alt="">
-              <div class="step-flow">
-                <div class="step-panel">
-                  <div class="avatar-card-body">
-                    <p class="avatar-card-title">정말 잘했어요!</p>
-                    <p class="avatar-card-text">각각의 접시에 담긴 음식들을 살펴보고 비교해보며 새로운 정보를 찾을 수 있었어요.</p>
-                  </div>
-                  <a href="page05.html" class="avatar-card-btn card-btn is-popup is-arrow js-nav-effect js-sfx" data-sound="sound/click.mp3">→</a>
-                </div>
-                <div class="step-panel">
-                  <div class="avatar-card-body">
-                    <p class="avatar-card-text">이처럼 하나의 빅데이터를 살펴보거나, 여러 개의 빅데이터를 비교하며 새로운 정보를 찾는 걸 데이터 마이닝이라고 해요.</p>
-                  </div>
-                  <a href="page05.html" class="avatar-card-btn card-btn is-popup is-arrow js-nav-effect js-sfx" data-sound="sound/click.mp3">→</a>
-                </div>
-                <div class="step-panel">
-                  <div class="avatar-card-body">
-                    <p class="avatar-card-text">빅데이터가 많으면 많을수록 더 다양한<br>정보를 확인할 수 있어요.<br>날씨를 통해 더 자세한 내용을 확인해볼까요?</p>
-                  </div>
-                  <a href="page05.html" class="avatar-card-btn card-btn is-popup js-nav-effect js-sfx" data-sound="sound/click.mp3">다음</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="음식 속에 숨겨진 정보를 찾아라!" data-next="page05.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script>
-  (function () {
-    const FOODS = [
-      { key: 'chicken', name: '고기' },
-      { key: 'orange', name: '과일' },
-      { key: 'salmon', name: '생선' }
-    ];
-    // 접시 가운데 x좌표(배경 이미지 기준). 3라운드는 로운이·주희, 4·5라운드는 주희·로운이·아로 순서
-    const PLATES = { 3: [635, 1290], 4: [330, 985, 1630], 5: [330, 985, 1630] };
-
-    const shuffle = (arr) => {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    };
-
-    // 라운드마다 접시별 음식 세 개와 정답을 정함(기획서처럼 같은 음식이 두 번 들어갈 수 있음)
-    const pick = (x, y) => (Math.random() < 0.5 ? x : y);
-    const plate = (x, y) => [x, y, pick(x, y)];
-    function makeRound(round) {
-      const [ans, a, b] = shuffle(FOODS.map((f) => f.key));
-      if (round === 3) return { answer: ans, plates: [plate(ans, a), plate(ans, b)] };
-      if (round === 4) {
-        const others = shuffle([a, b, Math.random() < 0.5 ? a : b]);
-        return { answer: ans, plates: others.map((o) => plate(ans, o)) };
-      }
-      // 5라운드: 남학생(둘째·셋째) 접시엔 정답이 있고, 여학생(첫째) 접시엔 나머지 둘만
-      return { answer: ans, plates: [plate(a, b), plate(ans, a), plate(ans, b)] };
+  function makeRound(round) {
+    var keys = core.shuffle(FOODS.map(function (f) { return f.key; }));
+    var ans = keys[0], a = keys[1], b = keys[2];
+    if (round === 3) return { answer: ans, plates: [plate(ans, a), plate(ans, b)] };
+    if (round === 4) {
+      var others = core.shuffle([a, b, Math.random() < 0.5 ? a : b]);
+      return { answer: ans, plates: others.map(function (o) { return plate(ans, o); }) };
     }
+    return { answer: ans, plates: [plate(a, b), plate(ans, a), plate(ans, b)] };
+  }
 
-    document.querySelectorAll('.p04-panel').forEach((panel) => {
-      const round = Number(panel.dataset.round);
-      const data = makeRound(round);
-      let html = '';
-      data.plates.forEach((foods, i) => {
-        shuffle(foods).forEach((key, j) => {
-          const left = PLATES[round][i] - 182 + j * 97;
-          html += '<div class="p04-food" style="left:' + left + 'px"><img src="img/p02_' + key + '.png" alt=""></div>';
+  var donePopup = core.popup({
+    kind: 'card',
+    parent: main,
+    title: '정말 잘했어요!',
+    text: '각각의 접시에 담긴 음식들을 살펴보고 비교해보며 새로운 정보를 찾을 수 있었어요.',
+    buttons: [{
+      label: '→',
+      cls: 'is-arrow',
+      onClick: function (api) {
+        api.set({
+          title: '',
+          text: '이처럼 하나의 빅데이터를 살펴보거나, 여러 개의 빅데이터를 비교하며 새로운 정보를 찾는 걸 데이터 마이닝이라고 해요.',
+          buttons: [{
+            label: '→',
+            cls: 'is-arrow',
+            onClick: function (api2) {
+              api2.set({
+                title: '',
+                text: '빅데이터가 많으면 많을수록 더 다양한<br>정보를 확인할 수 있어요.<br>날씨를 통해 더 자세한 내용을 확인해볼까요?',
+                buttons: [{ label: '다음', href: 'page05.html' }]
+              });
+            }
+          }]
         });
+      }
+    }]
+  });
+  donePopup.el.style.zIndex = '110';
+
+  var flow = core.el('div', 'step-flow');
+  [3, 4, 5].forEach(function (round) {
+    var panel = core.el('div', 'step-panel p04-round' + round);
+    var data = makeRound(round);
+
+    data.plates.forEach(function (foods, i) {
+      core.shuffle(foods).forEach(function (key, j) {
+        var box = core.el('div', 'p04-food');
+        box.style.left = (PLATES[round][i] - 182 + j * 97) + 'px';
+        box.appendChild(core.picture('img/p02_' + key + '.png'));
+        panel.appendChild(box);
       });
-      html += '<div class="answer-pick-quiz reveal-stagger" data-delay="500" data-interval="300">';
-      FOODS.forEach((f, i) => {
-        const right = f.key === data.answer;
-        html += '<button class="answer-pick pick-card p04-opt p04-opt' + (i + 1) + '" data-correct="' + right + '" aria-label="' + f.name + '">' +
-          '<img class="js-img-swap" src="img/p02_opt_' + f.key + '.png" data-src-over="img/p02_opt_' + f.key + '_over.png"' +
-          (right ? ' data-src-on="img/p02_opt_' + f.key + '_on.png"' : '') +
-          ' alt="' + f.name + '"></button>';
-      });
-      panel.innerHTML = html + '</div>';
     });
 
-    document.querySelector('.p04-round5 [data-correct="true"]').addEventListener('click', () => {
-      setTimeout(() => document.getElementById('p04Done').classList.remove('is-off'), 2000);
+    var quiz = core.el('div', 'answer-pick-quiz reveal-stagger');
+    quiz.dataset.delay = '500';
+    quiz.dataset.interval = '300';
+
+    FOODS.forEach(function (f, i) {
+      var right = f.key === data.answer;
+      var btn = core.el('button', 'answer-pick pick-card p04-opt p04-opt' + (i + 1));
+      btn.type = 'button';
+      btn.setAttribute('aria-label', f.name);
+      btn.dataset.correct = right ? 'true' : 'false';
+      var img = core.el('img', 'js-img-swap');
+      img.src = '../../gwa/03/img/p02_opt_' + f.key + '.png';
+      img.dataset.srcOver = '../../gwa/03/img/p02_opt_' + f.key + '_over.png';
+      if (right) {
+        img.dataset.srcOn = '../../gwa/03/img/p02_opt_' + f.key + '_on.png';
+        if (round === 5) {
+          btn.addEventListener('click', function () {
+            setTimeout(function () { donePopup.show(); }, 2500);
+          }, { once: true });
+        }
+      }
+      img.alt = f.name;
+      btn.appendChild(img);
+      quiz.appendChild(btn);
     });
-  })();
-  </script>
-  <script src="../../resources/js/common.js"></script>
+
+    panel.appendChild(quiz);
+    flow.appendChild(panel);
+  });
+
+  main.appendChild(flow);
+};
+</script>
 </body>
 </html>

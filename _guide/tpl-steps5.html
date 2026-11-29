@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>단계형 실습 템플릿 견본 5</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/parts/kbd-db.css">
+<link rel="stylesheet" href="../resources/css/apps/canva.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.pv-modal{z-index:9}
+.pv-panel{position:absolute;left:353px;top:80px;width:1214px;height:760px;box-sizing:border-box;background:var(--c-white);border:solid 6px var(--c-purple);border-radius:60px;box-shadow:-7px 10px 6px 2px color-mix(in srgb,var(--c-violet) 17%,transparent);font-family:var(--ff-title);color:var(--c-purple);letter-spacing:-0.04em}
+.pv-title{position:absolute;left:0;top:-50px;width:100%;margin:0;text-align:center}
+.pv-title span{display:inline-block;padding:11px 60px;background:var(--c-purple);border-radius:60px;font-size:var(--fs-60);color:var(--c-white);box-shadow:0 14px 0 0 var(--c-gray-1)}
+.pv-title img{width:64px;height:64px;margin:-12px 14px 0 0;vertical-align:middle}
+.pv-sub{position:absolute;left:0;top:86px;width:100%;margin:0;text-align:center;font-size:var(--fs-52);letter-spacing:-0.06em}
+.pv-article{position:absolute;left:45px;top:170px;width:447px;height:420px;box-sizing:border-box;padding:24px 30px;background:var(--c-bg-soft);border:solid 4px var(--c-priv-navy);border-radius:28px;z-index:1}
+.pv-article .ribbon{--rb-w:300px;--rb-pad:40px;--rb-h:67px;--rb-fs:var(--fs-36);--rb-ls:0;--rb-color:var(--c-priv-navy);--rb-bg:var(--c-bg-2);--rb-bd:var(--c-sky);--rb-shadow:transparent;--rb-tail:var(--c-sky);--rb-fold:var(--c-priv-fold);--rb-tw:70px;--rb-th:60px;--rb-ext:50px;--rb-drop:15px;margin:0 auto 14px;top:-33px}
+.pv-article p{margin:0;font-family:var(--ff-body);font-size:var(--fs-36);line-height:1.45;font-weight:600;color:var(--c-ink);letter-spacing:-0.02em}
+.pv-checks{position:absolute;left:520px;top:180px;width:620px;display:flex;flex-direction:column;gap:22px}
+.pv-check{display:flex;align-items:center;gap:22px;width:100%;height:84px;padding:0 24px;box-sizing:border-box;border:solid 4px var(--c-btn-bg);border-radius:22px;background:var(--c-white);cursor:pointer;font-family:var(--ff-title);font-size:var(--fs-40);color:var(--c-indigo);letter-spacing:-0.04em;text-align:left}
+.pv-check:before{content:'';flex:0 0 auto;width:44px;height:44px;box-sizing:border-box;border:solid 5px var(--c-purple);border-radius:10px;background:var(--c-white) center / 100% no-repeat}
+.pv-check:hover{border-color:var(--c-violet)}
+.pv-check.is-checked{border-color:var(--c-purple);background:var(--c-purple);color:var(--c-white)}
+.pv-check.is-checked:before{background-color:var(--c-white);border-color:var(--c-white);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74px' height='79px'%3E%3Cpath fill-rule='evenodd' fill='rgb(255, 79, 249)' d='M69.913,1.205 C68.821,0.698 67.582,0.430 66.330,0.430 C63.814,0.430 61.444,1.517 60.129,3.269 L30.171,40.064 L13.608,27.472 C12.225,26.180 10.240,25.441 8.135,25.441 C6.557,25.441 5.053,25.850 3.787,26.624 C0.694,28.514 -0.057,32.057 2.077,34.689 L25.352,63.405 C26.704,65.072 28.969,66.067 31.412,66.067 C31.529,66.067 31.647,66.065 31.765,66.060 C34.312,65.959 36.637,64.752 37.834,62.909 L72.748,9.183 C74.613,6.313 73.368,2.809 69.913,1.205 Z'/%3E%3C/svg%3E")}
+.pv-ok{position:absolute;left:50%;transform:translateX(-50%);top:610px;border:0;padding:0;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = (function () {
+  var read = function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+  var article = read('sa02_article') || '오늘의 주인공은 매일 꾸준히 연습해서 스스로 세운 목표를 이뤘다고 합니다. 매우 자랑스러운 기분이라고 전해왔습니다.';
+  var desk = read('sa02_desk') || 'a1';
+  var IMG = '../sa/02/img/';
+  return {
+    type: 'steps',
+    subject: 'sa',
+    title: '나의 자랑거리를 소개하는 뉴스',
+    next: '../sa/02/page11.html',
+    warnAvatar: 'avatar_quiz',
+    swipe: { x: 1084 },
+    phone: {
+      app: 'canva',
+      tpl: [
+        { id: 'a', img: IMG + 'p08_tpl_a.jpg', label: '아침 뉴스 템플릿' },
+        { id: 'b', img: IMG + 'p08_tpl_b.jpg', label: '9시 뉴스 템플릿' },
+        { id: 'c', img: IMG + 'p08_tpl_c.jpg', label: '연예 뉴스 템플릿' }
+      ],
+      sticker: [
+        { id: '1', img: IMG + 'p08_sticker_1.png', label: '여자 아나운서 스티커' },
+        { id: '2', img: IMG + 'p08_sticker_2.png', label: '남자 아나운서 스티커' }
+      ],
+      desk: { tpl: desk.charAt(0), sticker: desk.charAt(1) },
+      total: '0:15',
+      trackEnd: -372,
+      tabs: [
+        [null, '추천 템플릿', 'template'], [null, '요소', 'elements'], ['text', '텍스트', 'text'], [null, '갤러리', 'gallery'], [null, '브랜드 센터', 'brand'],
+        [null, '업로드 항목', 'upload'], [null, '도구', 'tool'], [null, '프로젝트', 'project'], [null, '앱', 'apps'], ['voice', 'AI 음성', 'voice']
+      ],
+      home: true,
+      text: true,
+      start: {
+        icons: ['sns', 'pres', 'board', 'custom', 'video', 'print', 'upload', 'sheet'].map(function (n) { return IMG + 'p10_ic_' + n + '.png'; }),
+        nav: ['home', 'design', 'tpl', 'ai', 'more'].map(function (n) { return IMG + 'p10_nav_' + n + '.png'; })
+      },
+      voice: {
+        sample: '나의 자랑거리 뉴스를 만들어봐요',
+        voices: [
+          { id: 'minjun', img: IMG + 'p10_voice_minjun.png', label: '민준' },
+          { id: 'yuna', img: IMG + 'p10_voice_yuna.png', label: '유나' }
+        ]
+      }
+    },
+    finger: { maxTop: 850, flat: ['canva'] },
+    state: { article: article, short: article.split(' ').slice(0, 2).join(' ') + ' ···' },
+    typeBtn: { label: '나만의 기사문<br>텍스트 블록<br>불러오기', x: 1302, y: 344, w: 515, h: 228 },
+    btns: { fin: { label: '완성하기', x: 1510, y: 810, w: 320, h: 90, cls: 'is-popup' } },
+    steps: [
+      { say: 'Canva를 클릭해요.', pose: 'point_front', screen: 'phone', hit: 'canva', first: true },
+      { say: '앞서 내가 만든<br>템플릿을 클릭해요.', screen: 'app', hit: 'design' },
+      { say: '아래의 ‘텍스트’를<br>클릭해요.', pose: 'wink_point4', screen: 'edit', hit: 'text' },
+      { say: '‘텍스트 상자 추가’<br>버튼을 클릭해요.', pose: 'wink_point', screen: 'text', hit: 'textbox' },
+      { say: '만들어 둔<br>나만의 기사문 블록을<br>입력해 볼까요?', screen: 'typing', txt: '단락 텍스트', sel: true, type: true },
+      { say: '체크 버튼을 눌러<br>텍스트 작업을 마무리해요.', pose: 'wink_present', screen: 'typing', txt: '{short}', sel: true, hit: 'check' },
+      { say: '좋아요!<br>이제 AI 음성 보이스를<br>골라봐요.', screen: 'edit', txt: '{short}', next: 'button' },
+      { say: '아래의 편집 도구창을<br>오른쪽으로 슬라이드 해요.', pose: 'wink_point4', screen: 'edit', txt: '{short}', swipe: true },
+      { say: 'AI 음성 버튼을<br>클릭해요.', pose: 'wink_point4', screen: 'edit', txt: '{short}', tools: true, hit: 'voice', hitDelay: 450 },
+      { say: 'AI 음성 아이콘을 클릭하여<br>예시 음성을 들어보고<br>선택해요.', pose: 'wink_present', size: 'medium', screen: 'voice', tools: true, voice: true },
+      { say: '만들어 둔<br>나만의 기사문 블록을<br>다시 한 번 입력해요.', screen: 'voice', tools: true, voice: true, type: true },
+      { say: '‘AI 음성 생성’<br>버튼을 클릭해요.', pose: 'wink_point4', screen: 'voice', tools: true, voice: true, filled: true, hit: 'make' },
+      { say: '좋아요!<br>‘완성하기’ 버튼을 눌러<br>뉴스 제작을 마무리해보세요.', pose: 'smile_present', size: 'medium', screen: 'edit', txt: '{short}', tools: true, btn: 'fin' }
+    ],
+    fg: { canva: [15, -37], design: [0, 0], text: [0, 0], textbox: [80, -30], check: [0, 0], voice: [0, 0], make: [40, -30] },
+    hot: { canva: [0, 0, 0, 0], design: [0, 0, 0, 0], text: [0, 0, 0, 0], textbox: [0, 0, 0, 0], check: [0, 0, 0, 0], voice: [0, 0, 0, 0], make: [0, 0, 0, 0] },
+    hooks: (function () {
+      var picked = false;
+      var audio = {};
+      var layer = null;
+      var checks = [];
+      function stopAll() {
+        Object.keys(audio).forEach(function (k) { audio[k].pause(); audio[k].currentTime = 0; });
+      }
+      return {
+        init: function (c) {
+          var refs = c.app.refs;
+          var el = c.core.el;
+          var drag = null;
+          refs.tabbar.addEventListener('pointerdown', function (e) {
+            if (!c.step.swipe) return;
+            e.preventDefault();
+            refs.tabbar.setPointerCapture(e.pointerId);
+            drag = { x: e.clientX, scale: c.core.stageScale(), dx: 0, ok: c.alive() };
+            refs.track.classList.add('is-drag');
+            c.main.querySelector('.steps-swipe').classList.add('is-off');
+          });
+          refs.tabbar.addEventListener('pointermove', function (e) {
+            if (!drag) return;
+            drag.dx = Math.abs(e.clientX - drag.x) / drag.scale;
+            refs.track.style.transform = 'translateX(' + Math.max(c.page.phone.trackEnd, -drag.dx) + 'px)';
+          });
+          function endDrag() {
+            if (!drag) return;
+            var d = drag;
+            drag = null;
+            refs.track.classList.remove('is-drag');
+            if (d.dx > 40) {
+              refs.track.style.transform = 'translateX(' + c.page.phone.trackEnd + 'px)';
+              setTimeout(function () { if (d.ok()) c.advance(); }, 400);
+            } else {
+              refs.track.style.transform = '';
+              c.main.querySelector('.steps-swipe').classList.remove('is-off');
+            }
+          }
+          refs.tabbar.addEventListener('pointerup', endDrag);
+          refs.tabbar.addEventListener('pointercancel', endDrag);
+
+          refs.voices.forEach(function (b) {
+            b.addEventListener('click', function () {
+              if (!c.step.voice) return;
+              stopAll();
+              var id = b.dataset.voice;
+              if (!audio[id]) audio[id] = new Audio('../sa/02/sound/p10_tts_' + id + '.m4a');
+              audio[id].play().catch(function () {});
+              try { sessionStorage.setItem('sa02_voice', id); } catch (err) {}
+              refs.voices.forEach(function (v) { v.classList.toggle('is-selected', v === b); });
+              if (!picked && !c.step.type) { picked = true; c.reveal(); }
+            });
+          });
+
+          layer = el('div', 'avatar-popup pv-modal is-off');
+          var panel = el('div', 'pv-panel');
+          var title = el('p', 'pv-title');
+          var span = el('span');
+          var icon = c.core.picture('../sa/02/img/p10_icon_search.png');
+          span.appendChild(icon);
+          span.appendChild(document.createTextNode('개인정보 탐지 중입니다'));
+          title.appendChild(span);
+          panel.appendChild(title);
+          panel.appendChild(el('p', 'pv-sub', '조합한 블록 내용 중에 민감한 개인정보가 섞여 있지 않나요?'));
+          var art = el('div', 'pv-article');
+          art.appendChild(el('b', 'ribbon', '기사문 내용'));
+          art.appendChild(el('p', '', c.state.article));
+          panel.appendChild(art);
+          var box = el('div', 'pv-checks');
+          ['이름이 들어있지 않아요.', '집 주소가 들어있지 않아요.', '전화번호가 들어있지 않아요.', '학교 이름이 들어있지 않아요.'].forEach(function (t) {
+            var b = el('button', 'pv-check', t);
+            b.type = 'button';
+            b.addEventListener('click', function () { c.core.playClick(); b.classList.toggle('is-checked'); });
+            box.appendChild(b);
+            checks.push(b);
+          });
+          panel.appendChild(box);
+          var ok = el('button', 'card-btn is-popup pv-ok', '확인');
+          ok.type = 'button';
+          ok.addEventListener('click', function () {
+            if (checks.every(function (b) { return b.classList.contains('is-checked'); })) {
+              c.core.play('correct');
+              setTimeout(function () { c.core.go(c.page.next, { silent: true }); }, 1000);
+            } else {
+              c.warn('<span>영상을 만들 때는 <span class="text-em">이름, 집 주소, 전화번호, 학교 이름</span>과 같은 개인정보가 포함되어 있지 않은 지 확인해야 해요!</span>', { html: true });
+            }
+          });
+          panel.appendChild(ok);
+          layer.appendChild(panel);
+          c.main.appendChild(layer);
+        },
+        onEnter: function (step, c) {
+          c.app.refs.tabbar.classList.toggle('hit-pulse', !!step.swipe);
+          layer.classList.add('is-off');
+          checks.forEach(function (b) { b.classList.remove('is-checked'); });
+          if (c.index < 9) {
+            picked = false;
+            stopAll();
+            c.app.refs.voices.forEach(function (v) { v.classList.remove('is-selected'); });
+          }
+        },
+        onBtn: function (key, c) {
+          if (key !== 'fin') return false;
+          c.core.clearFingers();
+          layer.classList.remove('is-off');
+          return true;
+        }
+      };
+    })()
+  };
+})();
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/parts/kbd-db.js"></script>
+<script src="../resources/js/apps/canva.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

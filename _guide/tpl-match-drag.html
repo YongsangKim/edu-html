@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>안전 지킴이 변신 프롬프트</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/match-drag.css">
+<style>
+.p07-char{left:50px;top:172px;width:465px;height:435px;border:solid 5px var(--c-sky);border-radius:24px;background:var(--c-white);box-sizing:border-box}
+.p07-char img{height:100%;width:auto}
+.p07-input{position:absolute;left:530px;top:172px;width:1343px;height:460px;box-sizing:border-box;overflow:hidden;background:var(--c-white);border:solid 5px var(--c-sky);border-radius:24px}
+.p07-input-tab{position:absolute;left:0;top:0;width:100%;height:100px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--c-navy);font-family:var(--ff-title);font-size:var(--fs-52);color:var(--c-white);letter-spacing:-0.04em}
+.p07-blank{position:absolute;width:360px;height:110px}
+.p07-blank[data-filled] .p07-hint{display:none}
+.p07-blank.b1{left:57px;top:140px}
+.p07-blank.b2{left:487px;top:140px}
+.p07-blank.b3{left:917px;top:140px}
+.p07-blank.b4{left:57px;top:290px}
+.p07-blank.b5{left:487px;top:290px}
+.p07-blank.b6{left:917px;top:290px}
+.p07-blank.b1:not([data-filled]),.p07-blank.b2:not([data-filled]),.p07-blank.b3:not([data-filled]){background:var(--c-slot-empty);border-color:var(--c-card-tone-3);color:var(--c-gray-6)}
+.p07-blank.b4:not([data-filled]),.p07-blank.b5:not([data-filled]),.p07-blank.b6:not([data-filled]){background:var(--c-bg-soft);border-color:var(--c-sky);color:var(--c-gray-5)}
+.p07-tray{position:absolute;left:0;right:0;top:699px;height:250px;padding:0 40px;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:5px 24px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'matchDragDemo',
+  subject: 'sa',
+  title: '안전 지킴이 변신 프롬프트',
+  noNext: true
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script>
+Templates.matchDragDemo = function (page, main, core) {
+  main.innerHTML =
+    '<p class="ask-pill is-small"><span>프롬프트 블록을 알맞은 자리에 조립해 가상의 안전 지킴이를 만나보세요!</span></p>' +
+    '<div class="char-box p07-char"><img src="../sa/09/img/p07_aro.png" alt=""></div>' +
+    '<div class="p07-input">' +
+      '<span class="p07-input-tab">프롬프트 입력창</span>' +
+      '<div class="dc-slot is-sm p07-blank b1" data-keys="intro"><span class="p07-hint">이곳에<br>드래그해 보세요.</span></div>' +
+      '<div class="dc-slot is-sm p07-blank b2" data-keys="job"><span class="p07-hint">이곳에<br>드래그해 보세요.</span></div>' +
+      '<div class="dc-slot is-sm p07-blank b3" data-keys="role"><span class="p07-hint">이곳에<br>드래그해 보세요.</span></div>' +
+      '<div class="dc-slot is-sm p07-blank b4" data-keys="ask"><span class="p07-hint">이곳에<br>드래그해 보세요.</span></div>' +
+      '<div class="dc-slot is-sm p07-blank b5" data-keys="view"><span class="p07-hint">이곳에<br>드래그해 보세요.</span></div>' +
+      '<div class="dc-slot is-sm p07-blank b6" data-keys="easy example"><span class="p07-hint">이곳에<br>드래그해 보세요.</span></div>' +
+    '</div>' +
+    '<div class="p07-tray" id="p07Tray"></div>';
+
+  var tray = document.getElementById('p07Tray');
+  var cardsData = [
+    { key: 'intro', text: '너는 지금부터', cls: 'is-yellow' },
+    { key: 'job', text: '경찰관', cls: 'is-yellow' },
+    { key: 'role', text: '역할을 해줘.', cls: 'is-yellow' },
+    { key: 'ask', text: '내가 묻는 말에', cls: 'is-blue' },
+    { key: 'view', text: '경찰관의 입장에서', cls: 'is-blue' },
+    { key: 'easy', text: '쉽게 설명해줘.', cls: 'is-blue' },
+    { key: 'example', text: '예시를 들어 설명해줘.', cls: 'is-blue' }
+  ];
+  cardsData.forEach(function (c) {
+    var hold = core.el('div', 'dc-hold is-sm');
+    var card = core.el('div', 'dc-card is-sm ' + c.cls, c.text);
+    card.dataset.key = c.key;
+    hold.appendChild(card);
+    tray.appendChild(hold);
+  });
+
+  var wrongPopup = core.popup({
+    kind: 'finish',
+    avatar: '../resources/img/common/avatar_incorrect.png',
+    sub: 'AI에게 어떤 역할을 맡길지 먼저 입력하고,<br>원하는 답변의 형식을 선택해봐요.',
+    buttons: [{ label: '확인' }],
+    parent: main
+  });
+  var donePopup = core.popup({
+    kind: 'finish',
+    subject: 'sa',
+    left: true,
+    text: '멋진 프롬프트가 완성되었어요!',
+    sub: '이제 AI가 여러분이 지정한 경찰관으로<br>변신할 준비를 마쳤어요.',
+    buttons: [{ label: '다음', href: 'tokens.html' }],
+    parent: main
+  });
+
+  core.matchDrag({
+    cards: tray.querySelectorAll('.dc-card'),
+    zones: main.querySelectorAll('.p07-blank'),
+    match: function (c, z) { return z.dataset.keys.split(' ').indexOf(c.dataset.key) >= 0; },
+    onWrong: function (c, z) { if (z) wrongPopup.show(); },
+    onDone: function () { core.playCorrect(); donePopup.show(); }
+  });
+};
+</script>
+</body>
+</html>

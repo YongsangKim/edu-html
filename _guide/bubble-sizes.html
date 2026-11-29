@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>말풍선 크기 시험</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<style>
+html,body{height:auto;overflow:auto;background:var(--c-white)}
+body{padding:var(--sp-4) var(--sp-4) var(--sp-6);color:var(--c-ink);font-family:var(--ff-body);line-height:1.5}
+h1{margin:0 0 var(--sp-1);font-size:var(--fs-52);color:var(--c-ink)}
+.note{margin:0 0 var(--sp-2);font-size:var(--fs-36);color:var(--c-text-sub)}
+.opts{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3);margin:0 0 var(--sp-3);padding:var(--sp-2);background:var(--c-white);border-bottom:2px solid var(--c-line);font-size:20px}
+.opts label{display:flex;align-items:center;gap:8px}
+.opts input[type=checkbox]{width:22px;height:22px}
+.opts input[type=text]{width:720px;max-width:100%;padding:8px 12px;font-size:18px;border:2px solid var(--c-line);border-radius:8px}
+.opts input[type=text]:disabled{background:var(--c-gray-1)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3)}
+.cell{min-width:0}
+.name{margin:0 0 4px;font-size:22px;font-weight:var(--fw-bold)}
+.val{margin:0 0 8px;font-size:18px;color:var(--c-text-sub)}
+.val.is-over{color:#c0262d;font-weight:var(--fw-bold)}
+.frame{position:relative;width:100%;aspect-ratio:2/1;overflow:hidden;border:2px solid var(--c-line);border-radius:var(--r-s);background:var(--c-white)}
+.crop{position:absolute;left:0;top:0;width:1920px;height:960px;transform-origin:0 0;background:var(--c-white)}
+.bs-board{position:absolute;left:700px;top:180px;width:1180px;height:600px;border-radius:20px;background:#2a6bd0}
+.is-combo .guide-bubble{font-size:var(--bs-fs)}
+</style>
+</head>
+<body>
+<h1>말풍선 크기 시험</h1>
+<p class="note">gwa/04/page05 의 이미지 생성 오류 설명 문구를 글자 크기와 폭 조합별로 보여 줍니다. 칸은 1920×960 화면을 줄인 것이고, 값은 화면 기준 px 입니다.</p>
+<div class="opts">
+  <label><input type="checkbox" id="optTight">자간 좁게(is-tight, -0.08em)</label>
+  <label><input type="checkbox" id="optText">말풍선 문구 바꾸기</label>
+  <input type="text" id="txt" disabled>
+</div>
+<div class="grid" id="grid"></div>
+<script src="../resources/js/core.js"></script>
+<script>
+var TEXT = '인공지능이 그림을 만드는 과정에서 사람이나 사물의 모양을 이상하게 표현하거나 글자를 잘못 만드는 실수를 ‘이미지 생성 오류‘라고 해요.';
+var PILL = '이미지 생성 오류';
+var SIZES = [48, 44, 40];
+var WIDTHS = [610, 660, 720];
+var CENTER = 415;
+var cells = [];
+var grid = document.getElementById('grid');
+var optTight = document.getElementById('optTight');
+var optText = document.getElementById('optText');
+var txt = document.getElementById('txt');
+txt.value = TEXT;
+
+function makeCell(name, fs, w) {
+  var item = document.createElement('div');
+  item.className = 'cell';
+  var title = document.createElement('p');
+  title.className = 'name';
+  title.textContent = name;
+  var val = document.createElement('p');
+  val.className = 'val';
+  var frame = document.createElement('div');
+  frame.className = 'frame';
+  var crop = document.createElement('div');
+  crop.className = 'crop' + (fs ? ' is-combo' : '');
+  var board = document.createElement('div');
+  board.className = 'bs-board';
+  var pill = document.createElement('p');
+  pill.className = 'ask-pill is-fit';
+  var span = document.createElement('span');
+  span.textContent = PILL;
+  pill.appendChild(span);
+  crop.appendChild(board);
+  crop.appendChild(pill);
+  frame.appendChild(crop);
+  item.appendChild(title);
+  item.appendChild(val);
+  item.appendChild(frame);
+  grid.appendChild(item);
+  var cell = { fs: fs, w: w, val: val, crop: crop, pill: pill, g: null };
+  cell.g = Core.guideSet(crop, { subject: 'gwa', pose: 'smile_present' });
+  if (fs) {
+    cell.g.set.style.setProperty('--gb-w', w + 'px');
+    cell.g.set.style.setProperty('--gb-left', Math.round(CENTER - w / 2) + 'px');
+    crop.style.setProperty('--bs-fs', fs + 'px');
+  }
+  cells.push(cell);
+}
+
+function lineCount(bubble) {
+  var r = document.createRange();
+  var tops = {};
+  var n = 0;
+  Array.prototype.forEach.call(bubble.childNodes, function (c) {
+    r.selectNode(c);
+    Array.prototype.forEach.call(r.getClientRects(), function (q) {
+      var k = Math.round(q.top / 4);
+      if (q.width > 1 && q.height > 1 && !tops[k]) { tops[k] = 1; n++; }
+    });
+  });
+  return n;
+}
+
+function render() {
+  var text = optText.checked ? txt.value : TEXT;
+  txt.disabled = !optText.checked;
+  cells.forEach(function (c) {
+    var b = c.g.bubble;
+    c.g.say(text, null, null, c.fs ? '' : 'small');
+    b.classList.toggle('is-tight', optTight.checked);
+  });
+  measure();
+}
+
+function measure() {
+  cells.forEach(function (c) {
+    var b = c.g.bubble;
+    var h = b.offsetHeight;
+    var top = Math.round(c.g.set.offsetHeight - parseFloat(getComputedStyle(b).bottom) - h);
+    var pillBottom = c.pill.offsetTop + c.pill.offsetHeight;
+    var gap = top - pillBottom;
+    var rel = gap < 0 ? '겹침 ' + (-gap) + 'px' : '여유 ' + gap + 'px';
+    c.val.textContent = '줄 수 ' + lineCount(b) + ' · 말풍선 높이 ' + h + 'px · 위쪽 끝 y ' + top + ' · 알약 아래 ' + pillBottom + ' · ' + rel;
+    c.val.classList.toggle('is-over', gap < 0);
+    c.val.dataset.lines = lineCount(b);
+    c.val.dataset.top = top;
+    c.val.dataset.gap = gap;
+  });
+}
+
+function rescale() {
+  Array.prototype.forEach.call(document.querySelectorAll('.frame'), function (f) {
+    f.firstChild.style.transform = 'scale(' + f.clientWidth / 1920 + ')';
+  });
+}
+
+makeCell('원본(page05 실제 설정: is-small 40px · 기본 폭 510)', 0, 0);
+cells[0].val.dataset.orig = '1';
+SIZES.forEach(function (fs) {
+  WIDTHS.forEach(function (w) {
+    makeCell(fs + 'px · 폭 ' + w, fs, w);
+  });
+});
+
+optTight.addEventListener('change', render);
+optText.addEventListener('change', render);
+txt.addEventListener('input', render);
+window.addEventListener('resize', rescale);
+rescale();
+render();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { render(); });
+window.addEventListener('load', function () { setTimeout(render, 300); });
+</script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>뚝딱! 우리 동네 브이로그 제작소</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/parts/kbd-db.css">
+<link rel="stylesheet" href="../resources/css/apps/vllo.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<link rel="stylesheet" href="../resources/css/templates/intro.css">
+<style>
+.vl-right{position:absolute;left:1290px;top:50%;transform:translateY(-50%);width:560px;display:flex;flex-direction:column;gap:30px}
+.vl-right.is-off{display:none}
+.vl-right .card-btn{width:100%;min-width:0;height:auto;min-height:130px;padding:15px 30px;font-size:var(--fs-4);line-height:1.2}
+.vl-cmp{width:100%;display:flex;flex-direction:column;gap:6px}
+.vl-cmp b{align-self:flex-start;margin:18px 0 0;padding:4px 24px;height:54px;box-sizing:border-box;background:var(--c-white);border:solid 4px var(--c-ink);border-bottom:0;border-radius:14px 14px 0 0;font-family:var(--ff-body);font-weight:700;font-size:var(--fs-6);color:var(--c-ink);line-height:42px}
+.vl-cmp div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:15px 22px;background:var(--c-white);border:solid 4px var(--c-ink);border-radius:0 18px 18px 18px;font-family:var(--ff-body);font-weight:700;font-size:var(--fs-6);color:var(--c-ink);letter-spacing:-0.03em;min-height:92px}
+.vl-cmp span{padding:3px 8px;border-radius:10px}
+.vl-cmp span:last-child{margin-left:-14px}
+.vl-cmp button{padding:3px 8px;border:0;border-radius:10px;background:none;font:inherit;color:inherit;cursor:pointer}
+@media (hover:hover){.vl-cmp button:hover{background:var(--c-btn-bg)}}
+.vl-cmp button.is-mark,.vl-cmp span.is-mark{background:var(--c-gauge-5)}
+.vl-cmp button.is-wrong{animation:vl-shake .3s ease}
+@keyframes vl-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.vl-vlog{position:absolute;left:380px;top:100px;width:1160px;height:653px;box-sizing:border-box;border:solid 6px var(--c-ink);background:var(--c-black) center/cover no-repeat;overflow:hidden;box-shadow:-7px 10px 6px 2px color-mix(in srgb,var(--c-violet) 17%,transparent);z-index:2}
+.vl-vlog.is-off{display:none}
+.vl-vlog video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.vl-vlog .v-sub{font-size:var(--fs-6);bottom:34px;-webkit-text-stroke:6px var(--c-gray-8)}
+.vl-play{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;padding:0;border:0;background:url('../resources/img/common/btn_play.png') center/contain no-repeat;cursor:pointer;z-index:4}
+.vl-play.is-off{display:none}
+.vl-info{z-index:120}
+.vl-end{position:absolute;inset:0;z-index:100}
+.vl-end.is-off{display:none}
+.vl-end .intro-lead{line-height:1.5}
+.vl-end .vl-end-next{position:absolute;right:480px;bottom:160px;min-width:0;width:390px;height:110px;padding:0 20px;font-size:var(--fs-pick);letter-spacing:0.2em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var PLACES = {
+    mart: { name: '마트', thumb: 'p07_thumb_2', video: '../sa/10/video/v2.mp4', words: ['여기는', '우리', '동네', '마트'], err: '동내', bad: 2, size: 0.10,
+      keys: [[0, 0.44, 0.155], [0.84, 0.43, 0.165], [1.6, 0.4, 0.15], [2.4, 0.325, 0.14], [3.2, 0.241, 0.144], [4, 0.122, 0.119], [4.6, -0.005, 0.113], [5, -0.15, 0.12]] },
+    post: { name: '우체국', thumb: 'p07_thumb_3', video: '../sa/10/video/v3.mp4', words: ['여기는', '우리', '동네', '우체국'], err: '우채국', bad: 3, size: 0.085,
+      keys: [[0, 0.475, 0.22], [0.84, 0.487, 0.224], [1.6, 0.528, 0.193], [2.4, 0.553, 0.203], [3.2, 0.601, 0.208], [4, 0.635, 0.2], [5, 0.64, 0.208]] },
+    library: { name: '도서관', thumb: 'p07_thumb_1', video: '../sa/10/video/v1.mp4', words: ['여기는', '우리', '동네', '도서관'], err: '도서간', bad: 3, size: 0.115,
+      keys: [[0, 0.534, 0.226], [0.82, 0.521, 0.226], [1.6, 0.525, 0.23], [2.4, 0.457, 0.231], [3.2, 0.252, 0.233], [3.64, 0.114, 0.2], [4, 0.004, 0.3], [4.6, -0.12, 0.32], [5, -0.2, 0.32]] },
+    park: { name: '공원', thumb: 'p07_thumb_4', video: '../sa/10/video/v4.mp4', words: ['여기는', '우리', '동네', '공원'], err: '공언', bad: 3, size: 0.085,
+      keys: [[0, 0.635, 0.2], [0.8, 0.625, 0.2], [1.6, 0.59, 0.2], [2.4, 0.533, 0.21], [3.2, 0.457, 0.208], [4, 0.347, 0.164], [4.6, 0.267, 0.189], [5, 0.215, 0.158]] }
+  };
+
+  var rightEl, vlogEl, vlogVid, vlogBlur, vlogSub, playEl, infoEl, endEl, nextBtn;
+  var ttsAudio = null;
+  var vdone = false;
+  var placeMatch = location.search.match(/[?&]place=([a-z]+)/);
+  var defaultPlace = (placeMatch && PLACES[placeMatch[1]]) ? placeMatch[1] : 'library';
+
+  function sentence(ws) {
+    return ws.slice(0, 3).join(' ') + ' ' + ws[3] + '입니다.';
+  }
+  function clearExtras(c) {
+    if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
+    var gs = c.main.querySelector('.guide-set');
+    if (gs) gs.style.display = '';
+    if (rightEl) { rightEl.innerHTML = ''; rightEl.classList.add('is-off'); }
+    if (infoEl) infoEl.classList.add('is-off');
+    if (endEl) endEl.classList.add('is-off');
+    if (vlogEl) vlogEl.classList.add('is-off');
+    if (vlogVid) { vlogVid.pause(); vlogVid.style.opacity = '0'; }
+    Array.prototype.forEach.call(c.main.querySelectorAll('.vl-swhand'), function (h) { h.remove(); });
+  }
+  function setRight(c, items) {
+    rightEl.innerHTML = '';
+    items.forEach(function (it) {
+      var b = c.core.el('button', 'card-btn');
+      b.type = 'button';
+      b.innerHTML = it.t;
+      b.addEventListener('click', function () { c.core.playClick(); it.fn(); });
+      rightEl.appendChild(b);
+    });
+    rightEl.classList.remove('is-off');
+  }
+  function buildPlaces(c) {
+    var w = c.app.refs.stack.lastElementChild.querySelector('.v-full');
+    var box = c.core.el('div', 'v-places');
+    Object.keys(PLACES).forEach(function (k) {
+      var b = c.core.el('button');
+      b.type = 'button';
+      b.innerHTML = '<img src="../sa/10/img/' + PLACES[k].thumb + '.jpg" alt=""><span>' + PLACES[k].name + '</span>';
+      b.addEventListener('click', function () {
+        if (c.core.editMode) return;
+        c.core.playClick();
+        c.state.place = k;
+        c.app.applyPlace(PLACES[k]);
+        c.advance();
+      });
+      box.appendChild(b);
+    });
+    w.appendChild(box);
+  }
+  function buildCompare(c) {
+    var pl = PLACES[c.state.place || defaultPlace];
+    var ew = pl.words.map(function (w, k) { return k === pl.bad ? pl.err : w; });
+    var box = c.core.el('div', 'vl-cmp');
+    var rec = c.core.el('div');
+    pl.words.forEach(function (w, k) {
+      var e = c.core.el('span', '', w);
+      e.dataset.k = k;
+      rec.appendChild(e);
+    });
+    rec.insertAdjacentHTML('beforeend', '<span>입니다.</span>');
+    var ai = c.core.el('div');
+    var alive = c.alive();
+    ew.forEach(function (w, k) {
+      var b = c.core.el('button', '', w);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        if (k === pl.bad) {
+          c.core.play('correct');
+          b.classList.add('is-mark');
+          setTimeout(function () { if (alive()) c.advance(); }, 900);
+          return;
+        }
+        c.core.play('wrong');
+        b.classList.add('is-wrong');
+        setTimeout(function () { b.classList.remove('is-wrong'); }, 400);
+        rec.querySelector('[data-k="' + pl.bad + '"]').classList.add('is-mark');
+        ai.children[pl.bad].classList.add('is-mark');
+      });
+      ai.appendChild(b);
+    });
+    ai.insertAdjacentHTML('beforeend', '<span>입니다.</span>');
+    box.innerHTML = '<b>음성 녹음 내용</b>';
+    box.appendChild(rec);
+    box.insertAdjacentHTML('beforeend', '<b>AI 자동 자막</b>');
+    box.appendChild(ai);
+    rightEl.appendChild(box);
+    rightEl.classList.remove('is-off');
+  }
+  function buildLoad(c, ms) {
+    var bar = c.app.refs.stack.lastElementChild.querySelector('#vlLoadBar');
+    var pct = c.app.refs.stack.lastElementChild.querySelector('#vlLoadPct');
+    var t0 = performance.now();
+    var alive = c.alive();
+    function step(now) {
+      if (!alive() || !bar || !bar.isConnected) return;
+      var p = Math.min(1, (now - t0) / ms);
+      bar.style.width = (p * 100) + '%';
+      pct.textContent = Math.round(p * 100) + '%';
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function buildSwipe(c, step) {
+    var box = step.swipe;
+    var z = c.core.el('div', 'vl-swipe');
+    z.style.left = box[0] + 'px';
+    z.style.top = box[1] + 'px';
+    z.style.width = box[2] + 'px';
+    z.style.height = box[3] + 'px';
+    c.app.refs.hots.appendChild(z);
+    var MAXO = step.wide || c.app.NAVW;
+    var row = c.app.refs.stack.lastElementChild.querySelector('#vlRow2');
+    var sr = c.app.refs.screen.getBoundingClientRect();
+    var mr = c.main.getBoundingClientRect();
+    var sc = mr.width / 1920;
+    var k = c.app.refs.screen.clientWidth / 540;
+    var hand = c.core.el('img', 'vl-swhand');
+    hand.alt = '';
+    hand.src = c.core.legacy + 'img/common/img_finger01.png';
+    hand.style.left = ((sr.left - mr.left) / sc + sr.width / sc * 0.72) + 'px';
+    hand.style.top = ((sr.top - mr.top) / sc + (box[1] + box[3] / 2) * k - 10) + 'px';
+    var swh = c.page.fg[step.swipeKey] || [0, 0];
+    hand.style.marginLeft = swh[0] + 'px';
+    hand.style.marginTop = swh[1] + 'px';
+    c.main.appendChild(hand);
+    var x0 = null, off = 0, alive = c.alive();
+    function set(v, anim) {
+      off = v;
+      row.style.transition = anim ? 'transform .25s ease' : 'none';
+      row.style.transform = 'translateX(' + (-v) + 'px)';
+    }
+    z.addEventListener('pointerdown', function (e) { x0 = e.clientX; z.setPointerCapture(e.pointerId); });
+    z.addEventListener('pointermove', function (e) {
+      if (x0 === null) return;
+      var v = Math.max(0, Math.min(MAXO, (x0 - e.clientX) / (sr.width / 540)));
+      set(v);
+      if (v >= MAXO) { x0 = null; c.core.playClick(); setTimeout(function () { if (alive()) c.advance(); }, 120); }
+    });
+    function rel() {
+      if (x0 === null) return;
+      x0 = null;
+      if (off >= MAXO * 0.5) { set(MAXO, true); c.core.playClick(); setTimeout(function () { if (alive()) c.advance(); }, 280); }
+      else set(0, true);
+    }
+    z.addEventListener('pointerup', rel);
+    z.addEventListener('pointercancel', rel);
+  }
+  function openVlog(c) {
+    var key = c.state.place || defaultPlace;
+    var pl = PLACES[key];
+    var gs = c.main.querySelector('.guide-set');
+    if (gs) gs.style.display = 'none';
+    vlogEl.classList.remove('is-off');
+    vlogEl.style.backgroundImage = "url('../sa/10/img/" + pl.thumb + ".jpg')";
+    vlogVid.src = pl.video;
+    vlogVid.currentTime = 0;
+    vlogVid.pause();
+    vlogVid.style.opacity = '0';
+    vlogBlur.classList.add('is-on');
+    vlogSub.textContent = sentence(pl.words);
+    vlogSub.classList.add('is-on');
+    playEl.classList.remove('is-off');
+    vdone = false;
+    function trackBlur() {
+      if (!vlogEl.isConnected || vlogEl.classList.contains('is-off')) return;
+      c.app.placeBlur(vlogBlur, vlogEl.clientWidth - 12, vlogEl.clientHeight - 12, vlogVid.currentTime || 0, pl);
+      requestAnimationFrame(trackBlur);
+    }
+    requestAnimationFrame(trackBlur);
+  }
+
+  window.PAGE = {
+    type: 'steps',
+    subject: 'sa',
+    title: '뚝딱! 우리 동네 브이로그 제작소',
+    next: '../sa/10/page10.html',
+    phone: {
+      app: 'vllo',
+      frame: { x: 745, y: 36, w: 431 },
+      time: '11:41',
+      imgDir: '../sa/10/img/',
+      places: PLACES
+    },
+    finger: { beside: false },
+    state: { place: '' },
+    steps: [
+      { say: 'VLLO를 클릭해요.', pose: 'wink_point2', home: true, hit: 'app', first: true },
+      { say: '우리 동네를 소개하는<br>브이로그를 만들어볼까요?<br>원하는 장소를 하나 선택해요.', pose: 'main', size: 'large', scr: 'list', place: true, set: { place: defaultPlace } },
+      { say: '먼저, 우리 동네를 소개해봐요.<br>음성 녹음을 클릭해요.', pose: 'wink_point4', scr: 'audio', view: 1, hit: 'audio' },
+      { say: '녹음 버튼을 클릭해<br>우리 동네를 소개하는 말을 녹음해봐요.', pose: 'wink_point4', scr: 'record', view: 1, hit: 'recStart', info: true },
+      { say: '녹음이 완료되면<br>정지 버튼을 클릭해요.', pose: 'wink_point4', scr: 'record', opt: { rec: 1 }, view: 1, tts: true, armKey: 'recStop' },
+      { say: '완료 버튼을 클릭해요.', pose: 'wink_point4', scr: 'recdone', view: 1, hit: 'recDone' },
+      { say: '좋아요!<br>이제 녹음한 음성을<br>AI 기능을 활용해 자막으로<br>만들어봐요.', pose: 'wink_present', size: 'medium', scr: 'clip', view: 1, next: 'button' },
+      { say: '하단의 메뉴 바를<br>왼쪽으로 슬라이드 해요.', pose: 'wink_point4', scr: 'clip', view: 1, swipe: [0, 1026, 540, 80], swipeKey: 'swipe1' },
+      { say: '자동 자막을 클릭해요.', pose: 'wink_point4', scr: 'clip', opt: { slide: 1 }, view: 1, hit: 'autoSub' },
+      { say: '생성하기 버튼을 클릭해요.', pose: 'wink_point4', scr: 'subrange', view: 1, hit: 'generate' },
+      { say: '자막을 생성하는 중이에요.', pose: 'main', scr: 'loading', opt: { back: 1, msg: '자막 생성하는 중...', warn: '네트워크 연결을 유지하세요. 네트워크가<br>불안정할 경우 작업이 중단될 수 있습니다.' }, load: 6200, auto: 6350 },
+      { say: 'AI 자동 자막을 생성했어요!<br>음성을 알맞게 인식했는지<br>확인해볼까요?', pose: 'wink_present', size: 'medium', scr: 'subdone', view: 1, sub: 'err', next: 'button' },
+      { say: '음성 녹음 내용과<br>AI가 만든 자동 자막을 비교해<br>틀린 부분을 클릭해보세요.', pose: 'main', size: 'large', scr: 'subdone', view: 1, sub: 'err', cmp: true },
+      { say: 'AI는 틀릴 수 있으니<br>꼭 다시 한번 확인해야 해요!<br>아래의 편집을 클릭해요.', pose: 'wink_point4', size: 'medium', scr: 'subdone', view: 1, sub: 'err', hit: 'edit' },
+      { say: '오른쪽 버튼을 클릭해<br>틀린 부분을 수정해요.', pose: 'main', scr: 'keyboard', opt: 'err', view: 1, sub: 'err', fix: true },
+      { say: '좋아요!<br>자막을 올바르게 수정했어요.<br>확인 버튼을 클릭해요.', pose: 'wink_point2', scr: 'keyboard', opt: 'fix', view: 1, sub: 'fix', hit: 'fixOk' },
+      { say: '아래의 완료 버튼을 눌러<br>자막 수정을 마무리해요.', pose: 'wink_point4', size: 'medium', scr: 'subdone', view: 1, sub: 'fix', hit: 'fixDone' },
+      { say: '이제 영상에 찍힌<br>이웃의 얼굴을 가려볼까요?', pose: 'wink_present', scr: 'subed', view: 1, sub: 'fix', next: 'button' },
+      { say: '하단의 효과 탭을 클릭해요.', pose: 'wink_point4', scr: 'subed', view: 1, sub: 'fix', hit: 'fxTab' },
+      { say: '왜곡(모자이크)를 클릭해요.', pose: 'wink_point4', scr: 'fx', view: 1, sub: 'fix', hit: 'distort' },
+      { say: '얼굴을 흐릿하게 만드는 효과인<br>‘블러’를 클릭해요.', pose: 'wink_point4', scr: 'faces', view: 1, sub: 'fix', hit: 'blur' },
+      { say: '현재 장면의 얼굴을 가렸어요.<br>완료 버튼을 클릭해요.', pose: 'wink_point4', scr: 'blursel', view: 1, sub: 'fix', mos: 'edit', hit: 'blurDone' },
+      { say: '이제 모자이크를 이웃의 얼굴에 고정시켜 볼까요? 하단의 도구 탭을 왼쪽으로 슬라이드 해요.', pose: 'wink_point4', size: 'large long', scr: 'blurclip', view: 1, sub: 'fix', mos: 'edit', swipe: [0, 1026, 455, 80], swipeKey: 'swipe2', wide: 366 },
+      { say: '얼굴 트래킹을 클릭해요.', pose: 'wink_point4', scr: 'blurclip', opt: { slide: 1 }, view: 1, sub: 'fix', mos: 'edit', hit: 'track' },
+      { say: '모자이크 효과를 추가한 부분이<br>트래킹 영역으로 설정됐어요.<br>트래킹하기 버튼을 클릭해요.', pose: 'wink_point4', size: 'large', scr: 'trackset', view: 1, sub: 'fix', mos: 'track', hit: 'trackGo' },
+      { say: '트래킹하는 중이에요.', pose: 'main', scr: 'loading', opt: { msg: '트래킹 하는 중...', cls: 'is-trkld' }, load: 6200, auto: 6350 },
+      { say: '영상 끝까지 얼굴이<br>잘 가려졌나요?', pose: 'main', scr: 'blurclip', opt: { slide: 1 }, view: 1, sub: 'fix', mos: 'play', play: true, choices: ['잘 가려졌어요.', '다시 한번 확인해볼래요.'] },
+      { say: '아래의 완료 버튼을 클릭해 얼굴 트래킹을 마무리해보세요.', pose: 'wink_point4', size: 'medium', scr: 'blurclip', opt: { slide: 1 }, view: 1, sub: 'fix', mos: 'play', hit: 'trackDone' },
+      { say: '좋아요!<br>우리 동네 브이로그 편집을 완료했어요.', pose: 'wink_present', scr: 'subed', view: 1, sub: 'fix', mos: 'play', next: 'button' },
+      { say: '추출하기 버튼을 클릭해<br>영상을 저장해봐요.', pose: 'wink_point', scr: 'subed', view: 1, sub: 'fix', mos: 'play', hit: 'export' },
+      { say: '아래의 추출하기 버튼을<br>한 번 더 클릭해요.', pose: 'wink_point4', scr: 'export', hit: 'export2' },
+      { say: '비디오를 만드는 중이에요.', pose: 'main', scr: 'loading', opt: { msg: '비디오 만드는 중...', warn: 'VLLO를 끄거나 기기를 잠그지 마세요.', cls: 'is-mk' }, load: 6200, auto: 6350 },
+      { say: '완성했어요!<br>내가 만든 브이로그를<br>한 번 재생해볼까요?', pose: 'wink_present', scr: 'saved', next: 'button' },
+      { say: '', pose: 'main', vlog: true }
+    ],
+    fg: {
+      app: [15, -37], audio: [10, -37.7], recStart: [0, 0],
+      recStop: [0, 0], recDone: [-2, -36], autoSub: [8.5, -40],
+      generate: [-30, -34], edit: [3.9, -40], fixOk: [11.5, -20],
+      fixDone: [-140, -32], fxTab: [2.7, -28.7], distort: [7.5, -43.2],
+      blur: [3.2, -18.1], blurDone: [-50, -36], track: [8, -39],
+      trackGo: [0, -18], trackDone: [-140, -29], export: [14.5, -24.7],
+      export2: [-36, -47], swipe1: [0, 0], swipe2: [0, 0]
+    },
+    hot: {
+      audio: [0, -6, 0, 9], recStart: [0, 0, 0, 0], recStop: [0, 0, 0, 0],
+      recDone: [0, 0, 0, 0], autoSub: [2, 4, -4, -4], generate: [0, 0, 0, 0],
+      edit: [12, 4, -20, -4], fixOk: [0, -2, 2, 2], fixDone: [0, 0, 0, 0],
+      fxTab: [-2.5, -5, 6, 12], distort: [2, -13, -4, 18], blur: [-2, 1, 1, 37],
+      blurDone: [0, 0, 0, 0], track: [-2, 4, 2, -4], trackGo: [0, 0, 0, 0],
+      trackDone: [0, 0, 0, 0], export: [-2, -3, 4, 6], export2: [0, 0, 0, 0]
+    },
+    hooks: {
+      init: function (c) {
+        rightEl = c.core.el('div', 'vl-right is-off');
+        c.main.appendChild(rightEl);
+
+        vlogEl = c.core.el('div', 'vl-vlog is-off');
+        vlogEl.innerHTML = '<video muted playsinline preload="auto"></video><i class="v-blurbox"></i><p class="v-sub"></p><button type="button" class="vl-play" aria-label="재생"></button>';
+        c.main.appendChild(vlogEl);
+        vlogVid = vlogEl.querySelector('video');
+        vlogBlur = vlogEl.querySelector('.v-blurbox');
+        vlogSub = vlogEl.querySelector('.v-sub');
+        playEl = vlogEl.querySelector('.vl-play');
+
+        infoEl = c.core.el('div', 'avatar-popup vl-info is-off');
+        infoEl.innerHTML = '<div class="avatar-popup-panel"><div class="avatar-popup-avatar"><img src="' + c.core.legacy + 'img/common/avatar_correct.png" alt=""></div><div class="avatar-popup-body"><p class="avatar-popup-text is-small">여기에서는 준비된 목소리가 나와요!<br>실제 어플을 사용할 때는 내가 직접 말해요.</p><button type="button" class="card-btn is-popup">확인</button></div></div>';
+        c.main.appendChild(infoEl);
+        infoEl.querySelector('button').addEventListener('click', function () {
+          c.core.playClick();
+          infoEl.classList.add('is-off');
+          c.advance();
+        });
+
+        endEl = c.core.el('div', 'vl-end bg-default is-off');
+        endEl.innerHTML = '<div class="intro-character"><img src="../sa/10/img/p08_character.png" alt="메인 캐릭터"></div>' +
+          '<div class="intro-panel is-center"><p class="intro-lead">멋진 브이로그가 완성 되었어요!<br>AI의 도움을 받아 이웃의 초상권을<br>지키며 우리 동네를 소개했어요.</p></div>' +
+          '<button type="button" class="card-btn vl-end-next">다음</button>';
+        c.main.appendChild(endEl);
+        endEl.querySelector('.vl-end-next').addEventListener('click', function () {
+          c.core.go(c.page.next);
+        });
+
+        nextBtn = c.main.querySelector('.steps-next');
+        nextBtn.addEventListener('click', function (e) {
+          if (vdone) {
+            e.stopImmediatePropagation();
+            c.core.playClick();
+            endEl.classList.remove('is-off');
+          }
+        }, true);
+
+        playEl.addEventListener('click', function () {
+          c.core.playClick();
+          playEl.classList.add('is-off');
+          vlogVid.style.opacity = '1';
+          vlogVid.currentTime = 0;
+          vlogVid.play().catch(function () {});
+          var spoke = false, timed = false, alive = c.alive();
+          function finish() {
+            if (!alive() || !spoke || !timed) return;
+            var gs = c.main.querySelector('.guide-set');
+            if (gs) gs.style.display = '';
+            c.say('완성했어요!', 'wink_jump', '');
+            vdone = true;
+            c.reveal();
+          }
+          vlogVid.onended = function () { timed = true; finish(); };
+          setTimeout(function () { timed = true; finish(); }, 5600);
+          var key = c.state.place || defaultPlace;
+          try {
+            var a = new Audio('../sa/10/sound/sa10_vllo_' + key + '.mp3');
+            a.onended = a.onerror = function () { spoke = true; finish(); };
+            a.play().catch(function () { spoke = true; finish(); });
+            ttsAudio = a;
+          } catch (err) { spoke = true; }
+          setTimeout(function () { spoke = true; finish(); }, 9000);
+        });
+      },
+      onEnter: function (step, c) {
+        clearExtras(c);
+        vdone = false;
+        if (step.vlog) { openVlog(c); return; }
+        if (step.place) buildPlaces(c);
+        if (step.tts) {
+          var alive = c.alive();
+          var done = false;
+          var end = function () { if (!done && alive()) { done = true; c.arm(step.armKey); } };
+          if (c.core.editMode) { end(); return; }
+          var key = c.state.place || defaultPlace;
+          try {
+            var a = new Audio('../sa/10/sound/sa10_vllo_' + key + '.mp3');
+            a.onended = a.onerror = end;
+            a.play().catch(end);
+            ttsAudio = a;
+          } catch (err) { end(); }
+          c.later(end, 9000);
+        }
+        if (step.swipe) buildSwipe(c, step);
+        if (step.load) buildLoad(c, step.load);
+        if (step.cmp) buildCompare(c);
+        if (step.fix) {
+          var pl = PLACES[c.state.place || defaultPlace];
+          setRight(c, [{ t: '‘' + pl.err + '’를 ‘' + pl.words[pl.bad] + '’로<br>수정하기', fn: function () { c.advance(); } }]);
+        }
+        if (step.choices) {
+          setRight(c, step.choices.map(function (t, k) {
+            return { t: t, fn: function () { if (k === 0) c.advance(); else c.app.playClip(); } };
+          }));
+          c.later(function () { c.app.playClip(); }, 450);
+        }
+      },
+      onHit: function (key, c) {
+        if (c.step.info && key === 'recStart') {
+          c.core.playClick();
+          infoEl.classList.remove('is-off');
+          return true;
+        }
+        return false;
+      }
+    }
+  };
+})();
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/parts/kbd-db.js"></script>
+<script src="../resources/js/apps/vllo.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

@@ -1,258 +1,244 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>짧고 분명한 안내 문장 만들기</title>
-    <link href="https://fonts.googleapis.com/earlyaccess/notosanssc.css" rel="stylesheet">
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p09-board{left:65px;top:93px;width:1790px;height:820px}
-        .p09-panel{left:613px;top:177px;width:1159px;height:721px}
-        .p09-photo{position:absolute;left:165px;top:161px;width:1592px;height:464px;box-sizing:border-box;overflow:hidden;background:var(--c-white);border:solid 5px var(--c-white);border-radius:14px}
-        .p09-photo.is-crop{left:634px;top:217px;width:1118px;height:518px}
-        .p09-pic{position:absolute;display:block}
-        .p09-pic img{display:block;width:100%;height:100%;object-fit:cover}
-        .p09-ov{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1.3;letter-spacing:-0.02em;font-family:'Pretendard';overflow:hidden;border-radius:.4em}
-        .card-btns{position:absolute;left:172px;top:649px;width:1577px;display:grid;grid-template-columns:1fr 1fr;gap:30px 59px}
-        .card-btns .card-btn{height:100px;font-size:50px;padding:8px 20px}
-        .card-btn .mk{margin-right:14px;font-family:'Pretendard';font-size:40px;font-weight:700}
-        .card-btn.is-lock{pointer-events:none}
-        .p09-phone{left:140px;top:175px;transform:scale(.8);transform-origin:0 0}
-        .p09-next.card-btn.is-start{left:1000px;top:754px;right:auto;bottom:auto;margin:0;letter-spacing:0.2em;padding:10px 0 0 10px}
-        .p09-next.is-off{display:none}
-        #p09Wrong,#p09Tip,#p09Done{z-index:120}
-        .p09-hide{display:none}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>짧고 분명한 안내 문장 만들기</title>
+<link href="https://fonts.googleapis.com/earlyaccess/notosanssc.css" rel="stylesheet">
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../../resources/css/parts/kbd-db.css">
+<link rel="stylesheet" href="../../resources/css/apps/papago.css">
+<style>
+.p09-board{position:absolute;left:65px;top:93px;width:1790px;height:820px;box-sizing:border-box}
+.p09-panel{position:absolute;left:613px;top:177px;width:1159px;height:721px;box-sizing:border-box}
+.p09-photo{position:absolute;left:165px;top:161px;width:1592px;height:464px;box-sizing:border-box;overflow:hidden;background:var(--c-white);border:solid 5px var(--c-white);border-radius:14px}
+.p09-photo.is-crop{left:634px;top:217px;width:1118px;height:518px}
+.p09-pic{position:absolute;display:block}
+.p09-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.p09-ov{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--ff-body);font-weight:var(--fw-bold);line-height:1.3;letter-spacing:-0.02em;color:var(--c-purple);overflow:hidden;border-radius:.4em}
+.p09-opts{position:absolute;left:172px;top:649px;width:1577px;display:grid;grid-template-columns:1fr 1fr;gap:30px 59px}
+.p09-opts .card-btn{width:100%;min-width:0;height:100px;margin:0;padding:8px 20px;font-size:var(--fs-52)}
+.p09-opts .card-btn.is-lock{pointer-events:none}
+.p09-phone{position:absolute;left:140px;top:175px;transform:scale(.8);transform-origin:0 0}
+.p09-next.card-btn.is-start{position:absolute;left:1000px;top:754px}
+.p09-next.is-off,.p09-hide{display:none}
+.p09-modal{z-index:120}
+.pp-tr .big{font-family:'Noto Sans SC','Pretendard',sans-serif}
+.ask-pill.is-medium.is-tight{letter-spacing:-0.08em}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default opts">
-          <div class="board-b is-line p09-board" id="p09Board"></div>
-          <div class="board-b is-line p09-panel p09-hide" id="p09Panel"></div>
-          <p class="p09-q ask-pill is-fit is-medium is-tight" id="p09Q"><span></span></p>
+<div id="app"></div>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script src="../../resources/js/icons.js"></script>
+<script src="../../resources/js/apps/papago.js"></script>
+<script>
+window.PAGE = { type: 'custom', subject: 'sa', title: '짧고 분명한 안내 문장 만들기', next: 'page10.html' };
+Templates.custom = function (page, main, core) {
+  var el = core.el;
+  var P = core.src('img/');
+  var PHOTOS = {
+    lawn: { src: P + 'photo_park_blank.jpg', ratio: 0.5, pick: [0, 29.4, 100], crop: [22.1, 32, 55.7] },
+    subway: { src: P + 'photo_subway_blank.jpg', ratio: 0.5, pick: [0, 4, 100], crop: [44.3, 0, 51] },
+    pavilion: { src: P + 'photo_pavilion.jpg', ratio: 0.5, pick: [0, 17, 100], crop: [60.9, 20.4, 37] }
+  };
+  var ROUNDS = [
+    { key: 'lawn', mode: 'voice', to: '영어', delay: 2000,
+      opts: ['잔디밭을 조심해주세요.', '잔디밭에서 천천히 걸으세요.', '잔디밭에 들어가지 마세요.', '잔디밭에서 뛰지 마세요.'], right: 2,
+      wrong: '잔디를 보호하기 위해 출입을 금지하는 안내문이 필요해요.<br>전달해야 할 의미가 분명하게 드러나는 문장은 무엇인가요?',
+      ov: { box: [22.1, 45.4, 55.7, 21.3], html: '잔디밭에 들어가지 마세요.', fs: 2.67 },
+      ask: '음성 기능을 이용하여 미국인 관광객에게 안내문의 내용을 알려줘요.',
+      src: '잔디밭에 들어가면 안 돼요.', out: 'Don’t go onto the lawn.', pron: '돈트 고 온투 더 론', tts: 'sa12_tts_lawn.mp3',
+      tip: '여기에서는 준비된 목소리가 나와요!<br>실제 어플을 사용할 때는 내가 직접 말해요.' },
+    { key: 'subway', mode: 'text', to: '중국어(간체)', delay: 2000,
+      opts: ['이 자리를 잘 이용해 주세요.', '빈자리에 가방을 놓아주세요.', '아이만 앉을 수 있어요.', '임산부를 위해 자리를 비워주세요.'], right: 3,
+      wrong: '지하철의 분홍색 좌석은 임산부 배려석이에요.<br>전달해야 할 의미가 분명하게 드러나는 문장은 무엇인가요?',
+      ov: { box: [61.8, 2.8, 16.0, 40.0], html: '임산부를 위해<br>자리를<br>비워주세요.', fs: 1.87 },
+      ask: '문장을 직접 입력하여 중국인 관광객에게 안내문의 내용을 알려줘요.',
+      input: '임산부를 위해 자리를 비워주세요.', big: '请为孕妇腾出座位。', pron: 'qǐng wèi yùnfù téngchū zuòwèi' },
+    { key: 'pavilion', mode: 'image', to: '일본어', delay: 1000,
+      opts: ['신발을 벗고 올라가세요.', '신발을 깨끗하게 해주세요.', '신발 바닥을 닦고 올라가세요.', '정자에 올라간 뒤 신발을 벗으세요.'], right: 0,
+      wrong: '정자는 신발을 벗고 이용하는 공간이에요.<br>전달해야 할 의미가 분명하게 드러나는 문장은 무엇인가요?',
+      ov: { box: [73.6, 22, 10.2, 28], html: '신발을 벗고<br>올라가세요.', fs: 1.5 },
+      ask: '이미지 기능을 이용하여 일본인 관광객에게 안내문의 내용을 알려줘요.',
+      jp: '靴を脱いで<br>上がってください。', cam: { pos: '90% 50%', box: [35.4, 22, 30.7, 28] },
+      tip: '여기에서는 준비된 사진이 나와요!<br>실제 어플을 사용할 때는 내가 직접 사진을<br>찍어요.' }
+  ];
 
-          <div class="p09-photo" id="p09Photo"></div>
-          <div class="card-btns opts" id="p09Opts"></div>
+  var board = el('div', 'board-b is-line p09-board');
+  var panel = el('div', 'board-b is-line p09-panel p09-hide');
+  var pill = el('p', 'ask-pill is-medium is-tight');
+  var pillSpan = el('span');
+  pill.appendChild(pillSpan);
+  var photo = el('div', 'p09-photo');
+  var opts = el('div', 'p09-opts opts');
+  var phone = el('div', 'phone-frame has-cam p09-phone p09-hide');
+  var screen = el('div', 'phone-screen');
+  screen.innerHTML = '<div class="phone-status"><span>13:13</span><span class="sys">' + core.ic('mute') + core.ic('wifi') + core.ic('sig') + '<em>64</em></span></div><div class="phone-nav"><i></i><b></b><u></u></div>';
+  phone.appendChild(screen);
+  var app = core.apps.papago.create({}, core);
+  app.build(screen, phone);
+  var nextBtn = core.cardBtn('다음', 'is-start p09-next is-off', function () {
+    nextBtn.classList.add('is-off');
+    ri += 1;
+    if (ri >= ROUNDS.length) { donePop.show(); return; }
+    pickPhase();
+  });
 
-          <div class="phone-frame has-cam p09-phone p09-hide" id="p09Phone"><div class="phone-screen" id="p09Screen"></div></div>
-          <button type="button" class="card-btn is-start p09-next opts is-off js-sfx" id="p09Next" data-sound="sound/click.mp3">다음</button>
+  main.appendChild(board);
+  main.appendChild(panel);
+  main.appendChild(pill);
+  main.appendChild(photo);
+  main.appendChild(opts);
+  main.appendChild(phone);
+  main.appendChild(nextBtn);
 
-          <div class="avatar-modal is-wrong is-off" id="p09Wrong">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body is-finish">
-                <p class="avatar-popup-sub is-tight" id="p09WrongP"></p>
-                <button type="button" class="avatar-popup-next card-btn is-popup js-sfx" id="p09WrongOk" data-sound="sound/click.mp3">확인</button>
-              </div>
-            </div>
-          </div>
-          <div class="avatar-modal is-off" id="p09Tip">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_correct.png" alt=""></div>
-              <div class="avatar-popup-body is-finish">
-                <p class="avatar-popup-sub" id="p09TipP"></p>
-                <button type="button" class="avatar-popup-next card-btn is-popup js-sfx" id="p09TipOk" data-sound="sound/click.mp3">확인</button>
-              </div>
-            </div>
-          </div>
-          <div class="avatar-modal is-off" id="p09Done">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_correct.png" alt=""></div>
-              <div class="avatar-popup-body is-finish">
-                <p class="avatar-popup-text">좋아요!</p>
-                <p class="avatar-popup-sub">번역기를 사용하여 관광객에게<br>각 나라의 언어로 안내했어요.</p>
-                <a href="page10.html" class="avatar-popup-next card-btn is-popup js-nav-effect js-sfx" data-sound="sound/click.mp3">다음</a>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+  var wrongPop = core.popup({ kind: 'wrong', text: '', small: true, parent: main, buttons: [{ label: '확인' }] });
+  var tipPop = core.popup({ kind: 'finish', subject: 'sa', text: '', parent: main });
+  var donePop = core.popup({ kind: 'finish', subject: 'sa', text: '좋아요!', sub: '번역기를 사용하여 관광객에게<br>각 나라의 언어로 안내했어요.', parent: main, buttons: [{ label: '다음', href: 'page10.html' }] });
+  wrongPop.el.style.zIndex = '120';
+  tipPop.el.style.zIndex = '120';
+  donePop.el.style.zIndex = '120';
 
-  <script src="../../resources/js/header.js" data-title="짧고 분명한 안내 문장 만들기" data-next="page10.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script src="../../resources/js/papago.js"></script>
-  <script>
-  (function () {
-    const PHOTOS = {
-      lawn: { src: 'img/photo_park_blank.jpg', ratio: 0.5, pick: [0, 29.4, 100], crop: [22.1, 32, 55.7] },
-      subway: { src: 'img/photo_subway_blank.jpg', ratio: 0.5, pick: [0, 4, 100], crop: [44.3, 0, 51] },
-      pavilion: { src: 'img/photo_pavilion.jpg', ratio: 0.5, pick: [0, 17, 100], crop: [60.9, 20.4, 37] }
-    };
-    const ROUNDS = [
-      { key: 'lawn', mode: 'voice', to: '영어', delay: 2000,
-        opts: ['잔디밭을 조심해주세요.', '잔디밭에서 천천히 걸으세요.', '잔디밭에 들어가지 마세요.', '잔디밭에서 뛰지 마세요.'], right: 2,
-        wrong: '잔디를 보호하기 위해 출입을 금지하는 안내문이 필요해요.<br>전달해야 할 의미가 분명하게 드러나는 문장은 무엇인가요?',
-        ov: { box: [22.1, 45.4, 55.7, 21.3], html: '잔디밭에 들어가지 마세요.', fs: 2.67, color: 'var(--c-purple)' },
-        ask: '음성 기능을 이용하여 미국인 관광객에게 안내문의 내용을 알려줘요.',
-        src: '잔디밭에 들어가면 안 돼요.', out: 'Don’t go onto the lawn.', pron: '돈트 고 온투 더 론', tts: ['sa12_tts_lawn.mp3'],
-        tip: '여기에서는 준비된 목소리가 나와요!<br>실제 어플을 사용할 때는 내가 직접 말해요.' },
-      { key: 'subway', mode: 'text', to: '중국어(간체)', delay: 2000,
-        opts: ['이 자리를 잘 이용해 주세요.', '빈자리에 가방을 놓아주세요.', '아이만 앉을 수 있어요.', '임산부를 위해 자리를 비워주세요.'], right: 3,
-        wrong: '지하철의 분홍색 좌석은 임산부 배려석이에요.<br>전달해야 할 의미가 분명하게 드러나는 문장은 무엇인가요?',
-        ov: { box: [61.8, 2.8, 16.0, 40.0], html: '임산부를 위해<br>자리를<br>비워주세요.', fs: 1.87, color: 'var(--c-purple)' },
-        ask: '문장을 직접 입력하여 중국인 관광객에게 안내문의 내용을 알려줘요.',
-        input: '임산부를 위해 자리를 비워주세요.', big: '请为孕妇腾出座位。', pron: 'qǐng wèi yùnfù téngchū zuòwèi' },
-      { key: 'pavilion', mode: 'image', to: '일본어', delay: 1000,
-        opts: ['신발을 벗고 올라가세요.', '신발을 깨끗하게 해주세요.', '신발 바닥을 닦고 올라가세요.', '정자에 올라간 뒤 신발을 벗으세요.'], right: 0,
-        wrong: '정자는 신발을 벗고 이용하는 공간이에요.<br>전달해야 할 의미가 분명하게 드러나는 문장은 무엇인가요?',
-        ov: { box: [73.6, 22, 10.2, 28], html: '신발을 벗고<br>올라가세요.', fs: 1.5, color: 'var(--c-purple)' },
-        ask: '이미지 기능을 이용하여 일본인 관광객에게 안내문의 내용을 알려줘요.',
-        jp: '靴を脱いで<br>上がってください。', cam: { pos: '90% 50%', box: [32.4, 22, 36.7, 28] },
-        tip: '여기에서는 준비된 사진이 나와요!<br>실제 어플을 사용할 때는 내가 직접 사진을<br>찍어요.' }
-    ];
-    const MARK = ['', '', '', ''];
-    let ri = 0, answered = false;
-    const photo = $('p09Photo'), opts = $('p09Opts'), phone = $('p09Phone'), screen = $('p09Screen'), next = $('p09Next');
-    const setQ = (t) => { $('p09Q').firstElementChild.textContent = t; };
+  var ri = 0, answered = false, handler = null;
 
-    function drawPic(view, withText) {
-      const r = ROUNDS[ri], ph = PHOTOS[r.key];
-      const bw = photo.clientWidth, bh = photo.clientHeight;
-      const w = bw * 100 / view[2], h = w * ph.ratio;
-      const pic = document.createElement('div');
-      pic.className = 'p09-pic';
-      pic.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + (-view[0] / 100 * w) + 'px;top:' + (-view[1] / 100 * h) + 'px;font-size:' + (w / 100) + 'px';
-      pic.innerHTML = '<img src="' + ph.src + '" alt="">';
-      const o = r.ov;
-      const ov = document.createElement('div');
-      ov.className = 'p09-ov';
-      ov.id = 'p09Ov';
-      ov.style.cssText = 'left:' + o.box[0] + '%;top:' + o.box[1] + '%;width:' + o.box[2] + '%;height:' + o.box[3] + '%;font-size:' + o.fs + 'em;color:' + o.color + (o.bg ? ';background:' + o.bg : '');
-      ov.innerHTML = withText ? o.html : '';
-      pic.appendChild(ov);
-      photo.innerHTML = '';
-      photo.appendChild(pic);
+  function drawPic(view, withText) {
+    var r = ROUNDS[ri], ph = PHOTOS[r.key];
+    var bw = photo.clientWidth, w = bw * 100 / view[2], h = w * ph.ratio;
+    photo.textContent = '';
+    var pic = core.el('div', 'p09-pic');
+    pic.style.width = w + 'px';
+    pic.style.height = h + 'px';
+    pic.style.left = (-view[0] / 100 * w) + 'px';
+    pic.style.top = (-view[1] / 100 * h) + 'px';
+    pic.style.fontSize = (w / 100) + 'px';
+    var img = core.el('img');
+    img.src = ph.src;
+    img.alt = '';
+    var ov = core.el('div', 'p09-ov');
+    ov.id = 'p09Ov';
+    ov.style.left = r.ov.box[0] + '%';
+    ov.style.top = r.ov.box[1] + '%';
+    ov.style.width = r.ov.box[2] + '%';
+    ov.style.height = r.ov.box[3] + '%';
+    ov.style.fontSize = r.ov.fs + 'em';
+    if (withText) ov.innerHTML = r.ov.html;
+    pic.appendChild(img);
+    pic.appendChild(ov);
+    photo.appendChild(pic);
+  }
+
+  function showScreen(stepCfg) { app.show(stepCfg); }
+  function finger(name) {
+    core.clearFingers();
+    var target = screen.querySelector('[data-hit="' + name + '"]');
+    if (target) setTimeout(function () { if (target.isConnected) core.pointFingerAt(target, { dx: -10, dy: -20 }); }, 300);
+  }
+  function step(stepCfg, hotName, fn) {
+    showScreen(stepCfg);
+    handler = fn;
+    if (hotName) finger(hotName);
+  }
+  screen.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-hit]');
+    if (t && handler) {
+      core.playClick();
+      var h = handler;
+      core.clearFingers();
+      h(t.dataset.hit);
     }
+  });
 
-    function pickPhase() {
-      const r = ROUNDS[ri];
-      answered = false;
-      setQ('관광객에게 안내하기 좋은 문장을 선택해봐요.');
-      photo.classList.remove('is-crop');
-      phone.classList.add('p09-hide');
-      $('p09Panel').classList.add('p09-hide');
-      $('p09Board').classList.remove('p09-hide');
-      next.classList.add('is-off');
-      photo.style.display = '';
-      opts.style.display = '';
-      drawPic(PHOTOS[r.key].pick, false);
-      opts.innerHTML = '';
-      r.opts.forEach((t, i) => {
-        const b = makeCardBtn('<span class="mk">' + MARK[i] + '</span>' + t, '', () => pickOpt(b, i), { html: true, parent: opts });
+  function tip(html, then) {
+    tipPop.set({
+      sub: html,
+      buttons: [{ label: '확인', onClick: function (api) { api.hide(); then(); } }]
+    }).show();
+  }
+
+  function pickPhase() {
+    var r = ROUNDS[ri];
+    answered = false;
+    pillSpan.textContent = '관광객에게 안내하기 좋은 문장을 선택해봐요.';
+    photo.classList.remove('is-crop');
+    phone.classList.add('p09-hide');
+    panel.classList.add('p09-hide');
+    board.classList.remove('p09-hide');
+    nextBtn.classList.add('is-off');
+    opts.style.display = '';
+    drawPic(PHOTOS[r.key].pick, false);
+    opts.textContent = '';
+    r.opts.forEach(function (t, i) {
+      var b = core.cardBtn(t, '', function () {
+        if (answered) return;
+        if (i !== r.right) {
+          core.playWrong();
+          wrongPop.set({ sub: r.wrong, small: false, text: '' }).show();
+          return;
+        }
+        answered = true;
+        core.play('correct');
+        b.classList.add('is-selected');
+        Array.prototype.forEach.call(opts.querySelectorAll('.card-btn'), function (x) { x.classList.add('is-lock'); });
+        var ov = document.getElementById('p09Ov');
+        if (ov) ov.innerHTML = r.ov.html;
+        setTimeout(phonePhase, r.delay);
       });
-    }
-
-    function pickOpt(b, i) {
-      const r = ROUNDS[ri];
-      if (answered) return;
-      if (i !== r.right) {
-        playWrong();
-        $('p09WrongP').innerHTML = r.wrong;
-        $('p09Wrong').classList.remove('is-off');
-        return;
-      }
-      answered = true;
-      playCorrect();
-      b.classList.add('is-selected');
-      opts.querySelectorAll('.card-btn').forEach((x) => x.classList.add('is-lock'));
-      $('p09Ov').innerHTML = r.ov.html;
-      setTimeout(phonePhase, r.delay);
-    }
-
-    function show(html) { PP.mount(screen, html); }
-    function finger(name) {
-      clearFingers();
-      const el = screen.querySelector('[data-hot="' + name + '"]');
-      if (el) setTimeout(() => { if (el.isConnected) pointFingerAt(el, { onMain: true, dx: -10, dy: -20 }); }, 300);
-    }
-    function showNext() { next.classList.remove('is-off'); }
-    function tip(html, then) {
-      $('p09TipP').innerHTML = html;
-      $('p09Tip').classList.remove('is-off');
-      $('p09TipOk').onclick = () => { $('p09Tip').classList.add('is-off'); then(); };
-    }
-
-    let handler = null;
-    screen.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-hot]');
-      if (t && handler) { playClick(); const h = handler; clearFingers(); h(t.dataset.hot); }
+      opts.appendChild(b);
     });
-    function step(html, hotName, fn) {
-      show(html);
-      handler = fn;
-      if (hotName) finger(hotName);
-    }
+  }
 
-    function phonePhase() {
-      const r = ROUNDS[ri], ph = PHOTOS[r.key];
-      photo.style.display = '';
-      opts.style.display = 'none';
-      setQ(r.ask);
-      photo.classList.add('is-crop');
-      drawPic(ph.crop, true);
-      phone.classList.remove('p09-hide');
-      $('p09Panel').classList.remove('p09-hide');
-      $('p09Board').classList.add('p09-hide');
-      next.classList.add('is-off');
-      if (r.mode === 'voice') voiceFlow(r);
-      else if (r.mode === 'text') textFlow(r);
-      else imageFlow(r);
-    }
-
-    function voiceFlow(r) {
-      step(PP.home({ to: r.to, hot: ['voice'] }), 'voice', () => {
-        tip(r.tip, () => {
-          show(PP.voice({ to: r.to, state: 'listen' }));
+  function phonePhase() {
+    var r = ROUNDS[ri], ph = PHOTOS[r.key];
+    opts.style.display = 'none';
+    pillSpan.textContent = r.ask;
+    photo.classList.add('is-crop');
+    drawPic(ph.crop, true);
+    phone.classList.remove('p09-hide');
+    panel.classList.remove('p09-hide');
+    board.classList.add('p09-hide');
+    nextBtn.classList.add('is-off');
+    if (r.mode === 'voice') {
+      step({ screen: 'home', to: r.to, hit: 'voice' }, 'voice', function () {
+        tip(r.tip, function () {
+          showScreen({ screen: 'voice', to: r.to, voiceState: 'listen' });
           handler = null;
-          PP.speak(r.src, 'ko-KR', r.tts[0]);
-          setTimeout(() => show(PP.voice({ to: r.to, state: 'result', src: r.src, out: '' })), 400);
-          setTimeout(() => { show(PP.voice({ to: r.to, state: 'result', src: r.src, out: r.out, pron: r.pron })); showNext(); }, 1800);
+          app.speak(r.src, 'ko-KR', core.src('sound/' + r.tts));
+          setTimeout(function () { showScreen({ screen: 'voice', to: r.to, voiceState: 'result', src: r.src, out: '' }); }, 400);
+          setTimeout(function () { showScreen({ screen: 'voice', to: r.to, voiceState: 'result', src: r.src, out: r.out, pron: r.pron }); nextBtn.classList.remove('is-off'); }, 1800);
         });
       });
-    }
-    function textFlow(r) {
-      step(PP.home({ to: r.to, hot: ['input'] }), 'input', () => {
-        step(PP.text({ to: r.to, kb: true, sug: r.input, hot: ['sug'] }), 'sug', () => {
-          show(PP.text({ to: r.to, input: r.input, result: { big: r.big, pron: r.pron } }));
+    } else if (r.mode === 'text') {
+      step({ screen: 'home', to: r.to, hit: 'input' }, 'input', function () {
+        step({ screen: 'text', to: r.to, kb: true, sug: r.input, hit: 'sug' }, 'sug', function () {
+          showScreen({ screen: 'text', to: r.to, input: r.input, result: { big: r.big, pron: r.pron } });
           handler = null;
-          showNext();
+          nextBtn.classList.remove('is-off');
         });
       });
-    }
-    function imageFlow(r) {
-      const ph = PHOTOS[r.key];
-      step(PP.home({ to: r.to, hot: ['image'] }), 'image', () => {
-        tip(r.tip, () => {
-          const sign = [{ box: r.cam.box, html: r.ov.html, fs: 22, bg: 'transparent', color: 'var(--c-purple)' }];
-          step(PP.cam({ to: r.to, photo: ph.src, pos: r.cam.pos, overlays: sign, hot: ['shoot'] }), 'shoot', () => {
-            show(PP.cam({ to: r.to, photo: ph.src, pos: r.cam.pos, overlays: sign, load: true }));
+    } else {
+      step({ screen: 'home', to: r.to, hit: 'image' }, 'image', function () {
+        tip(r.tip, function () {
+          var sign = [{ box: r.cam.box, html: r.ov.html, fs: 22, bg: 'transparent', color: 'var(--c-purple)' }];
+          step({ screen: 'cam', to: r.to, photo: ph.src, pos: r.cam.pos, overlays: sign, hit: 'shoot' }, 'shoot', function () {
+            showScreen({ screen: 'cam', to: r.to, photo: ph.src, pos: r.cam.pos, overlays: sign, load: true });
             handler = null;
-            setTimeout(() => {
-              show(PP.cam({ to: r.to, photo: ph.src, pos: r.cam.pos, mode: 'result', overlays: [{ box: r.cam.box, html: r.jp, fs: 22, bg: 'transparent', color: 'var(--c-purple)' }] }));
-              showNext();
+            setTimeout(function () {
+              showScreen({ screen: 'cam', to: r.to, photo: ph.src, pos: r.cam.pos, mode: 'result', overlays: [{ box: r.cam.box, html: r.jp, fs: 22, bg: 'transparent', color: 'var(--c-purple)' }] });
+              nextBtn.classList.remove('is-off');
             }, 1000);
           });
         });
       });
     }
+  }
 
-    next.addEventListener('click', () => {
-      next.classList.add('is-off');
-      ri += 1;
-      if (ri >= ROUNDS.length) { $('p09Done').classList.remove('is-off'); return; }
-      pickPhase();
-    });
-    $('p09WrongOk').addEventListener('click', () => $('p09Wrong').classList.add('is-off'));
-    pickPhase();
-  })();
-  </script>
+  pickPhase();
+};
+</script>
 </body>
 </html>

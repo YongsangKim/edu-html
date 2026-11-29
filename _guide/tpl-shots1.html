@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 지우개로 개인정보 지우기</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/apps/shots.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.p09-bubble-ico{--p09-ico-b:#c6a6e8;display:block;width:62px;height:62px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,var(--c-violet),var(--p09-ico-b));color:var(--c-white);font-size:var(--fs-36);line-height:62px;text-align:center;box-sizing:border-box}
+.p09-end{position:absolute;inset:0;z-index:8}
+.p09-end.is-off{display:none}
+.p09-end .ask-pill{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:max-content;max-width:1800px;margin:0;white-space:nowrap}
+.p09-end img.p09-result{position:absolute;left:50%;top:230px;width:1000px;height:558px;margin-left:-500px;border-radius:12px;box-shadow:0 8px 24px color-mix(in srgb,var(--c-black) 25%,transparent);object-fit:cover}
+.p09-end .card-btn{position:absolute;left:50%;bottom:20px;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = (function () {
+  var IMG = '../sa/13/img/';
+  var ICO = '<span class="p09-bubble-ico">✦</span>';
+  return {
+    type: 'steps',
+    subject: 'sa',
+    title: 'AI 지우개로 개인정보 지우기',
+    next: '../sa/13/page10.html',
+    phone: {
+      app: 'shots',
+      time: '21:56',
+      imgPrefix: IMG + 'p09_screen_',
+      home: { icon: IMG + 'p09_gallery_icon.png', label: '갤러리', time: '21:56', round: true },
+      hits: {
+        gallery: [37, 37.6, 26, 13],
+        photo: [2.7, 59.8, 94.6, 24.5],
+        edit: [28.5, 88, 15, 5],
+        assist: [17.5, 89.5, 9, 4.5],
+        eraser: [14, 89, 16, 5],
+        find: [59.4, 40.5, 17, 7],
+        erase: [30, 88, 40, 5],
+        done: [12, 88.6, 36.4, 4.9],
+        save: [55, 4.6, 33, 5]
+      }
+    },
+    finger: { beside: false },
+    fg: {
+      gallery: [-10, -20], photo: [-10, -20], edit: [0, -10], assist: [10, -20],
+      eraser: [10, -20], find: [0, -20], erase: [-10, -20], done: [-10, -20], save: [10, -10]
+    },
+    steps: [
+      { home: true, say: '갤러리를 클릭해요.', pose: 'wink_point2', hit: 'gallery', first: true },
+      { img: 28, say: '어떤 사진을 SNS에 공유할까요?<br>원하는 사진을 클릭해봐요.', pose: 'wink_point4', size: 'medium', hit: 'photo', nav: 'light', noFinger: true },
+      { img: 29, say: '앗, 사진에 개인정보가 포함되어 있어요!<br>아래의 편집하기 버튼을 눌러<br>개인정보를 지워봐요.', pose: 'wink_point2', size: 'medium', hit: 'edit' },
+      { img: 30, say: ICO + '포토 어시스트 버튼을 클릭해요.', pose: 'wink_point2', size: 'medium', hit: 'assist', status: true },
+      { img: 32, say: 'AI 지우개를 클릭해요.', pose: 'wink_point2', hit: 'eraser', status: true },
+      { img: 32, say: '개인정보가 찍힌 부분을 찾아<br>클릭해봐요.', pose: 'wink_present', hit: 'find', hint: true, status: true },
+      { img: 33, say: '개인정보가 찍힌 부분을 찾아<br>클릭해봐요.', pose: 'wink_present', auto: 1500, status: true },
+      { img: 34, say: '지우기 버튼을 클릭해<br>개인정보를 지워봐요.', pose: 'wink_point4', hit: 'erase', status: true },
+      { img: 35, say: 'AI 지우개가 개인정보를<br>지우는 중이에요.', pose: 'main', auto: 1500, status: true },
+      { img: 36, say: '개인정보가 지워졌어요!<br>완료를 눌러 편집을 마무리해요.', pose: 'wink_point4', size: 'medium', hit: 'done', status: true },
+      { img: 37, say: '다른 파일로 저장을 눌러 개인정보를 지운 사진을 저장해요.', pose: 'wink_point', size: 'long', hit: 'save', status: true },
+      { say: '', end: true }
+    ],
+    hooks: (function () {
+      var endBox, gs;
+      return {
+        init: function (c) {
+          gs = c.main.querySelector('.guide-set');
+          c.main.insertAdjacentHTML('beforeend',
+            '<div class="p09-end is-off"><p class="ask-pill is-medium">AI 지우개로 사진 속 개인정보를 지웠어요!<br>사진을 공유하기 전에 개인정보를 모두 지웠는지 꼭 확인해요.</p>' +
+            '<img class="p09-result" src="' + IMG + 'p09_screen_38.jpg" alt="">' +
+            '<button type="button" class="card-btn is-start">다음</button></div>');
+          endBox = c.main.querySelector('.p09-end');
+          endBox.querySelector('.card-btn').addEventListener('click', function () {
+            Core.playClick();
+            Core.go('../sa/13/page10.html');
+          });
+        },
+        onEnter: function (s, c) {
+          var isEnd = !!s.end;
+          c.frame.style.display = isEnd ? 'none' : '';
+          if (gs) gs.style.display = isEnd ? 'none' : '';
+          endBox.classList.toggle('is-off', !isEnd);
+        }
+      };
+    })()
+  };
+})();
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/apps/shots.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

@@ -1,270 +1,88 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>다양한 매체에서 날씨 데이터 수집하기</title>
-  <link rel="stylesheet" href="../../resources/css/common.css">
-  <style>
-    .p06-news{position:absolute;padding:0;margin:0;border:none;background:none;text-align:left;font-family:'Pretendard';color:#1b1b1f;cursor:grab;touch-action:none;transform-origin:50% 50%;z-index:20}
-    .p06-news.is-grabbed{cursor:grabbing;z-index:60;background:#fff;outline:8px solid var(--c-blue);outline-offset:4px;border-radius:12px}
-    .p06-news.is-filed{opacity:0;transform:scale(.25);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
-    .p06-news-main{left:78px;top:210px;width:820px}
-    .p06-news-01{left:78px;top:636px;width:397px}
-    .p06-news-02{left:490px;top:636px;width:410px}
-    .p06-site{position:absolute;left:54px;top:46px;width:1121px;height:857px;box-sizing:border-box;background:#fff;border:solid 8px var(--c-ink);border-radius:16px;overflow:hidden;font-family:'Pretendard';color:#1b1b1f}
-    .p06-site-head{position:absolute;left:0;right:0;top:0;height:112px;border-bottom:1px solid #ddd}
-    .p06-logo{position:absolute;left:17px;top:0;font-size:72px;font-weight:900;color:#0a2f8f;letter-spacing:-0.04em}
-    .p06-menu{position:absolute;left:20px;top:80px;display:flex;gap:38px;font-size:19px;font-weight:700}
-    .p06-top{position:absolute;right:20px;top:20px;display:flex;gap:26px;font-size:15px;font-weight:600;color:#333}
-    .p06-top b{color:#e5333a}
-    .p06-ic{position:absolute;right:22px;top:68px;font-size:30px;letter-spacing:12px}
-    .p06-no{position:absolute;left:864px;margin-top:-6px;font-size:22px;font-weight:800;color:#1a73e8;line-height:1}
-    .p06-no:nth-of-type(1){top:246px}
-    .p06-no:nth-of-type(2){top:311px}
-    .p06-no:nth-of-type(3){top:375px}
-    .p06-no:nth-of-type(4){top:438px}
-    .p06-no:nth-of-type(5){top:504px}
-    .p06-aside{position:absolute;left:858px;top:175px;width:290px;font-size:28px;line-height:1;font-weight:800}
-    .p06-more{position:absolute;left:864px;top:568px;width:230px;height:42px;border:1px solid #ccc;border-radius:21px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
-    .p06-more::after{content:'';width:8px;height:8px;border-right:2.5px solid #444;border-bottom:2.5px solid #444;transform:rotate(45deg);margin-top:-4px}
-    .p06-news img{display:block;width:100%;height:auto;pointer-events:none}
-    .p06-list{left:940px;width:218px}
-    .p06-list-1{top:280px}
-    .p06-list-2{top:345px}
-    .p06-list-3{top:409px}
-    .p06-list-4{top:472px}
-    .p06-list-5{top:538px}
-    .p06-folder{position:absolute;left:1146px;top:360px;width:730px;height:560px;z-index:30}
-    .p06-folder-art{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-    .p06-folder-star{position:absolute;left:608px;top:-60px;width:126px;height:auto;pointer-events:none}
-    .p06-folder.is-over{outline:10px solid var(--c-yellow);outline-offset:-10px}
-    .p06-star{left:1470px;top:640px}
-    .p06-guide{left:1264px;top:75px;bottom:auto;margin:0;width:566px;height:200px;box-sizing:border-box;padding:12px 18px 8px;font-size:46px;line-height:1.3}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다양한 매체에서 날씨 데이터 수집하기</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../../resources/css/parts/deco.css">
+<link rel="stylesheet" href="../../resources/css/parts/character.css">
+<link rel="stylesheet" href="../../resources/css/templates/drag.css">
+<style>
+.p06-site{position:absolute;left:54px;top:46px;width:1121px;height:857px;box-sizing:border-box;background:var(--c-white);border:solid 8px var(--c-ink);border-radius:16px;overflow:hidden;font-family:var(--ff-body);color:var(--c-text)}
+.p06-site-head{position:absolute;left:0;right:0;top:0;height:112px;border-bottom:1px solid var(--c-line)}
+.p06-logo{position:absolute;left:17px;top:0;font-size:var(--fs-76);font-weight:900;color:var(--c-indigo);letter-spacing:-0.04em}
+.p06-menu{position:absolute;left:20px;top:80px;display:flex;gap:38px;font-size:19px;font-weight:700}
+.p06-top{position:absolute;right:20px;top:20px;display:flex;gap:26px;font-size:15px;font-weight:600;color:var(--c-text-sub)}
+.p06-top b{color:var(--c-pink)}
+.p06-ic{position:absolute;right:22px;top:68px;font-size:var(--fs-32);letter-spacing:12px}
+.p06-no{position:absolute;left:864px;margin-top:-6px;font-size:22px;font-weight:800;color:var(--c-primary);line-height:1}
+.p06-no:nth-of-type(1){top:246px}
+.p06-no:nth-of-type(2){top:311px}
+.p06-no:nth-of-type(3){top:375px}
+.p06-no:nth-of-type(4){top:438px}
+.p06-no:nth-of-type(5){top:504px}
+.p06-aside{position:absolute;left:858px;top:175px;width:290px;margin:0;font-size:28px;line-height:1;font-weight:800}
+.p06-more{position:absolute;left:864px;top:568px;width:230px;height:42px;border:1px solid var(--c-line);border-radius:21px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.p06-more::after{content:'';width:8px;height:8px;border-right:2.5px solid var(--c-text-sub);border-bottom:2.5px solid var(--c-text-sub);transform:rotate(45deg);margin-top:-4px}
+.p06-star{left:1470px;top:640px}
+.fx-star{position:absolute;width:130px;pointer-events:none;opacity:0;z-index:70}
+.fx-star img{display:block;width:100%;height:auto}
+.fx-star.is-pop{animation:fx-star-pop .9s ease-out}
+@keyframes fx-star-pop{0%{opacity:0;transform:translateY(30px) scale(.5)}30%{opacity:1;transform:translateY(-34px) scale(1.15)}55%{opacity:1;transform:translateY(-22px) scale(1)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
+.guide-bubble.p06-guide{left:1210px;top:75px;bottom:auto;width:620px;min-height:0;height:200px;padding:10px 18px}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-
-          <div class="p06-site">
-            <p class="p06-aside">많이 본 뉴스</p>
-            <span class="p06-no">1</span><span class="p06-no">2</span><span class="p06-no">3</span><span class="p06-no">4</span><span class="p06-no">5</span>
-            <div class="p06-more">10위까지 더보기</div>
-            <div class="p06-site-head">
-              <span class="p06-logo">News</span>
-              <div class="p06-top"><span>장애인 서비스</span><span>제보</span><span><b>LIVE ●</b></span><span>로그인</span><span>회원가입</span></div>
-              <div class="p06-menu"><span>정치</span><span>경제</span><span>사회</span><span>전국</span><span>국제</span><span>문화</span><span>스포츠</span><span>연예</span><span>비즈</span><span>날씨</span><span>이슈</span><span>시리즈</span><span>TV프로그램</span></div>
-              <span class="p06-ic">☰</span>
-            </div>
-          </div>
-
-          <div class="p06-folder drop-zone" id="p06Folder"><svg class="p06-folder-art" viewBox="0 0 730 670" width="730" height="670" aria-hidden="true">
-            <path d="M144,85 L384,85 Q400,85 410,75 L444,32 Q454,15 478,15 L674,15 Q719,15 719,60 L719,545 L114,545 L114,115 Q114,85 144,85 Z" fill="#ffc20e" stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/>
-            <rect x="172" y="123" width="457" height="400" rx="20" fill="#fde7bd"/>
-            <rect x="199" y="150" width="460" height="400" rx="20" fill="#fff1d6"/>
-            <path d="M60,202 L574,202 Q594,202 600,220 L714,545 L104,545 L10,262 Q-6,236 20,214 Q36,202 60,202 Z" fill="#ffd876" stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/>
-            <path d="M544,95 Q540,14 640,10" fill="none" stroke="#f4887a" stroke-width="13" stroke-linecap="round"/>
-          </svg><img class="p06-folder-star" src="../../resources/img/common/icon_gauge_star.png" alt=""></div>
-          <div class="fx-star p06-star" id="p06Star"><img src="../../resources/img/common/icon_gauge_star.png" alt=""></div>
-
-          <button class="p06-news p06-news-main" data-correct="true">
-            <img src="img/p06_news_main.jpg" alt="전국 흐리고 오후부터 비, 강수 확률 70%"></button>
-          <button class="p06-news p06-news-01" data-correct="false">
-            <img src="img/p06_news_01.png" alt="오후부터 일부 지역 비, 외출 시 우산 필요"></button>
-          <button class="p06-news p06-news-02" data-correct="true">
-            <img src="img/p06_news_02.png" alt="서울 낮 최고 24도, 습도 75% 안팎"></button>
-
-          <button class="p06-news p06-list p06-list-1" data-correct="false">
-            <img src="img/p06_list_01.png" alt="전국 흐리고 오후부터 비, 강수 확률 70%"></button>
-          <button class="p06-news p06-list p06-list-2" data-correct="false">
-            <img src="img/p06_list_02.png" alt="오후부터 일부 지역 비, 외출 시 우산 필요"></button>
-          <button class="p06-news p06-list p06-list-3" data-correct="false">
-            <img src="img/p06_list_03.png" alt="서울 낮 최고 24도, 습도 75% 안팎"></button>
-          <button class="p06-news p06-list p06-list-4" data-correct="true">
-            <img src="img/p06_list_04.png" alt="빗길 교통사고 주의, 운전자 감속 운행 당부"></button>
-          <button class="p06-news p06-list p06-list-5" data-correct="false">
-            <img src="img/p06_list_05.png" alt="주말까지 잦은 비 소식, 농작물 관리에 유의"></button>
-
-          <p class="guide-bubble is-center is-tail-right p06-guide">날씨 정보가 담긴 기사를<br>끌어다 놓아 주세요!</p>
-
-          <div class="avatar-modal is-off" id="p06Wrong">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text is-small">뉴스 기사를 다시 한 번 읽어볼까요?</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="avatar-modal is-off" id="p06Correct">
-            <div class="avatar-card">
-              <img class="avatar-card-avatar" src="../../resources/img/common/avatar_finish.png" alt="">
-              <div class="avatar-card-body">
-                <p class="avatar-card-title">잘했어요!</p>
-                <p class="avatar-card-text">이제 영상 매체에서 자료를 수집해볼까요?</p>
-              </div>
-              <a href="page07.html" class="avatar-card-btn card-btn is-popup js-nav-effect js-sfx" data-sound="sound/click.mp3">다음</a>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="다양한 매체에서 날씨 데이터 수집하기" data-next="page07.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-    (function () {
-      const newsList = Array.from(document.querySelectorAll('.p06-news'));
-      const folder = document.getElementById('p06Folder');
-      const star = document.getElementById('p06Star');
-      const wrongModal = document.getElementById('p06Wrong');
-      const correctModal = document.getElementById('p06Correct');
-
-      const TOTAL_CORRECT = newsList.filter((n) => n.dataset.correct === 'true').length;
-      let filed = 0;
-      let locked = false;
-
-      const rectOf = (el) => el.getBoundingClientRect();
-      const overlaps = (a, b) =>
-        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-      const setPos = (el, left, top) => {
-        el.style.left = left + 'px';
-        el.style.top = top + 'px';
-      };
-
-      function shuffleWithin(selector) {
-        const items = Array.from(document.querySelectorAll(selector));
-        if (items.length < 2) return;
-
-        const spots = items.map((el) => {
-          const cs = getComputedStyle(el);
-          return { left: parseFloat(cs.left), top: parseFloat(cs.top) };
-        });
-        const order = shuffleArray(spots.map((_, i) => i));
-
-        items.forEach((el, k) => {
-          const s = spots[order[k]];
-          setPos(el, s.left, s.top);
-        });
-      }
-
-      function initLayout() {
-        const cards = [document.querySelector('.p06-news-01'), document.querySelector('.p06-news-02')];
-        if (Math.random() < 0.5) cards.reverse();
-        let cardLeft = 78;
-        cards.forEach((el) => {
-          el.style.left = cardLeft + 'px';
-          cardLeft += parseFloat(getComputedStyle(el).width) + 16;
-        });
-        shuffleWithin('.p06-list');
-
-        newsList.forEach((el) => {
-          const homeLeft = parseFloat(getComputedStyle(el).left);
-          const homeTop = parseFloat(getComputedStyle(el).top);
-          el.dataset.homeLeft = homeLeft;
-          el.dataset.homeTop = homeTop;
-          setPos(el, homeLeft, homeTop);
-          el.querySelectorAll('img').forEach((im) => { im.draggable = false; });
-          el.addEventListener('dragstart', (e) => e.preventDefault());
-        });
-      }
-
-      function goHome(el) {
-        setPos(el, el.dataset.homeLeft, el.dataset.homeTop);
-        el.style.transform = 'scale(1)';
-      }
-
-      function triggerStarPop() {
-        restartAnim(star, 'is-pop');
-      }
-
-      function showWrongModal() {
-        wrongModal.classList.remove('is-off');
-        clearTimeout(wrongModal.__hideTimer);
-        wrongModal.__hideTimer = setTimeout(() => wrongModal.classList.add('is-off'), 2000);
-      }
-
-      function handleCorrect(el) {
-        el.classList.add('is-filed');
-        playCorrect();
-        triggerStarPop();
-        filed += 1;
-        if (filed >= TOTAL_CORRECT) {
-          locked = true;
-          setTimeout(() => correctModal.classList.remove('is-off'), 800);
-        }
-      }
-
-      function bindDrag(el) {
-        let dragging = false;
-        let startX = 0, startY = 0, startLeft = 0, startTop = 0;
-        let pendingX = 0, pendingY = 0, frame = 0;
-
-        const flush = () => {
-          frame = 0;
-          if (!dragging) return;
-          setPos(el, pendingX, pendingY);
-        };
-
-        const endDrag = () => {
-          if (!dragging) return;
-          if (frame) {
-            cancelAnimationFrame(frame);
-            frame = 0;
-            setPos(el, pendingX, pendingY);
-          }
-          dragging = false;
-          el.classList.remove('is-grabbed');
-          folder.classList.remove('is-over');
-
-          if (!overlaps(rectOf(el), rectOf(folder))) {
-            goHome(el);
-            return;
-          }
-
-          if (el.dataset.correct === 'true') {
-            handleCorrect(el);
-          } else {
-            playWrong();
-            goHome(el);
-            showWrongModal();
-          }
-        };
-
-        el.addEventListener('pointerdown', (e) => {
-          if (locked || el.classList.contains('is-filed')) return;
-          dragging = true;
-          el.setPointerCapture(e.pointerId);
-          el.classList.add('is-grabbed');
-          el.style.transform = 'scale(.9)';
-          startX = e.clientX;
-          startY = e.clientY;
-          startLeft = parseFloat(el.style.left);
-          startTop = parseFloat(el.style.top);
-        });
-
-        el.addEventListener('pointermove', (e) => {
-          if (!dragging) return;
-          pendingX = startLeft + (e.clientX - startX) / currentScale;
-          pendingY = startTop + (e.clientY - startY) / currentScale;
-          if (!frame) frame = requestAnimationFrame(flush);
-          folder.classList.toggle('is-over', overlaps(rectOf(el), rectOf(folder)));
-        });
-
-        el.addEventListener('pointerup', endDrag);
-        el.addEventListener('pointercancel', endDrag);
-      }
-
-      initLayout();
-      newsList.forEach(bindDrag);
-    })();
-  </script>
+<div id="app"></div>
+<script>
+var P = 'img/';
+var SITE = '<div class="p06-site"><p class="p06-aside">많이 본 뉴스</p><span class="p06-no">1</span><span class="p06-no">2</span><span class="p06-no">3</span><span class="p06-no">4</span><span class="p06-no">5</span><div class="p06-more">10위까지 더보기</div><div class="p06-site-head"><span class="p06-logo">News</span><div class="p06-top"><span>장애인 서비스</span><span>제보</span><span><b>LIVE ●</b></span><span>로그인</span><span>회원가입</span></div><div class="p06-menu"><span>정치</span><span>경제</span><span>사회</span><span>전국</span><span>국제</span><span>문화</span><span>스포츠</span><span>연예</span><span>비즈</span><span>날씨</span><span>이슈</span><span>시리즈</span><span>TV프로그램</span></div><span class="p06-ic">☰</span></div></div>';
+var FOLDER = '<svg viewBox="0 0 730 670" width="730" height="670" style="position:absolute;left:-14px;top:0;overflow:visible;pointer-events:none"><path d="M144,85 L384,85 Q400,85 410,75 L444,32 Q454,15 478,15 L674,15 Q719,15 719,60 L719,545 L114,545 L114,115 Q114,85 144,85 Z" fill="#ffc20e" stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/><rect x="172" y="123" width="457" height="400" rx="20" fill="#fde7bd"/><rect x="199" y="150" width="460" height="400" rx="20" fill="#fff1d6"/><path d="M60,202 L574,202 Q594,202 600,220 L714,545 L104,545 L10,262 Q-6,236 20,214 Q36,202 60,202 Z" fill="#ffd876" stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/><path d="M544,95 Q540,14 640,10" fill="none" stroke="#f4887a" stroke-width="13" stroke-linecap="round"/></svg><img src="../../resources/img/common/icon_gauge_star.png" alt="" style="position:absolute;left:594px;top:-60px;width:126px;pointer-events:none">';
+window.PAGE = {
+  type: 'drag',
+  subject: 'gwa',
+  title: '다양한 매체에서 날씨 데이터 수집하기',
+  layout: 'bin',
+  hit: 'overlap',
+  dragScale: 0.9,
+  stack: false,
+  slots: {
+    bg: SITE,
+    over: '<div class="fx-star p06-star" id="p06Star"><img src="../../resources/img/common/icon_gauge_star.png" alt=""></div><p class="guide-bubble is-center is-tail-right p06-guide">날씨 정보가 담긴 기사를<br>끌어다 놓아 주세요!</p>'
+  },
+  boxes: [{ id: 'folder', x: 1160, y: 360, w: 716, h: 560, art: FOLDER }],
+  cards: [
+    { id: 'main', photo: true, box: 'folder', x: 78, y: 210, w: 820, img: P + 'p06_news_main.jpg' },
+    { id: 'n1', photo: true, box: 'none', x: 78, y: 636, w: 397, img: P + 'p06_news_01.png' },
+    { id: 'n2', photo: true, box: 'folder', x: 491, y: 636, w: 410, img: P + 'p06_news_02.png' },
+    { id: 'l1', photo: true, box: 'none', x: 940, y: 280, w: 218, img: P + 'p06_list_01.png' },
+    { id: 'l2', photo: true, box: 'none', x: 940, y: 345, w: 218, img: P + 'p06_list_02.png' },
+    { id: 'l3', photo: true, box: 'none', x: 940, y: 409, w: 218, img: P + 'p06_list_03.png' },
+    { id: 'l4', photo: true, box: 'folder', x: 940, y: 472, w: 218, img: P + 'p06_list_04.png' },
+    { id: 'l5', photo: true, box: 'none', x: 940, y: 538, w: 218, img: P + 'p06_list_05.png' }
+  ],
+  wrongPopup: { text: '뉴스 기사를 다시 한 번 읽어볼까요?' },
+  onDrop: function (info) {
+    if (!info.right) return;
+    var star = document.getElementById('p06Star');
+    star.classList.remove('is-pop');
+    void star.offsetWidth;
+    star.classList.add('is-pop');
+  },
+  finish: {
+    avatar: 'finish',
+    title: '잘했어요!',
+    texts: ['이제 영상 매체에서 자료를 수집해볼까요?']
+  },
+  next: 'page07.html'
+};
+</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script src="../../resources/js/templates/drag.js"></script>
 </body>
 </html>

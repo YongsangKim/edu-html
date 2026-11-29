@@ -1,150 +1,171 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 이모티콘 문장 만들기</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p09-machine{position:absolute;left:185px;top:87px;width:1550px;height:826px;box-sizing:border-box;background:linear-gradient(#faf8ff 0,#fff 14%,#fff 36%,#e9eaf2 58%,#d5d7ea 82%,#e4e1f4 100%);border:solid 28px #2a6bd0;border-radius:120px;box-shadow:0 14px 0 0 rgba(63,111,181,.25)}
-        .p09-machine .card-btn.is-start{position:absolute;right:100px;bottom:-37px;letter-spacing:0.2em;padding-left:10px;z-index:10}
-        .p09-title{position:absolute;left:50%;top:-70px;width:880px;height:120px;margin:0 0 0 -440px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--c-white);border:solid 15px #2a6bd0;border-radius:60px;box-shadow:0 15px 0 0 #e0e7fb;font-family:'Cafe24 Ssurround';font-size:70px;color:#053c85;letter-spacing:-0.05em;gap:10px}
-        .p09-title span{color:#266cc8}
-        .p09-prompt{position:absolute;left:50px;top:95px;width:1394px;height:146px;box-sizing:border-box;padding:0 46px;display:flex;align-items:center;background:#1c1840;border: solid 12px #eef0ff;box-shadow: 0 0 0px 2px #8f96cc;border-radius:30px;font-family:'Cafe24 Ssurround';font-size:60px;color:#e9f6ff;letter-spacing:-0.05em;white-space:nowrap}
-        .p09-prompt b{font-weight:normal;color:#8fb5e6}
-        .p09-caret{display:inline-block;width:5px;height:60px;margin-left:6px;background:#8fb5e6;vertical-align:-8px;animation:p09-blink 1s steps(1,end) infinite}
-        @keyframes p09-blink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
-        .p09-result{position:absolute;left:50px;top:272px;width:887px;height:455px;box-sizing:border-box;background:#1c1840;border-radius:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 0 #fff}
-        .p09-result-hint{margin:0;padding:0 30px;font-family:'Pretendard';font-size:40px;color:#8d97a6;text-align:center}
-        .p09-spinner{position:relative;width:260px;height:260px}
-        .p09-spinner i{position:absolute;left:50%;top:50%;width:20px;height:52px;margin:-130px 0 0 -10px;border-radius:10px;transform-origin:50% 130px;animation:p09-fade 1.2s linear infinite}
-        @keyframes p09-fade{0%{opacity:1}100%{opacity:.22}}
-        .p09-gen{display:block;width:440px;height:440px;object-fit:contain}
-        .p09-console{position:absolute;left:959px;top:272px;width:485px;height:455px;box-sizing:border-box;background:#c7d6f2;border-radius:20px;box-shadow:0 6px 0 0 #fff,inset -30px -30px 15px rgba(140,168,224,.30)}
-        .p09-console:before{content:'';position:absolute;left:73px;top:13px;width:12px;height:46px;border-radius:7px;background:#4a6286;box-shadow:31px 0 0 #4a6286,62px 0 0 #4a6286}
-        .p09-console:after{content:'';position:absolute;left:38px;bottom:-70px;width:384px;height:103px;background:linear-gradient(#0a2a73,#0a2a73) right 20px top 14px/16px 64px no-repeat,linear-gradient(#0a2a73,#0a2a73) right 51px top 14px/16px 64px no-repeat,linear-gradient(#0a2a73,#0a2a73) right 82px top 14px/16px 64px no-repeat,#2a6bd0;border:solid 11px #1b4fae;border-radius:36px}
-
-        .p09-joystick{touch-action:none;position:absolute;left:0;top:0;width:485px;height:455px;background:none;border:0;padding:0;cursor:pointer;z-index:2}
-        .p09-joystick.is-used{cursor:default}
-        .p09-joystick-base{position:absolute;left:128px;top:155px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#46486f 0 24%,transparent 21.4%),radial-gradient(circle at 50% 41%,#3d4066 0 44%,transparent 44.4%),linear-gradient(#383b5c,#2f3252);border:solid 30px #1c1840;box-shadow:0 0 0 15px #c7d6f2,0 0 0 17px #98a6dc}
-        .p09-joystick-stick{position:absolute;left:222px;top:43px;width:34px;height:210px;background:linear-gradient(90deg,#c7d6f2 0 70%,#9db6e6 70%);border-radius:17px;box-shadow:inset 0 16px 0 rgba(110,135,205,.3),inset 0 -16px 0 rgba(110,135,205,.3);transition:top .4s ease,height .4s ease}
-        .p09-joystick-base:before{content:'';position:absolute;left:52%;top:35%;width:42px;height:42px;margin:-23px 0 0 -23px;border-radius:50%;background:#1c1840}
-        .p09-joystick-knob{position:absolute;left:160px;top:-22px;width:160px;height:160px;background:#fd9709;border-radius:50%;box-shadow:inset -17px -17px 0 #f08c21;transition:top .4s ease}
-        .p09-joystick-knob:before{content:'';position:absolute;left:24%;top:24%;width:20%;height:20%;border-radius:50%;background:#fedfab}
-        .p09-joystick.is-pulled .p09-joystick-knob{top:276px}
-        .p09-joystick.is-pulled .p09-joystick-stick{top:226px;height:130px}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 이모티콘 문장 만들기</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/effects.css">
+<style>
+.is-off,.p09-machine .card-btn.is-start.is-off{display:none}
+.p09-machine{position:absolute;left:185px;top:87px;width:1550px;height:826px;box-sizing:border-box;background:linear-gradient(#faf8ff 0,#fff 14%,#fff 36%,#e9eaf2 58%,#d5d7ea 82%,#e4e1f4 100%);border:solid 28px #2a6bd0;border-radius:120px;box-shadow:0 14px 0 0 rgba(63,111,181,.25)}
+.p09-machine .card-btn.is-start{position:absolute;right:100px;bottom:23px;letter-spacing:0.2em;padding-left:10px;z-index:10}
+.p09-title{position:absolute;left:50%;top:-70px;width:880px;height:120px;margin:0 0 0 -440px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--c-white);border:solid 15px #2a6bd0;border-radius:60px;box-shadow:0 15px 0 0 #e0e7fb;font-family:var(--ff-title);font-size:var(--fs-70);color:#053c85;letter-spacing:-0.05em;gap:10px}
+.p09-title span{color:#266cc8}
+.p09-prompt{position:absolute;left:50px;top:95px;width:1394px;height:146px;box-sizing:border-box;padding:0 46px;display:flex;align-items:center;background:#1c1840;border:solid 12px #eef0ff;box-shadow:0 0 0 2px #8f96cc;border-radius:30px;font-family:var(--ff-title);font-size:var(--fs-60);color:#e9f6ff;letter-spacing:-0.05em;white-space:nowrap}
+.p09-prompt b{font-weight:normal;color:#8fb5e6}
+.p09-caret{display:inline-block;width:5px;height:60px;margin-left:6px;background:#8fb5e6;vertical-align:-8px;animation:p09-blink 1s steps(1,end) infinite}
+@keyframes p09-blink{0%,50%{opacity:1}50.01%,100%{opacity:0}}
+.p09-result{position:absolute;left:50px;top:272px;width:887px;height:455px;box-sizing:border-box;background:#1c1840;border-radius:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 0 #fff}
+.p09-result-hint{margin:0;padding:0 30px;font-family:var(--ff-body);font-size:var(--fs-40);color:#8d97a6;text-align:center}
+.p09-spinner{position:relative;width:260px;height:260px}
+.p09-spinner i{position:absolute;left:50%;top:50%;width:20px;height:52px;margin:-130px 0 0 -10px;border-radius:10px;transform-origin:50% 130px;animation:p09-fade 1.2s linear infinite}
+@keyframes p09-fade{0%{opacity:1}100%{opacity:.22}}
+.p09-gen{display:block;width:440px;height:440px;object-fit:contain}
+.p09-console{position:absolute;left:959px;top:272px;width:485px;height:455px;box-sizing:border-box;background:#c7d6f2;border-radius:20px;box-shadow:0 6px 0 0 #fff,inset -30px -30px 15px rgba(140,168,224,.30)}
+.p09-console:before{content:'';position:absolute;left:73px;top:13px;width:12px;height:46px;border-radius:7px;background:#4a6286;box-shadow:31px 0 0 #4a6286,62px 0 0 #4a6286}
+.p09-console:after{content:'';position:absolute;left:38px;bottom:-70px;width:384px;height:103px;background:linear-gradient(#0a2a73,#0a2a73) right 20px top 14px/16px 64px no-repeat,linear-gradient(#0a2a73,#0a2a73) right 51px top 14px/16px 64px no-repeat,linear-gradient(#0a2a73,#0a2a73) right 82px top 14px/16px 64px no-repeat,#2a6bd0;border:solid 11px #1b4fae;border-radius:36px}
+.p09-joystick{touch-action:none;position:absolute;left:0;top:0;width:485px;height:455px;background:none;border:0;padding:0;cursor:pointer;z-index:2}
+.p09-joystick.is-used{cursor:default}
+.p09-joystick-base{position:absolute;left:128px;top:155px;width:160px;height:160px;box-sizing:content-box;border-radius:50%;background:radial-gradient(circle at 50% 35%,#46486f 0 24%,transparent 21.4%),radial-gradient(circle at 50% 41%,#3d4066 0 44%,transparent 44.4%),linear-gradient(#383b5c,#2f3252);border:solid 30px #1c1840;box-shadow:0 0 0 15px #c7d6f2,0 0 0 17px #98a6dc}
+.p09-joystick-stick{position:absolute;left:222px;top:43px;width:34px;height:210px;background:linear-gradient(90deg,#c7d6f2 0 70%,#9db6e6 70%);border-radius:17px;box-shadow:inset 0 16px 0 rgba(110,135,205,.3),inset 0 -16px 0 rgba(110,135,205,.3);transition:top .4s ease,height .4s ease}
+.p09-joystick-base:before{content:'';position:absolute;left:52%;top:35%;width:42px;height:42px;margin:-23px 0 0 -23px;border-radius:50%;background:#1c1840}
+.p09-joystick-knob{position:absolute;left:160px;top:-22px;width:160px;height:160px;background:#fd9709;border-radius:50%;box-shadow:inset -17px -17px 0 #f08c21;transition:top .4s ease}
+.p09-joystick-knob:before{content:'';position:absolute;left:24%;top:24%;width:20%;height:20%;border-radius:50%;background:#fedfab}
+.p09-joystick.is-pulled .p09-joystick-knob{top:276px}
+.p09-joystick.is-pulled .p09-joystick-stick{top:226px;height:130px}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'sa', title: 'AI 이모티콘 문장 만들기', next: 'page10.html' };
+</script>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var PROMPT = '고마운 마음을 담은 웃는 얼굴 <b>이모티콘</b>을 만들어 줘.';
+  var cImg = core.legacy + 'img/common/';
 
-          <div class="p09-machine">
-            <p class="p09-title"><span>AI</span> 이모티콘 생성기</p>
-            <div class="p09-prompt"><span id="p09Text"></span><span class="p09-caret"></span></div>
+  var machine = core.el('div', 'p09-machine');
+  var title = core.el('p', 'p09-title');
+  title.innerHTML = '<span>AI</span> 이모티콘 생성기';
+  machine.appendChild(title);
 
-            <div class="p09-result" id="p09Result">
-              <p class="p09-result-hint" id="p09ResultHint" style="visibility:hidden">레버를 내리면 이모티콘이 생성돼요</p>
-            </div>
+  var promptBox = core.el('div', 'p09-prompt');
+  var textEl = core.el('span');
+  promptBox.appendChild(textEl);
+  promptBox.appendChild(core.el('span', 'p09-caret'));
+  machine.appendChild(promptBox);
 
-            <div class="p09-console">
-              <button type="button" class="p09-joystick" id="p09Joystick" aria-label="조이스틱 레버 내리기">
-                <span class="p09-joystick-base"></span>
-                <span class="p09-joystick-stick"></span>
-                <span class="p09-joystick-knob"></span>
+  var result = core.el('div', 'p09-result');
+  var resultHint = core.el('p', 'p09-result-hint', '레버를 내리면 이모티콘이 생성돼요');
+  resultHint.style.visibility = 'hidden';
+  result.appendChild(resultHint);
+  machine.appendChild(result);
 
-                <div class="swipe-guide" style="display:none;position:absolute;left:0;top:0;width:485px;height:455px;pointer-events:none;z-index:20">
-                  <img id="p09Finger" src="../../resources/img/common/img_finger01.png" alt=""
-                       style="position:absolute;left:215px;top:20px;"
-                       data-start-left="215" data-start-top="20"
-                       data-end-left="215" data-end-top="300"
-                       data-repeat="2">
-                </div>
-              </button>
-            </div>
-            <a href="page10.html" class="js-nav-effect card-btn is-start is-off js-sfx" data-sound="sound/click.mp3">다음</a>
-          </div>
+  var consoleBox = core.el('div', 'p09-console');
+  var joystick = core.el('button', 'p09-joystick');
+  joystick.type = 'button';
+  joystick.setAttribute('aria-label', '조이스틱 레버 내리기');
+  joystick.appendChild(core.el('span', 'p09-joystick-base'));
+  joystick.appendChild(core.el('span', 'p09-joystick-stick'));
+  joystick.appendChild(core.el('span', 'p09-joystick-knob'));
 
-          
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+  var guide = core.el('div', 'swipe-guide');
+  guide.style.cssText = 'display:none;position:absolute;left:0;top:0;width:485px;height:455px;pointer-events:none;z-index:20';
+  var finger = core.el('img');
+  finger.src = cImg + 'img_finger01.png';
+  finger.alt = '';
+  finger.style.cssText = 'position:absolute;left:215px;top:20px';
+  finger.dataset.startLeft = '215';
+  finger.dataset.startTop = '20';
+  finger.dataset.endLeft = '215';
+  finger.dataset.endTop = '300';
+  finger.dataset.repeat = '2';
+  guide.appendChild(finger);
+  joystick.appendChild(guide);
+  consoleBox.appendChild(joystick);
+  machine.appendChild(consoleBox);
 
-  <script src="../../resources/js/header.js" data-title="AI 이모티콘 문장 만들기" data-next="page10.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const PROMPT = '고마운 마음을 담은 웃는 얼굴 <b>이모티콘</b>을 만들어 줘.';
-    const textEl = document.getElementById('p09Text');
-    const joystick = document.getElementById('p09Joystick');
-    const result = document.getElementById('p09Result');
-    const resultHint = document.getElementById('p09ResultHint');
-    const nextBtn = document.querySelector('.is-start');
+  var nextBtn = core.el('a', 'js-nav-effect card-btn is-start is-off js-sfx', '다음');
+  nextBtn.href = 'page10.html';
+  nextBtn.dataset.sound = 'sound/click.mp3';
+  machine.appendChild(nextBtn);
+  main.appendChild(machine);
 
-    const startTyping = () => typeText(textEl, PROMPT, {
-      speed: 70, html: true,
-      onDone: () => {
+  var pulled = false;
+  setTimeout(function () {
+    core.typeText(textEl, PROMPT, {
+      speed: 70,
+      html: true,
+      onDone: function () {
         if (pulled) return;
         resultHint.style.visibility = '';
-        const guide = document.querySelector('.swipe-guide');
         guide.style.display = '';
-        $('p09Finger').classList.add('swipe-guide-finger');
-        initSwipeGuide();
+        finger.classList.add('swipe-guide-finger');
+        core.bind(guide);
       }
     });
-    pageShown.then(() => setTimeout(startTyping, 400));
+  }, 400);
 
-    let dragY = null;
-    let soundOnUp = false;
-    joystick.addEventListener('pointerdown', (e) => { if (pulled) return; dragY = e.clientY; joystick.setPointerCapture(e.pointerId); });
-    joystick.addEventListener('pointermove', (e) => {
-      if (dragY === null) return;
-      const scale = joystick.getBoundingClientRect().height / joystick.offsetHeight || 1;
-      if ((e.clientY - dragY) / scale > 40) { dragY = null; soundOnUp = true; joystick.click(); }
-    });
-    joystick.addEventListener('pointerup', () => { dragY = null; if (soundOnUp) { soundOnUp = false; playDrag(); } });
-    joystick.addEventListener('pointercancel', () => { dragY = null; });
+  var dragY = null;
+  var soundOnUp = false;
+  joystick.addEventListener('pointerdown', function (e) {
+    if (pulled) return;
+    dragY = e.clientY;
+    joystick.setPointerCapture(e.pointerId);
+  });
+  joystick.addEventListener('pointermove', function (e) {
+    if (dragY === null) return;
+    var scale = joystick.getBoundingClientRect().height / joystick.offsetHeight || 1;
+    if ((e.clientY - dragY) / scale > 40) {
+      dragY = null;
+      soundOnUp = true;
+      joystick.click();
+    }
+  });
+  joystick.addEventListener('pointerup', function () {
+    dragY = null;
+    if (soundOnUp) {
+      soundOnUp = false;
+      core.play('drag');
+    }
+  });
+  joystick.addEventListener('pointercancel', function () { dragY = null; });
 
-    let pulled = false;
-    joystick.addEventListener('click', (e) => {
-      if (pulled) return;
-      pulled = true;
-      joystick.classList.add('is-used');
-      joystick.classList.add('is-pulled');
-      if (e.isTrusted) playDrag();
-      document.querySelectorAll('.swipe-guide').forEach((el) => { el.style.display = 'none'; });
+  joystick.addEventListener('click', function (e) {
+    if (pulled) return;
+    pulled = true;
+    joystick.classList.add('is-used', 'is-pulled');
+    if (e.isTrusted) core.play('drag');
+    guide.style.display = 'none';
 
-      resultHint.remove();
-      const spinner = document.createElement('div');
-      spinner.className = 'p09-spinner';
-      for (let k = 0; k < 16; k++) {
-        const t = document.createElement('i');
-        t.style.transform = 'rotate(' + k * 22.5 + 'deg)';
-        t.style.background = 'hsl(' + (205 + k * 5) + ',90%,' + (66 - k * 1.1) + '%)';
-        t.style.animationDelay = (-1.2 + k * 0.075) + 's';
-        spinner.appendChild(t);
-      }
-      result.appendChild(spinner);
+    resultHint.remove();
+    var spinner = core.el('div', 'p09-spinner');
+    for (var k = 0; k < 16; k++) {
+      var t = core.el('i');
+      t.style.transform = 'rotate(' + k * 22.5 + 'deg)';
+      t.style.background = 'hsl(' + (205 + k * 5) + ',90%,' + (66 - k * 1.1) + '%)';
+      t.style.animationDelay = (-1.2 + k * 0.075) + 's';
+      spinner.appendChild(t);
+    }
+    result.appendChild(spinner);
 
-      setTimeout(() => {
-        spinner.remove();
-        joystick.classList.remove('is-pulled');
-        const gen = document.createElement('img');
-        gen.className = 'p09-gen';
-        gen.src = 'img/p09_gen_boy.png';
-        gen.alt = '';
-        result.appendChild(gen);
-        try { sessionStorage.setItem('sa04_emoji', '😊'); } catch (e) {}
-        nextBtn.classList.remove('is-off');
-      }, 1800);
-    });
-  })();
-  </script>
+    setTimeout(function () {
+      spinner.remove();
+      joystick.classList.remove('is-pulled');
+      var gen = core.el('img', 'p09-gen');
+      gen.src = core.src('img/p09_gen_boy.png');
+      gen.alt = '';
+      result.appendChild(gen);
+      try { sessionStorage.setItem('sa04_emoji', '😊'); } catch (err) {}
+      nextBtn.classList.remove('is-off');
+    }, 1800);
+  });
+};
+</script>
 </body>
 </html>

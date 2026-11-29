@@ -1,137 +1,215 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>나의 미래 모습 프롬프트</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p08-steps{position:absolute;left:95px;top:48px;gap:256px}
-        .prompt-builder[data-current-step="4"] .p08-steps{left:360px}
-        .p08-q{left:695px;top:200px;width:1126px;padding:6px 20px 0;font-size:72px;letter-spacing:-0.07em;white-space:nowrap}
-        .p08-board{position:absolute;left:47px;top:338px;width:1295px;height:435px;border-radius:14px;background:var(--c-navy)}
-
-        .p08-side,.p08-final{position:absolute;box-sizing:border-box;background:var(--c-ink)}
-        .p08-side{left:1377px;top:29px;width:517px;height:903px;border-radius:14px}
-        .p08-final{left:754px;top:231px;width:1040px;height:682px;border-radius:22px}
-        .p08-side b,.p08-final b{display:block;padding-top:20px;text-align:center;font-weight:normal;font-family:'Cafe24 Ssurround';font-size:59px;line-height:78px;color:#dff6ff;letter-spacing:-0.04em}
-        .p08-side i,.p08-final i{position:absolute;border-radius:10px;background:var(--c-white)}
-        .p08-side i{left:22px;top:110px;width:472px;height:772px}
-        .p08-final i{left:44px;top:118px;width:951px;height:342px}
-        .p08-robot{position:absolute;left:130px;top:260px;width:590px;height:640px}
-        .prompt-builder[data-current-step="4"] .p08-side{display:none}
-
-        .p08-opts{position:absolute;display:flex}
-        .p08-opts.is-2{left:101px;top:361px;gap:35px}
-        .p08-opts.is-4{left:71px;top:365px;gap:19px}
-        .p08-opt{position:static;display:flex;flex-direction:column;box-sizing:border-box;border:solid 4px #fff;border-radius:12px;background:var(--c-white);overflow:visible}
-        .p08-opt:hover{box-shadow:0 0 0 6px var(--c-violet)}
-        .p08-opt:active{box-shadow:0 0 0 6px var(--c-orchid)}
-        .p08-opt.is-selected{box-shadow:0 0 0 6px #ff2fc2}
-        .p08-opt i{border-radius:8px 8px 0 0;background:var(--c-mist) center / cover no-repeat}
-        .p08-opt span{flex:1;display:flex;align-items:center;justify-content:center;padding-top:4px;font-family:'Cafe24 Ssurround';color:var(--c-ink);text-align:center;letter-spacing:-0.06em;white-space:nowrap}
-        .p08-opt:hover span{color:var(--c-violet)}
-        .p08-opt:active span{color:var(--c-orchid)}
-        .p08-opts.is-2 .p08-opt{width:576px;height:389px}
-        .p08-opts.is-2 .p08-opt i{flex:0 0 272px}
-        .p08-opts.is-2 .p08-opt span{font-size:66px}
-        .p08-opts.is-4 .p08-opt{width:300px;height:378px}
-        .p08-opts.is-4 .p08-opt i{flex:0 0 236px}
-        .p08-opts.is-4 .p08-opt span{font-size:47px;line-height:1.1}
-
-        .prompt-preview{position:absolute;left:1410px;top:180px;width:450px;word-break:keep-all}
-        .p08-actions{position:absolute;left:80px;top:810px;width:1260px}
-
-        .prompt-builder[data-current-step="4"] .prompt-preview{left:855px;top:380px;width:845px;line-height:1.4}
-        .p08-actions-final{position:absolute;left:756px;top:740px;width:1030px}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나의 미래 모습 프롬프트</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/step-flow.css">
+<link rel="stylesheet" href="../../resources/css/parts/ask-stage.css">
+<style>
+.prompt-builder{position:relative;width:1920px;height:960px}
+.step-panel{width:1920px;height:960px}
+.is-disabled{opacity:.4;pointer-events:none}
+.pick-card,.multi-option{position:absolute;display:block;padding:0;margin:0;background:none;border:solid 10px transparent;border-radius:16px;overflow:hidden;cursor:pointer}
+.p08-steps{position:absolute;left:95px;top:48px;gap:256px}
+.prompt-builder[data-current-step="4"] .p08-steps{left:360px}
+.p08-q{left:695px;top:200px;width:1126px;padding:6px 20px 0;font-size:var(--fs-76);letter-spacing:-0.07em;white-space:nowrap}
+.p08-board{position:absolute;left:47px;top:338px;width:1295px;height:435px;border-radius:14px;background:var(--c-navy)}
+.p08-side,.p08-final{position:absolute;box-sizing:border-box;background:var(--c-ink)}
+.p08-side{left:1377px;top:29px;width:517px;height:903px;border-radius:14px}
+.p08-final{left:754px;top:231px;width:1040px;height:682px;border-radius:22px}
+.p08-side b,.p08-final b{display:block;padding-top:20px;text-align:center;font-weight:normal;font-family:var(--ff-title);font-size:var(--fs-60);line-height:78px;color:var(--c-bg-soft);letter-spacing:-0.04em}
+.p08-side i,.p08-final i{position:absolute;border-radius:10px;background:var(--c-white)}
+.p08-side i{left:22px;top:110px;width:472px;height:772px}
+.p08-final i{left:44px;top:118px;width:951px;height:342px}
+.p08-robot{position:absolute;left:130px;top:260px;width:590px;height:640px}
+.prompt-builder[data-current-step="4"] .p08-side{display:none}
+.p08-opts{position:absolute;display:flex}
+.p08-opts.is-2{left:101px;top:361px;gap:35px}
+.p08-opts.is-4{left:71px;top:365px;gap:19px}
+.p08-opt{position:static;display:flex;flex-direction:column;box-sizing:border-box;border:solid 4px var(--c-white);border-radius:12px;background:var(--c-white);overflow:visible}
+.p08-opt:hover{box-shadow:0 0 0 6px var(--c-violet)}
+.p08-opt:active{box-shadow:0 0 0 6px var(--c-orchid)}
+.p08-opt.is-selected{box-shadow:0 0 0 6px var(--c-pick-on)}
+.p08-opt i{border-radius:8px 8px 0 0;background:#dfe7f5 center / cover no-repeat}
+.p08-opt span{flex:1;display:flex;align-items:center;justify-content:center;padding-top:4px;font-family:var(--ff-title);color:var(--c-ink);text-align:center;letter-spacing:-0.06em;white-space:nowrap}
+.p08-opt:hover span{color:var(--c-violet)}
+.p08-opt:active span{color:var(--c-orchid)}
+.p08-opts.is-2 .p08-opt{width:576px;height:389px}
+.p08-opts.is-2 .p08-opt i{flex:0 0 272px}
+.p08-opts.is-2 .p08-opt span{font-size:var(--fs-66)}
+.p08-opts.is-4 .p08-opt{width:300px;height:378px}
+.p08-opts.is-4 .p08-opt i{flex:0 0 236px}
+.p08-opts.is-4 .p08-opt span{font-size:var(--fs-48);line-height:1.1}
+.prompt-preview{position:absolute;left:1410px;top:180px;width:450px;z-index:10;font-family:var(--ff-title);font-size:var(--fs-52);color:var(--c-ink);line-height:1.2;letter-spacing:-0.06em;word-break:keep-all}
+.prompt-value{color:var(--c-line-blue);font-weight:var(--fw-bold)}
+.step-actions{display:flex;align-items:center;justify-content:center}
+.step-actions.has-both{justify-content:space-between}
+.p08-actions{position:absolute;left:80px;top:810px;width:1260px}
+.prompt-builder[data-current-step="4"] .prompt-preview{left:855px;top:380px;width:845px;line-height:1.4}
+.p08-actions-final{position:absolute;left:756px;top:740px;width:1030px}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-          <div class="prompt-builder">
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'sa', title: '나의 미래 모습 프롬프트', next: 'page09.html' };
+</script>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var STEPS = [
+    {
+      step: 1,
+      ask: '나의 성별은 무엇인가요?',
+      cls: 'is-2',
+      hasPrev: false,
+      opts: [
+        { img: 'img/p08_gender_f.png', label: '여자', html: '여자', clause: '나는 {{여자}}이고,' },
+        { img: 'img/p08_gender_m.png', label: '남자', html: '남자', clause: '나는 {{남자}}이고,' }
+      ]
+    },
+    {
+      step: 2,
+      ask: '나는 무엇을 좋아하나요?',
+      cls: 'is-4',
+      hasPrev: true,
+      opts: [
+        { img: 'img/p05_card_r1_1.png', label: '그림 그리기', html: '그림<br>그리기', clause: '{{그림 그리는 걸}} 좋아해.' },
+        { img: 'img/p05_card_r1_2.png', label: '동물 돌보기', html: '동물<br>돌보기', clause: '{{동물 돌보는 걸}} 좋아해.' },
+        { img: 'img/p05_card_r1_3.png', label: '음식이나 음료 만들기', html: '음식이나<br>음료 만들기', clause: '{{음식이나 음료 만드는 걸}} 좋아해.' },
+        { img: 'img/p05_card_r1_4.png', label: '노래하거나 춤추기', html: '노래하거나<br>춤추기', clause: '{{노래하거나 춤추는 걸}} 좋아해.' }
+      ]
+    },
+    {
+      step: 3,
+      ask: '미래의 나는 어떤 일을 하고 있을까요?',
+      cls: 'is-4',
+      hasPrev: true,
+      opts: [
+        { img: 'img/p08_job_stage.png', label: '공연 예술가', html: '공연 예술가<br>(가수,댄서)', clause: '미래의 나는 {{공연 예술가}}가 되어 있을 거야.' },
+        { img: 'img/p08_job_barista.png', label: '카페 바리스타', html: '카페 바리스타', clause: '미래의 나는 {{카페 바리스타}}가 되어 있을 거야.' },
+        { img: 'img/p08_job_illust.png', label: '일러스트 작가', html: '일러스트 작가', clause: '미래의 나는 {{일러스트 작가}}가 되어 있을 거야.' },
+        { img: 'img/p08_job_care.png', label: '교육 돌봄 보조교사', html: '교육 돌봄<br>보조교사', clause: '미래의 나는 {{교육 돌봄 보조교사}}가 되어 있을 거야.' }
+      ]
+    }
+  ];
 
-            <div class="prompt-steps p08-steps"><span class="step-dot">1</span><span class="step-dot">2</span><span class="step-dot">3</span><span class="step-dot">4</span></div>
-            <div class="p08-side"><b>프롬프트 미리보기</b><i></i></div>
-            <div class="prompt-preview"></div>
+  var cImg = core.legacy + 'img/common/';
+  var builder = core.el('div', 'prompt-builder');
+  var stepsBox = core.el('div', 'prompt-steps p08-steps');
+  var dots = [1, 2, 3, 4].map(function (n) {
+    var d = core.el('span', 'step-dot', String(n));
+    stepsBox.appendChild(d);
+    return d;
+  });
+  var side = core.el('div', 'p08-side');
+  side.innerHTML = '<b>프롬프트 미리보기</b><i></i>';
+  var preview = core.el('div', 'prompt-preview');
+  var flow = core.el('div', 'step-flow');
 
-            <div class="step-flow">
+  function makeImgBtn(cls, imgName, alt) {
+    var a = core.el('a', cls);
+    a.href = 'javascript:;';
+    var img = core.el('img', 'js-img-swap js-sfx');
+    img.src = cImg + imgName + '.png';
+    img.dataset.srcAlt = cImg + imgName + '_on.png';
+    img.dataset.srcOver = cImg + imgName + '_over.png';
+    img.dataset.sound = 'sound/click.mp3';
+    img.alt = alt;
+    a.appendChild(img);
+    return a;
+  }
 
-              <div class="step-panel" data-step="1">
-                <p class="ask-pill p08-q">나의 성별은 무엇인가요?</p>
-                <div class="p08-board"></div>
-                <div class="multi-select p08-opts is-2" data-single="true">
-                  <button class="multi-option pick-card p08-opt" data-clause="나는 {{여자}}이고," aria-label="여자"><i style="background-image:url('img/p08_gender_f.png')"></i><span>여자</span></button>
-                  <button class="multi-option pick-card p08-opt" data-clause="나는 {{남자}}이고," aria-label="남자"><i style="background-image:url('img/p08_gender_m.png')"></i><span>남자</span></button>
-                </div>
-                <div class="step-actions p08-actions">
-                  <a href="javascript:;" class="js-nav-effect js-sfx multi-next is-disabled">
-                    <img src="../../resources/img/common/btn_next_content.png" class="js-img-swap js-sfx" data-src-alt="../../resources/img/common/btn_next_content_on.png" data-src-over="../../resources/img/common/btn_next_content_over.png" data-sound="sound/click.mp3" alt="다음">
-                  </a>
-                </div>
-              </div>
+  var clauses = ['', '', '', ''];
+  function renderPreview() {
+    preview.innerHTML = clauses.filter(Boolean).map(function (c) {
+      return c.replace(/\{\{(.+?)\}\}/g, '<span class="prompt-value">$1</span>').replace(/\r?\n/g, '<br>');
+    }).join('<br>');
+  }
 
-              <div class="step-panel" data-step="2">
-                <p class="ask-pill p08-q">나는 무엇을 좋아하나요?</p>
-                <div class="p08-board"></div>
-                <div class="multi-select p08-opts is-4" data-single="true">
-                  <button class="multi-option pick-card p08-opt" data-clause="{{그림 그리는 걸}} 좋아해." aria-label="그림 그리기"><i style="background-image:url('img/p05_card_r1_1.png')"></i><span>그림<br>그리기</span></button>
-                  <button class="multi-option pick-card p08-opt" data-clause="{{동물 돌보는 걸}} 좋아해." aria-label="동물 돌보기"><i style="background-image:url('img/p05_card_r1_2.png')"></i><span>동물<br>돌보기</span></button>
-                  <button class="multi-option pick-card p08-opt" data-clause="{{음식이나 음료 만드는 걸}} 좋아해." aria-label="음식이나 음료 만들기"><i style="background-image:url('img/p05_card_r1_3.png')"></i><span>음식이나<br>음료 만들기</span></button>
-                  <button class="multi-option pick-card p08-opt" data-clause="{{노래하거나 춤추는 걸}} 좋아해." aria-label="노래하거나 춤추기"><i style="background-image:url('img/p05_card_r1_4.png')"></i><span>노래하거나<br>춤추기</span></button>
-                </div>
-                <div class="step-actions p08-actions has-both">
-                  <a href="javascript:;" class="prompt-back">
-                    <img src="../../resources/img/common/btn_prev.png" class="js-img-swap js-sfx" data-src-alt="../../resources/img/common/btn_prev_on.png" data-src-over="../../resources/img/common/btn_prev_over.png" data-sound="sound/click.mp3" alt="이전">
-                  </a>
-                  <a href="javascript:;" class="js-nav-effect js-sfx multi-next is-disabled">
-                    <img src="../../resources/img/common/btn_next_content.png" class="js-img-swap js-sfx" data-src-alt="../../resources/img/common/btn_next_content_on.png" data-src-over="../../resources/img/common/btn_next_content_over.png" data-sound="sound/click.mp3" alt="다음">
-                  </a>
-                </div>
-              </div>
+  STEPS.forEach(function (st, idx) {
+    var panel = core.el('div', 'step-panel');
+    panel.dataset.step = String(st.step);
+    panel.appendChild(core.el('p', 'ask-pill p08-q', st.ask));
+    panel.appendChild(core.el('div', 'p08-board'));
 
-              <div class="step-panel" data-step="3">
-                <p class="ask-pill p08-q">미래의 나는 어떤 일을 하고 있을까요?</p>
-                <div class="p08-board"></div>
-                <div class="multi-select p08-opts is-4" data-single="true">
-                  <button class="multi-option pick-card p08-opt" data-clause="미래의 나는 {{공연 예술가}}가 되어 있을 거야." aria-label="공연 예술가"><i style="background-image:url('img/p08_job_stage.png')"></i><span>공연 예술가<br>(가수,댄서)</span></button>
-                  <button class="multi-option pick-card p08-opt" data-clause="미래의 나는 {{카페 바리스타}}가 되어 있을 거야." aria-label="카페 바리스타"><i style="background-image:url('img/p08_job_barista.png')"></i><span>카페 바리스타</span></button>
-                  <button class="multi-option pick-card p08-opt" data-clause="미래의 나는 {{일러스트 작가}}가 되어 있을 거야." aria-label="일러스트 작가"><i style="background-image:url('img/p08_job_illust.png')"></i><span>일러스트 작가</span></button>
-                  <button class="multi-option pick-card p08-opt" data-clause="미래의 나는 {{교육 돌봄 보조교사}}가 되어 있을 거야." aria-label="교육 돌봄 보조교사"><i style="background-image:url('img/p08_job_care.png')"></i><span>교육 돌봄<br>보조교사</span></button>
-                </div>
-                <div class="step-actions p08-actions has-both">
-                  <a href="javascript:;" class="prompt-back">
-                    <img src="../../resources/img/common/btn_prev.png" class="js-img-swap js-sfx" data-src-alt="../../resources/img/common/btn_prev_on.png" data-src-over="../../resources/img/common/btn_prev_over.png" data-sound="sound/click.mp3" alt="이전">
-                  </a>
-                  <a href="javascript:;" class="js-nav-effect js-sfx multi-next is-disabled">
-                    <img src="../../resources/img/common/btn_next_content.png" class="js-img-swap js-sfx" data-src-alt="../../resources/img/common/btn_next_content_on.png" data-src-over="../../resources/img/common/btn_next_content_over.png" data-sound="sound/click.mp3" alt="다음">
-                  </a>
-                </div>
-              </div>
+    var optsWrap = core.el('div', 'multi-select p08-opts ' + st.cls);
+    optsWrap.dataset.single = 'true';
 
-              <div class="step-panel" data-step="4">
-                <div class="p08-final"><b>프롬프트가 완성되었어요!</b><i></i></div>
-                <img class="p08-robot" src="img/p08_character.png" alt="">
-                <div class="step-actions p08-actions-final">
-                  <a href="page09.html" class="js-nav-effect js-sfx">
-                    <img src="../../resources/img/common/btn_next_content.png" class="js-img-swap js-sfx" data-src-alt="../../resources/img/common/btn_next_content_on.png" data-src-over="../../resources/img/common/btn_next_content_over.png" data-sound="sound/click.mp3" alt="다음">
-                  </a>
-                </div>
-              </div>
+    var actions = core.el('div', 'step-actions p08-actions' + (st.hasPrev ? ' has-both' : ''));
+    if (st.hasPrev) {
+      var prevBtn = core.el('a', 'js-nav-effect js-sfx card-btn is-start prompt-back', '이전');
+      prevBtn.href = 'javascript:;';
+      prevBtn.dataset.sound = 'sound/click.mp3';
+      prevBtn.addEventListener('click', function () {
+        core.playClick();
+        setTimeout(function () { core.stepFlow(flow).go(idx - 1); }, 150);
+      });
+      actions.appendChild(prevBtn);
+    }
+    var nextBtn = core.el('a', 'js-nav-effect js-sfx card-btn is-start multi-next is-disabled', '다음');
+    nextBtn.href = 'javascript:;';
+    nextBtn.dataset.sound = 'sound/click.mp3';
+    actions.appendChild(nextBtn);
 
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+    st.opts.forEach(function (o) {
+      var btn = core.el('button', 'multi-option pick-card p08-opt');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', o.label);
+      btn.dataset.clause = o.clause;
+      btn.innerHTML = '<i style="background-image:url(\'' + core.src(o.img) + '\')"></i><span>' + o.html + '</span>';
+      btn.addEventListener('click', function () {
+        core.playClick();
+        Array.prototype.forEach.call(optsWrap.querySelectorAll('.multi-option'), function (el) {
+          el.classList.toggle('is-selected', el === btn);
+        });
+        nextBtn.classList.remove('is-disabled');
+        clauses[idx] = o.clause;
+        renderPreview();
+      });
+      optsWrap.appendChild(btn);
+    });
 
-  <script src="../../resources/js/header.js" data-title="나의 미래 모습 프롬프트" data-next="page09.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
+    panel.appendChild(optsWrap);
+    panel.appendChild(actions);
+    flow.appendChild(panel);
+  });
+
+  var finalPanel = core.el('div', 'step-panel');
+  finalPanel.dataset.step = '4';
+  var finalBox = core.el('div', 'p08-final');
+  finalBox.innerHTML = '<b>프롬프트가 완성되었어요!</b><i></i>';
+  finalPanel.appendChild(finalBox);
+  var robot = core.el('img', 'p08-robot');
+  robot.src = core.src('img/p08_character.png');
+  robot.alt = '';
+  finalPanel.appendChild(robot);
+  var finalActions = core.el('div', 'step-actions p08-actions-final');
+  var finalNext = core.el('a', 'js-nav-effect js-sfx card-btn is-start', '다음');
+  finalNext.href = 'page09.html';
+  finalNext.dataset.sound = 'sound/click.mp3';
+  finalActions.appendChild(finalNext);
+  finalPanel.appendChild(finalActions);
+  flow.appendChild(finalPanel);
+
+  builder.appendChild(stepsBox);
+  builder.appendChild(side);
+  builder.appendChild(preview);
+  builder.appendChild(flow);
+  main.appendChild(builder);
+
+  function syncStep(i) {
+    dots.forEach(function (d, di) { d.classList.toggle('is-active', di === i); });
+    builder.dataset.currentStep = String(i + 1);
+  }
+  var api = core.stepFlow(flow);
+  syncStep(api.index);
+  api.on('change', function (i) { syncStep(i); });
+};
+</script>
 </body>
 </html>

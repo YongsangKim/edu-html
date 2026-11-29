@@ -1,48 +1,73 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>스마트홈 앱으로 AI자동화 만들기</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p09-bubble{position:absolute;margin:0;left:70px;bottom:570px;width:540px;min-height:200px;box-sizing:border-box;padding:30px;display:flex;align-items:center;justify-content:center;text-align:center;
-          background:var(--c-cream);border:solid 5px var(--c-purple);border-radius:30px;box-shadow:-7px 10px 6px 2px rgba(92,61,240,.17);
-          font-family:'Cafe24 Ssurround';font-size:40px;line-height:1.3;color:var(--c-purple);letter-spacing:-0.05em;word-break:keep-all;z-index:2}
-        .p09-bubble:before{content:'';position:absolute;left:200px;bottom:-58px;width:100px;height:70px;background:url('../../resources/img/common/p_guide_tail.png') 0 0 / contain no-repeat}
-        .p09-character{left:20px;top:420px;width:520px;height:520px}
-
-        .p09-scene{position:absolute;left:1240px;top:40px;width:650px;height:880px;box-sizing:border-box;border:solid 6px var(--c-purple);border-radius:36px;background:var(--c-mist) url('img/p09_house.jpg') center / cover no-repeat}
-
-        .p09-screen{position:relative;width:100%;height:100%}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스마트홈 앱으로 AI자동화 만들기</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/character.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../../resources/css/apps/smartthings.css">
+<link rel="stylesheet" href="../../resources/css/templates/steps.css">
+<style>
+.st-p09-scene{position:absolute;left:1240px;top:40px;width:650px;height:880px;box-sizing:border-box;border:solid 6px var(--c-purple);border-radius:36px;background:var(--c-gray-1) url('../../gwa/08/img/p09_house.jpg') center/cover no-repeat}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-          <p class="p09-bubble">이제 우리가 직접 AI 스마트 홈 제어 앱인 Smart Things 을 활용해서 3가지 난이도의 자동화 루틴을 만들어 보자!</p>
-          <div class="char-box p09-character"><img src="../img/character/gwa_main.png" alt="메인 캐릭터"></div>
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'steps',
+  subject: 'gwa',
+  title: '스마트홈 앱으로 AI자동화 만들기',
+  next: 'page10.html',
+  phone: {
+    app: 'smartthings',
+    dark: true,
+    time: '13:13'
+  },
+  guide: {
+    bubble: { x: 70, bottom: 570, w: 540, tailX: 200 },
+    char: { x: 20, bottom: 20, w: 520 }
+  },
+  finger: { beside: false },
+  fg: { app: [15, -37] },
+  hot: { app: [0, 0, 0, 0] },
+  steps: [
+    {
+      say: '이제 우리가 직접 AI 스마트 홈 제어 앱인 Smart Things 을 활용해서 3가지 난이도의 자동화 루틴을 만들어 보자!',
+      size: 'wide tiny',
+      pose: 'main',
+      hit: 'app',
+      first: true,
+      href: 'page10.html'
+    }
+  ],
+  hooks: {
+    init: function (c) {
+      var screen = c.frame.querySelector('.phone-screen');
+      var nav = screen.querySelector('.phone-nav');
+      var home = c.core.el('div', 'app-home is-sky');
+      var appBtn = c.core.el('button', 'app-icon is-dark');
+      appBtn.type = 'button';
+      appBtn.dataset.hit = 'app';
+      appBtn.innerHTML = '<i><img src="' + c.core.legacy + 'img/app/logo_smartthings.png" alt=""></i>SmartThings';
+      home.appendChild(appBtn);
+      screen.insertBefore(home, nav);
+      c.core.hitPad(appBtn, 'app', c.page.hot);
 
-          <div class="phone-frame p09-phone">
-            <div class="p09-screen phone-screen app-home is-sky">
-              <div class="phone-status is-dark"></div>
-              <a href="page10.html" class="js-nav-effect js-sfx app-icon is-dark p09-app" data-sound="sound/click.mp3" style="text-decoration:none"><i><img src="../../resources/img/app/logo_smartthings.png" alt=""></i>SmartThings</a>
-              <div class="phone-nav"></div>
-            </div>
-          </div>
-          <div class="p09-scene"></div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="스마트홈 앱으로 AI자동화 만들기" data-next="page10.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>pointFingerAt(document.querySelector('.p09-app'), { onMain: true, dx: 15, dy: -37 });</script>
+      var scene = c.core.el('div', 'st-p09-scene');
+      c.main.appendChild(scene);
+    }
+  }
+};
+</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script src="../../resources/js/icons.js"></script>
+<script src="../../resources/js/apps/smartthings.js"></script>
+<script src="../../resources/js/templates/steps.js"></script>
 </body>
 </html>

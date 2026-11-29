@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI의 실수를 직접 확인하고 수정하기</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/parts/kbd-cj.css">
+<link rel="stylesheet" href="../resources/css/apps/gemini.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.steps-pcard{white-space:normal;padding:0 26px;font-size:var(--fs-44);line-height:1.2;letter-spacing:-0.05em;word-break:keep-all}
+.p10-big{position:absolute;left:700px;top:70px;width:1180px;height:664px;box-sizing:border-box;border:solid 6px var(--c-ink);border-radius:40px;background:var(--c-white);box-shadow:0 8px 0 0 color-mix(in srgb,var(--c-head-1) 35%,transparent);overflow:hidden}
+.p10-big.is-off{display:none}
+.p10-big .gc-pic{width:100%;height:100%;border-radius:0}
+.p10-cmp{position:absolute;left:1060px;top:35px;width:444px;display:flex;flex-direction:column;align-items:center;gap:0}
+.p10-cmp.is-off{display:none}
+.p10-cmp .gc-pic{width:510px;height:270px;aspect-ratio:auto;border:solid 6px var(--c-ink);border-radius:24px;box-sizing:border-box;overflow:hidden;background:var(--c-white)}
+.p10-cmp svg{display:block;width:70px;height:46px}
+main.is-hide-phone .phone-frame{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var R = [
+    { prompt: '맑은 날에 마당에서 사람이 빨래를 널고 있는 사진을 만들어 줘. 옆에는 ‘맑은 날 빨래하기’라는 안내판을 넣어줘.', src: '../gwa/04/img/p10_gen1.jpg',
+      say: ['자세히 보니 사람의 발이 3개이고 안내판의 글자도<br>이상해요!', '잘못된 부분을 하나씩 수정해볼까요?'] },
+    { prompt: '빨래를 널고 있는 사람의 발이 3개야. 발을 2개로 자연스럽게 수정해 줘.', src: '../gwa/04/img/p10_gen2.jpg',
+      say: ['발의 개수가 올바르게 수정 되었네요!', '그런데 안내판의 글자는 아직 이상해요. 잘못된 부분이 더 있는지 확인하고 다시<br>수정해 볼까요?'] },
+    { prompt: '안내판의 글자가 잘못되었어. ‘맑은 날 빨래 하기‘라는 글자로 정확하게 수정해 줘.', src: '../gwa/04/img/p10_gen3.jpg',
+      say: ['이번에는 그림이 모두 올바르게 수정<br>됐어요!'] }
+  ];
+  var steps = [];
+  var btns = {};
+  R.forEach(function (r, idx) {
+    var k = 'p' + idx;
+    btns[k] = { label: r.prompt, x: 1253, y: 352, w: 595, h: 255, cls: 'steps-pcard' };
+    steps.push({ say: '입력창에 입력해보세요.', pose: 'main_point', screen: 'chat', btn: k, chat: { kb: true, talk: idx > 0, log: idx > 0 ? [{ role: 'me', text: R[idx - 1].prompt }, { pic: R[idx - 1].src }] : [] } });
+    steps.push({ say: idx === 0 ? '전송 버튼을 눌러,<br>Gemini에게 물어볼까요?' : '전송 버튼을 클릭해요.', pose: 'main_point', screen: 'chat', hit: 'send', chat: { kb: true, talk: idx > 0, input: r.prompt, sendHit: 'send', log: idx > 0 ? [{ role: 'me', text: R[idx - 1].prompt }, { pic: R[idx - 1].src }] : [] } });
+    steps.push({ say: idx === 0 ? '이미지를 생성하고 있어요.' : '수정 요청 이미지를<br>생성하고 있어요.', pose: 'main', screen: 'chat', auto: 3000, chat: { talk: true, wait: true, log: [{ role: 'me', text: r.prompt }, { picGen: true }] } });
+    steps.push({ say: '이미지가 생성 <br>됐어요!', pose: 'smile_point', screen: 'chat', bubbleNext: true, chat: { talk: true, log: [{ role: 'me', text: r.prompt }, { pic: r.src }] } });
+    steps.push({ say: '생성한 이미지를 클릭해, 자세히 살펴볼까요?', pose: 'main_point', screen: 'chat', hit: 'img', chat: { talk: true, imgHit: 'img', log: [{ role: 'me', text: r.prompt }, { pic: r.src, hit: 'img' }] } });
+    steps.push({ say: r.say[0], pose: 'main_point', size: 'medium', screen: 'chat', zoomIdx: idx, bubbleNext: true });
+  });
+  steps.push({ say: 'AI에게 무엇이 잘못 되었는지<br>구체적으로 알려주면<br>결과물을 수정하는데<br>도움이 돼요.', pose: 'smile_present', size: 'large', screen: 'chat', compare: true, bubbleNext: true });
+
+  window.PAGE = {
+    type: 'steps',
+    subject: 'gwa',
+    title: 'AI의 실수를 직접 확인하고 수정하기',
+    next: '../gwa/04/page11.html',
+    phone: { app: 'gemini', dark: true, time: '17:58' },
+    guide: { char: { x: 10 }, bubble: { bottom: 640 } },
+    btns: btns,
+    state: {},
+    steps: steps,
+    finger: { beside: false },
+    fg: { send: [22, -5], img: [0, 0] },
+    hot: { send: [0, 0, 0, 0], img: [0, 0, 0, 0] },
+    hooks: (function () {
+      var stopType = null;
+      var bigEl, zoomPicEl, cmpEl, bubbleEl;
+      function setBubbleNext(c, onClick) {
+        bubbleEl.classList.add('has-next');
+        var old = bubbleEl.querySelector('.card-btn');
+        if (old) old.remove();
+        var b = c.core.el('button', 'card-btn is-popup', '다음');
+        b.type = 'button';
+        b.addEventListener('click', function () { c.core.playClick(); onClick(); });
+        bubbleEl.appendChild(b);
+      }
+      return {
+        init: function (c) {
+          bubbleEl = c.main.querySelector('.guide-bubble');
+          c.main.insertAdjacentHTML('beforeend',
+            '<div class="p10-big is-off"><div class="gc-pic"></div></div>' +
+            '<div class="p10-cmp is-off">' +
+            '<div class="gc-pic"><img src="../gwa/04/img/p10_gen1.jpg" alt=""></div>' + c.app.svg.arrowDownFat +
+            '<div class="gc-pic"><img src="../gwa/04/img/p10_gen2.jpg" alt=""></div>' + c.app.svg.arrowDownFat +
+            '<div class="gc-pic"><img src="../gwa/04/img/p10_gen3.jpg" alt=""></div></div>');
+          bigEl = c.main.querySelector('.p10-big');
+          zoomPicEl = bigEl.querySelector('.gc-pic');
+          cmpEl = c.main.querySelector('.p10-cmp');
+        },
+        onEnter: function (step, c) {
+          if (stopType) { stopType(); stopType = null; }
+          bubbleEl.classList.remove('has-next');
+          bigEl.classList.add('is-off');
+          cmpEl.classList.add('is-off');
+          c.main.classList.remove('is-hide-phone');
+          if (step.zoomIdx != null) {
+            c.main.classList.add('is-hide-phone');
+            bigEl.classList.remove('is-off');
+            zoomPicEl.innerHTML = '<img src="' + R[step.zoomIdx].src + '" alt="">';
+            setBubbleNext(c, function () {
+              if (step.zoomIdx < 2) {
+                c.say(R[step.zoomIdx].say[1], 'wink_point');
+                setBubbleNext(c, function () { c.advance(); });
+              } else {
+                c.advance();
+              }
+            });
+            return;
+          }
+          if (step.compare) {
+            c.main.classList.add('is-hide-phone');
+            cmpEl.classList.remove('is-off');
+            setBubbleNext(c, function () {
+              c.say('이번에는 AI 환각을<br>살펴 볼까요?', 'wink_point');
+              setBubbleNext(c, function () { c.core.go(c.page.next, { silent: true }); });
+            });
+            return;
+          }
+          if (step.bubbleNext) {
+            setBubbleNext(c, function () { c.advance(); });
+          }
+        },
+        onBtn: function (k, c) {
+          var idx = Number(k.slice(1));
+          c.btns[k].classList.add('is-off');
+          var alive = c.alive();
+          stopType = c.core.typeText(c.app.refs.inputText, R[idx].prompt, {
+            speed: 45,
+            clear: true,
+            onTick: function () {
+              c.app.refs.inputText.classList.remove('is-ph');
+              c.app.refs.input.classList.add('has-text');
+            },
+            onDone: function () { if (alive()) c.advance(); }
+          });
+          return true;
+        }
+      };
+    })()
+  };
+})();
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/parts/kbd-cj.js"></script>
+<script src="../resources/js/apps/gemini.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

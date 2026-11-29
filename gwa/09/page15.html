@@ -1,347 +1,279 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>퀴즈 풀기</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .quiz-ask-box{padding:30px 60px 30px 30px}
-
-        .q1-body{position:absolute;left:360px;top:440px;width:620px;height:480px;border-radius:30px;background:var(--c-white) url('img/p15_body.png') 16px 20px / 420px 440px no-repeat;box-shadow:0 8px 0 0 var(--c-sky-pale);transition:opacity .5s ease}
-        .q1-body.is-hide{opacity:0;pointer-events:none}
-        .q1-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-        .q1-callout-ghost{position:absolute;left:456px;width:120px;height:120px;box-sizing:border-box;border-radius:50%;border:3px dashed #d4dff0;background:#f7f9fe;pointer-events:none}
-        .q1-piece{position:absolute;width:120px;height:120px;box-sizing:border-box;border-radius:50%;border:4px solid var(--c-purple);background:var(--c-white) center / 76% 76% no-repeat;box-shadow:0 6px 14px rgba(123,79,209,.18);cursor:grab;touch-action:none;transition:transform .16s ease,box-shadow .16s ease}
-        .q1-piece:hover:not(.is-dragging){transform:scale(1.06)}
-        .q1-piece[data-key="mouth"]{background-image:url('img/p15_mouth.png');left:456px;top:38px}
-        .q1-piece[data-key="stomach"]{background-image:url('img/p15_stomach.png');left:456px;top:180px}
-        .q1-piece[data-key="intestine"]{background-image:url('img/p15_intestine.png');left:456px;top:322px}
-        .q1-piece.is-dragging{cursor:grabbing;z-index:60;box-shadow:0 12px 24px rgba(123,79,209,.28);transition:none}
-        .q1-piece.is-wrong{animation:fix-word-shake .3s ease}
-        .q1-slots{position:absolute;left:1070px;top:470px;width:440px;display:flex;flex-direction:column;transition:left .6s ease}
-        .q1-slots.is-center{left:740px}
-        .q1-slot{position:relative;width:440px;height:140px;display:block}
-        .q1-slot:nth-child(1){z-index:5}.q1-slot:nth-child(2){z-index:4}.q1-slot:nth-child(3){z-index:3}
-        .q1-slot.is-empty{z-index:1}
-        .q1-slot.is-empty.is-now,.q1-slot.is-over{z-index:6}
-        .q1-slot .pz-svg{position:absolute;left:0;top:0;width:440px;height:168px;pointer-events:none;z-index:0}
-        .q1-slot.is-empty.is-now .pz-body{fill:#f3ecff;stroke:var(--c-purple);stroke-width:6}
-        .q1-slot.is-over .pz-body{fill:#fff8d6;stroke:var(--c-yellow);stroke-width:7}
-        .q1-slot.is-pass{animation:q1-green-glow 1s ease-in-out infinite}
-        @keyframes q1-green-glow{0%,100%{filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}50%{filter:drop-shadow(0 0 12px rgba(47,191,113,1)) drop-shadow(0 0 4px rgba(47,191,113,1))}}
-        .q1-no{position:absolute;left:40px;top:50%;transform:translateY(-46%);font-family:'Cafe24 Ssurround';font-size:52px;color:var(--c-violet);-webkit-text-stroke:6px #ffffff;paint-order:stroke fill;z-index:3;pointer-events:none}
-        .q1-slot .q1-piece{position:absolute;left:250px;top:15px;width:110px;height:110px;margin:0;border:0;border-radius:0;background-color:transparent;background-size:contain;box-shadow:none;cursor:default;transform:none;z-index:3}
-        .q1-food{z-index:10}
-        .q1-food{position:absolute;left:264px;top:29px;width:82px;height:82px;box-sizing:border-box;padding:10px;border-radius:50%;background:rgba(255,255,255,.95);border:4px solid #2fbf71;box-shadow:0 6px 18px rgba(47,191,113,.45);z-index:30;display:flex;align-items:center;justify-content:center;font-size:56px;line-height:1;opacity:0;pointer-events:none;transition:top 1.2s ease,opacity .5s,transform .28s ease}
-        .q1-food.is-pop{transform:scale(1.22)}
-        .q1-food img{display:block;width:100%;height:100%;object-fit:contain}
-        .q1-link{position:absolute;left:300px;width:10px;height:0;background:#2fbf71;z-index:25;transition:height .4s ease}
-        .q1-link.is-on::after{content:'';position:absolute;left:-8px;bottom:-10px;border-left:13px solid transparent;border-right:13px solid transparent;border-top:14px solid #2fbf71}
-
-        .q2-opt1,.q2-opt2{position:absolute;top:600px;margin-left:10px}
-        .q2-opt1{left:456px}
-        .q2-opt2{left:1000px}
-
-        .q3-init{position:absolute;left:0;top:470px;width:1920px;display:flex;justify-content:center;gap:60px}
-        .q3-slot{width:210px;height:200px;display:flex;align-items:center;justify-content:center;font-size:90px;color:rgba(123,79,209,.4)}
-        .q3-slot .q3-card{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;border:0;border-radius:0;background:none;cursor:default;font-size:100px}
-        .q3-slot.is-lit{--blk-c:#2fbf71;background:rgba(47,191,113,.2);color:transparent}
-        .q3-cards{position:absolute;left:0;top:730px;width:1920px;display:flex;justify-content:center;gap:28px}
-        .q3-card{position:relative;width:150px;height:130px;box-sizing:border-box;padding-top:6px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;
-          background:var(--c-white);border:solid 5px var(--c-purple);border-radius:24px;font-family:'Cafe24 Ssurround';font-size:70px;color:var(--c-ink)}
-        .q3-card.is-dragging{cursor:grabbing;z-index:60}
-        .q3-card.is-wrong{animation:fix-word-shake .3s ease}
-        .q3-card.is-hint{animation:blk-glow .5s ease-in-out 3}
-        .q3-hint{position:absolute;left:1670px;top:830px;padding:0}
-
-        .q4-img{position:absolute;left:100px;top:450px;width:640px;height:460px;box-sizing:border-box;border:solid 6px var(--c-purple);border-radius:20px;background:var(--c-white) url('img/p15_entry.jpg') center / cover no-repeat}
-        .q4-opt{position:absolute;left:800px;width:1000px;height:110px;font-size:52px}
-        .q4-opt1{top:470px}.q4-opt2{top:620px}.q4-opt3{top:770px}
-
-        .q5-algo{position:absolute;left:100px;top:430px;width:700px;height:490px;box-sizing:border-box;padding:40px 50px;display:flex;flex-direction:column;gap:26px;background:var(--c-white);border:solid 6px var(--c-purple);border-radius:20px;overflow:hidden}
-        .q5-blk{height:62px;padding:8px 20px 0;display:flex;align-items:center;border-radius:10px;font-family:'Cafe24 Ssurround';font-size:30px;color:var(--c-white);letter-spacing:-0.05em;white-space:nowrap}
-        .q5-blk.is-start{background:var(--en-start);border-radius:30px 30px 10px 10px}
-        .q5-blk.is-move{background:var(--en-move)}
-        .q5-opt{position:absolute;left:860px;width:960px;height:110px;font-size:46px}
-        .q5-opt1{top:470px}.q5-opt2{top:620px}.q5-opt3{top:770px}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>퀴즈 풀기</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/templates/quiz.css">
+<style>
+.quiz-ask-box{padding:30px 60px 30px 30px}
+.q1-body{position:absolute;left:360px;top:440px;width:620px;height:480px;border-radius:30px;background:var(--c-white) url('../../gwa/09/img/p15_body.png') 16px 20px / 420px 440px no-repeat;box-shadow:0 8px 0 0 rgba(86,148,231,.2);transition:opacity .5s ease}
+.q1-body.is-hide{opacity:0;pointer-events:none}
+.q1-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.q1-callout-ghost{position:absolute;left:456px;width:120px;height:120px;box-sizing:border-box;border-radius:50%;border:3px dashed #d4dff0;background:#f7f9fe;pointer-events:none}
+.q1-piece{position:absolute;width:120px;height:120px;box-sizing:border-box;border-radius:50%;border:4px solid var(--c-purple);background:var(--c-white) center / 76% 76% no-repeat;box-shadow:0 6px 14px rgba(123,79,209,.18);cursor:grab;touch-action:none;transition:transform .16s ease,box-shadow .16s ease}
+.q1-piece:hover:not(.is-dragging){transform:scale(1.06)}
+.q1-piece[data-key="mouth"]{background-image:url('../../gwa/09/img/p15_mouth.png');left:456px;top:38px}
+.q1-piece[data-key="stomach"]{background-image:url('../../gwa/09/img/p15_stomach.png');left:456px;top:180px}
+.q1-piece[data-key="intestine"]{background-image:url('../../gwa/09/img/p15_intestine.png');left:456px;top:322px}
+.q1-piece.is-dragging{cursor:grabbing;z-index:60;box-shadow:0 12px 24px rgba(123,79,209,.28);transition:none}
+.q1-piece.is-wrong{animation:quiz-shake .3s ease}
+.q1-slots{position:absolute;left:1070px;top:470px;width:440px;display:flex;flex-direction:column;transition:left .6s ease}
+.q1-slots.is-center{left:740px}
+.q1-slot{position:relative;width:440px;height:140px;display:block}
+.q1-slot:nth-child(1){z-index:5}.q1-slot:nth-child(2){z-index:4}.q1-slot:nth-child(3){z-index:3}
+.q1-slot.is-empty{z-index:1}
+.q1-slot.is-empty.is-now,.q1-slot.is-over{z-index:6}
+.q1-slot .pz-svg{position:absolute;left:0;top:0;width:440px;height:168px;pointer-events:none;z-index:0}
+.q1-slot.is-empty.is-now .pz-body{fill:#f3ecff;stroke:var(--c-purple);stroke-width:6}
+.q1-slot.is-over .pz-body{fill:#fff8d6;stroke:var(--c-yellow);stroke-width:7}
+.q1-slot.is-pass{z-index:8;animation:q1-green-glow 1s ease-in-out infinite}
+@keyframes q1-green-glow{0%,100%{filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}50%{filter:drop-shadow(0 0 12px rgba(47,191,113,1)) drop-shadow(0 0 4px rgba(47,191,113,1))}}
+.q1-no{position:absolute;left:40px;top:50%;transform:translateY(-46%);font-family:var(--ff-title);font-size:var(--fs-52);color:var(--c-violet);-webkit-text-stroke:6px var(--c-white);paint-order:stroke fill;z-index:3;pointer-events:none}
+.q1-slot .q1-piece{position:absolute;left:250px;top:15px;width:110px;height:110px;margin:0;border:0;border-radius:0;background-color:transparent;background-size:contain;box-shadow:none;cursor:default;transform:none;z-index:3}
+.q1-food{position:absolute;left:264px;top:29px;width:82px;height:82px;box-sizing:border-box;padding:10px;border-radius:50%;background:rgba(255,255,255,.95);border:4px solid var(--c-ok);box-shadow:0 6px 18px rgba(47,191,113,.45);z-index:30;display:flex;align-items:center;justify-content:center;font-size:var(--fs-56);line-height:1;opacity:0;pointer-events:none;transition:top 1.2s ease,opacity .5s,transform .28s ease}
+.q1-food.is-pop{transform:scale(1.22)}
+.q1-food img{display:block;width:100%;height:100%;object-fit:contain}
+.q4-img{position:absolute;left:100px;top:450px;width:640px;height:460px;box-sizing:border-box;border:solid 6px var(--c-purple);border-radius:20px;background:var(--c-white) url('../../gwa/09/img/p15_entry.jpg') center / cover no-repeat}
+.q4-split.quiz-choices.is-list{position:absolute;left:800px;top:470px;width:1000px;gap:40px}
+.q4-split.quiz-choices.is-list .quiz-choice{width:1000px;height:110px;font-size:var(--fs-52)}
+.q5-algo{position:absolute;left:100px;top:430px;width:700px;height:490px;box-sizing:border-box;padding:40px 50px;display:flex;flex-direction:column;gap:26px;background:var(--c-white);border:solid 6px var(--c-purple);border-radius:20px;overflow:hidden}
+.q5-blk{height:62px;padding:8px 20px 0;display:flex;align-items:center;border-radius:10px;font-family:var(--ff-title);font-size:var(--fs-32);color:var(--c-white);letter-spacing:-0.05em;white-space:nowrap}
+.q5-blk.is-start{background:#2fb34a;border-radius:30px 30px 10px 10px}
+.q5-blk.is-move{background:var(--c-card-purple-2)}
+.q5-split.quiz-choices.is-list{position:absolute;left:860px;top:470px;width:960px;gap:40px}
+.q5-split.quiz-choices.is-list .quiz-choice{width:960px;height:110px;font-size:var(--fs-48)}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="quiz-stage">
-          <div class="step-flow">
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'quiz',
+  subject: 'gwa',
+  title: '퀴즈 풀기',
+  next: 'page16.html',
+  questions: [
+    {
+      ask: '밥이 우리 몸속을 지날 때, 지나가는 소화기관을 순서대로 놓아 보세요.',
+      bodyTop: 0,
+      render: function (body, q, ctx) {
+        var core = ctx.core;
+        var ORDER = ['mouth', 'stomach', 'intestine'];
+        var RIGHT1 = {
+          mouth: '맞아요! 음식물은 입에서 가장 먼저 잘게 씹혀요.',
+          stomach: '맞아요! 입에서 잘게 씹힌 음식물은 위로 이동해요.',
+          intestine: '맞아요! 위를 지난 음식물은 장으로 이동해요.'
+        };
+        var Q1_PATH = 'M 22,4 L 200,4 A 20,20 0 0,0 240,4 L 418,4 Q 436,4 436,22 L 436,56 A 18,18 0 0,0 436,92 L 436,126 Q 436,144 418,144 L 240,144 A 20,20 0 0,1 200,144 L 22,144 Q 4,144 4,126 L 4,92 A 18,18 0 0,0 4,56 L 4,22 Q 4,4 22,4 Z';
+        var THEMES = core.puzzleThemes;
+        var Q1_THEMES = { mouth: THEMES.yellow, stomach: THEMES.blue, intestine: THEMES.coral };
 
-            <div class="step-panel" id="qPanel1">
-              <div class="quiz-ask-box">
-                <div class="quiz-ask-row">
-                  <div class="quiz-avatar"><img src="../../resources/img/common/avatar_quiz.png" alt=""></div>
-                  <span class="quiz-qnum">Q1.</span>
-                  <p class="quiz-ask">밥이 우리 몸속을 지날 때, 지나가는 소화기관을 순서대로 놓아 보세요.</p>
-                </div>
-              </div>
-              <div class="q1-body" id="q1Body">
-                <svg class="q1-lines" viewBox="0 0 620 480" aria-hidden="true">
-                  <line x1="226" y1="139" x2="456" y2="98" stroke="#7b4fd1" stroke-width="4" stroke-dasharray="8 6"/>
-                  <circle cx="226" cy="139" r="8" fill="#7b4fd1"/>
-                  <line x1="236" y1="266" x2="456" y2="240" stroke="#7b4fd1" stroke-width="4" stroke-dasharray="8 6"/>
-                  <circle cx="236" cy="266" r="8" fill="#7b4fd1"/>
-                  <line x1="226" y1="363" x2="456" y2="382" stroke="#7b4fd1" stroke-width="4" stroke-dasharray="8 6"/>
-                  <circle cx="226" cy="363" r="8" fill="#7b4fd1"/>
-                </svg>
-                <div class="q1-callout-ghost" style="top:38px"></div>
-                <div class="q1-callout-ghost" style="top:180px"></div>
-                <div class="q1-callout-ghost" style="top:322px"></div>
-                <div class="q1-piece" data-key="mouth" aria-label="입"></div>
-                <div class="q1-piece" data-key="stomach" aria-label="위"></div>
-                <div class="q1-piece" data-key="intestine" aria-label="장"></div>
-              </div>
-              <div class="q1-slots" id="q1Slots">
-                <div class="q1-slot is-empty" data-key="mouth"><span class="q1-no">1단계</span></div>
-                <div class="q1-slot is-empty" data-key="stomach"><span class="q1-no">2단계</span></div>
-                <div class="q1-slot is-empty" data-key="intestine"><span class="q1-no">3단계</span></div>
-                <div class="q1-food" id="q1Food"><img src="img/p03_food.png" alt="" onerror="this.replaceWith(document.createTextNode('🍎'))"></div>
-              </div>
-            </div>
+        function makeSvg(id, theme) {
+          return Core.puzzleSvg(id, theme, null, { viewBox: '0 0 440 168', path: Q1_PATH });
+        }
 
-            <div class="step-panel">
-              <div class="quiz-ask-box">
-                <div class="quiz-ask-row">
-                  <div class="quiz-avatar"><img src="../../resources/img/common/avatar_quiz.png" alt=""></div>
-                  <span class="quiz-qnum">Q2.</span>
-                  <p class="quiz-ask">컴퓨터가 명령을 차례차례 순서대로 실행하는 것을 무엇이라고 할까요?</p>
-                </div>
-              </div>
-              <div class="answer-pick-quiz" data-wrong="위에서 아래로 차례차례 실행하는 것을 부르는 말이에요. 다시 한번 골라 볼까요?">
-                <button class="answer-pick card-btn is-quiz q2-opt1" data-correct="true">순차</button>
-                <button class="answer-pick card-btn is-quiz q2-opt2" data-correct="false" data-wrong="위에서 아래로 차례차례 실행하는 것을 부르는 말이에요. 다시 한번 골라 볼까요?">알고리즘</button>
-              </div>
-            </div>
+        body.innerHTML =
+          '<div class="q1-body" id="q1Body">' +
+            '<svg class="q1-lines" viewBox="0 0 620 480" aria-hidden="true">' +
+              '<line x1="226" y1="139" x2="456" y2="98" stroke="#7b4fd1" stroke-width="4" stroke-dasharray="8 6"/>' +
+              '<circle cx="226" cy="139" r="8" fill="#7b4fd1"/>' +
+              '<line x1="236" y1="266" x2="456" y2="240" stroke="#7b4fd1" stroke-width="4" stroke-dasharray="8 6"/>' +
+              '<circle cx="236" cy="266" r="8" fill="#7b4fd1"/>' +
+              '<line x1="226" y1="363" x2="456" y2="382" stroke="#7b4fd1" stroke-width="4" stroke-dasharray="8 6"/>' +
+              '<circle cx="226" cy="363" r="8" fill="#7b4fd1"/>' +
+            '</svg>' +
+            '<div class="q1-callout-ghost" style="top:38px"></div>' +
+            '<div class="q1-callout-ghost" style="top:180px"></div>' +
+            '<div class="q1-callout-ghost" style="top:322px"></div>' +
+            '<div class="q1-piece" data-key="mouth" aria-label="입"></div>' +
+            '<div class="q1-piece" data-key="stomach" aria-label="위"></div>' +
+            '<div class="q1-piece" data-key="intestine" aria-label="장"></div>' +
+          '</div>' +
+          '<div class="q1-slots" id="q1Slots">' +
+            '<div class="q1-slot is-empty" data-key="mouth"><span class="q1-no">1단계</span></div>' +
+            '<div class="q1-slot is-empty" data-key="stomach"><span class="q1-no">2단계</span></div>' +
+            '<div class="q1-slot is-empty" data-key="intestine"><span class="q1-no">3단계</span></div>' +
+            '<div class="q1-food" id="q1Food"><img src="' + core.src('img/p03_food.png') + '" alt="" onerror="this.replaceWith(document.createTextNode(\'🍎\'))"></div>' +
+          '</div>';
 
-            <div class="step-panel" id="qPanel3">
-              <div class="quiz-ask-box">
-                <div class="quiz-ask-row">
-                  <div class="quiz-avatar"><img src="../../resources/img/common/avatar_quiz.png" alt=""></div>
-                  <span class="quiz-qnum">Q3.</span>
-                  <p class="quiz-ask">컴퓨터가 일을 처리하기 위해 순서대로 정리해 둔 규칙의 이름을 완성해 보세요.</p>
-                </div>
-              </div>
-              <div class="q3-init" id="q3Init">
-                <div class="q3-slot blk is-flat is-empty" data-key="a">ㅇ</div>
-                <div class="q3-slot blk is-flat is-empty" data-key="b">ㄱ</div>
-                <div class="q3-slot blk is-flat is-empty" data-key="c">ㄹ</div>
-                <div class="q3-slot blk is-flat is-empty" data-key="d">ㅈ</div>
-              </div>
-              <div class="q3-cards" id="q3Cards">
-                <div class="q3-card" data-key="b">고</div>
-                <div class="q3-card" data-key="x1">얼</div>
-                <div class="q3-card" data-key="a">알</div>
-                <div class="q3-card" data-key="x2">구</div>
-                <div class="q3-card" data-key="d">즘</div>
-                <div class="q3-card" data-key="x3">라</div>
-                <div class="q3-card" data-key="c">리</div>
-                <div class="q3-card" data-key="x4">좀</div>
-              </div>
-              <button class="card-btn q3-hint js-sfx" id="q3Hint" data-sound="sound/click.mp3" style="min-width:0;width:210px;height:80px;font-size:44px;padding:8px 10px 0">힌트</button>
-            </div>
-
-            <div class="step-panel">
-              <div class="quiz-ask-box">
-                <div class="quiz-ask-row">
-                  <div class="quiz-avatar"><img src="../../resources/img/common/avatar_quiz.png" alt=""></div>
-                  <span class="quiz-qnum">Q4.</span>
-                  <p class="quiz-ask">엔트리와 같이 블록을 조립하여 컴퓨터에게 일을 시키는 방법을 뭐라고 할까요?</p>
-                </div>
-              </div>
-              <div class="q4-img"></div>
-              <div class="answer-pick-quiz">
-                <button class="answer-pick card-btn q4-opt q4-opt1" data-correct="true">블록코딩</button>
-                <button class="answer-pick card-btn q4-opt q4-opt2" data-correct="false">알고리즘</button>
-                <button class="answer-pick card-btn q4-opt q4-opt3" data-correct="false">순차</button>
-              </div>
-            </div>
-
-            <div class="step-panel">
-              <div class="quiz-ask-box">
-                <div class="quiz-ask-row">
-                  <div class="quiz-avatar"><img src="../../resources/img/common/avatar_quiz.png" alt=""></div>
-                  <span class="quiz-qnum">Q5.</span>
-                  <p class="quiz-ask">아래의 알고리즘을 봤을 때 아로가 오른쪽으로 10cm 이동을 마친 뒤 해야 하는 행동은 무엇일까요?</p>
-                </div>
-              </div>
-              <div class="q5-algo">
-                <div class="q5-blk is-start">시작하기 버튼을 클릭했을 때</div>
-                <div class="q5-blk is-move">오른쪽으로 10cm 이동</div>
-                <div class="q5-blk is-move">아래쪽으로 10cm 이동</div>
-                <div class="q5-blk is-move">위쪽으로 10cm 이동</div>
-                <div class="q5-blk is-move">왼쪽으로 10cm 이동</div>
-              </div>
-              <div class="answer-pick-quiz" data-next="page16.html">
-                <button class="answer-pick card-btn q5-opt q5-opt1" data-correct="false">왼쪽으로 10cm 이동</button>
-                <button class="answer-pick card-btn q5-opt q5-opt2" data-correct="true">아래쪽으로 10cm 이동</button>
-                <button class="answer-pick card-btn q5-opt q5-opt3" data-correct="false">오른쪽으로 10cm 이동</button>
-              </div>
-            </div>
-
-          </div>
-
-          <div class="ox-result-correct is-avatar is-off" data-sound="sound/correct.mp3">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_correct_gwa.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text">정답이에요!</p>
-              </div>
-              <div class="avatar-popup-extra"><img src="../../resources/img/common/icon_correct.png" alt=""></div>
-            </div>
-          </div>
-          <div class="ox-result-wrong is-avatar is-off" data-sound="sound/incorrect.mp3">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="hint-title">힌트</p>
-                <p class="avatar-popup-text">다시 한번 해볼까요?</p>
-              </div>
-            </div>
-          </div>
-          <div class="ox-result-correct is-avatar is-off" id="qRight">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_correct_gwa.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text is-small" id="qRightText">맞아요!</p>
-              </div>
-              <div class="avatar-popup-extra"><img src="../../resources/img/common/icon_correct.png" alt=""></div>
-            </div>
-          </div>
-          <div class="ox-result-wrong is-avatar is-off" id="qWrong">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text" id="qWrongText">다시 해볼까요?</p>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="퀴즈 풀기" data-next="page16.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const rightLayer = $('qRight');
-    const wrongLayer = $('qWrong');
-    const next = (el) => advancePanelOrNavigate(el, null);
-    const wrongPop = (card, text, small) => {
-      playWrong();
-      restartAnim(card, 'is-wrong');
-      $('qWrongText').className = small ? 'avatar-popup-text is-small' : 'avatar-popup-text';
-      $('qWrongText').textContent = text;
-      flashLayer(wrongLayer, 'is-off', 3000);
-    };
-
-    /* Q1: 입(1) → 위(2) → 장(3) 순서대로만 놓기 */
-    const ORDER = ['mouth', 'stomach', 'intestine'];
-    const RIGHT1 = {
-      mouth: '맞아요! 음식물은 입에서 가장 먼저 잘게 씹혀요.',
-      stomach: '맞아요! 입에서 잘게 씹힌 음식물은 위로 이동해요.',
-      intestine: '맞아요! 위를 지난 음식물은 장으로 이동해요.'
-    };
-    /* 3개를 모두 맞히면 왼쪽 인체는 사라지고 단계 칸이 가운데로 이동한 뒤, 사과가 강조되며 입→위→장으로 내려감 */
-    function foodDown(done) {
-      const food = $('q1Food');
-      const body = $('q1Body');
-      const slotsBox = $('q1Slots');
-      const links = document.querySelectorAll('#q1Slots .q1-link');
-      const at = (ms, fn) => setTimeout(fn, ms);
-      const top = (n) => (29 + 140 * n) + 'px';
-      const stepTo = (n) => {
-        q1Slots.forEach((s, idx) => s.classList.toggle('is-pass', idx === n));
-        food.style.top = top(n);
-        at(n === 0 ? 150 : 950, () => {
-          food.classList.add('is-pop');
-          at(320, () => food.classList.remove('is-pop'));
+        var stepPop = core.popup({
+          kind: 'correct',
+          subject: 'gwa',
+          text: '맞아요!',
+          parent: body,
+          autoClose: 3000
         });
-      };
-      body.classList.add('is-hide');
-      slotsBox.classList.add('is-center');
-      links.forEach((l, i) => at(600 + i * 450, () => { l.style.height = '26px'; l.classList.add('is-on'); }));
-      const t0 = 600 + links.length * 450 + 400;
-      food.style.transition = 'none';
-      food.style.top = '-36px';
-      void food.offsetWidth;
-      food.style.transition = '';
-      at(t0, () => { food.style.opacity = 1; stepTo(0); });
-      at(t0 + 1700, () => stepTo(1));
-      at(t0 + 3400, () => stepTo(2));
-      at(t0 + 5200, () => {
-        q1Slots.forEach((s) => s.classList.remove('is-pass'));
-        food.style.opacity = 0;
-      });
-      at(t0 + 5900, done);
+
+        var q1Slots = Array.prototype.slice.call(body.querySelectorAll('#q1Slots .q1-slot'));
+        q1Slots.forEach(function (slot) {
+          slot.insertBefore(makeSvg('q1e_' + slot.dataset.key, null), slot.firstChild);
+        });
+        q1Slots[0].classList.add('is-now');
+        var q1 = 0;
+
+        function foodDown(done) {
+          var food = body.querySelector('#q1Food');
+          var q1Body = body.querySelector('#q1Body');
+          var slotsBox = body.querySelector('#q1Slots');
+          var at = function (ms, fn) { setTimeout(fn, ms); };
+          var top = function (n) { return (29 + 140 * n) + 'px'; };
+          var stepTo = function (n) {
+            q1Slots.forEach(function (s, idx) { s.classList.toggle('is-pass', idx === n); });
+            food.style.top = top(n);
+            at(n === 0 ? 150 : 950, function () {
+              food.classList.add('is-pop');
+              at(320, function () { food.classList.remove('is-pop'); });
+            });
+          };
+          q1Body.classList.add('is-hide');
+          slotsBox.classList.add('is-center');
+          var t0 = 1000;
+          food.style.transition = 'none';
+          food.style.top = '-36px';
+          void food.offsetWidth;
+          food.style.transition = '';
+          at(t0, function () { food.style.opacity = 1; stepTo(0); });
+          at(t0 + 1700, function () { stepTo(1); });
+          at(t0 + 3400, function () { stepTo(2); });
+          at(t0 + 5200, function () {
+            q1Slots.forEach(function (s) { s.classList.remove('is-pass'); });
+            food.style.opacity = 0;
+          });
+          at(t0 + 5900, done);
+        }
+
+        core.matchDrag({
+          cards: Array.prototype.slice.call(body.querySelectorAll('#q1Body .q1-piece')),
+          zones: q1Slots,
+          slop: 40,
+          match: function (card, zone) {
+            return card.dataset.key === zone.dataset.key && card.dataset.key === ORDER[q1];
+          },
+          onRight: function (card, zone) {
+            zone.classList.remove('is-now', 'is-empty');
+            zone.classList.add('is-lit');
+            zone.querySelector('.pz-svg').replaceWith(makeSvg('q1f_' + zone.dataset.key, Q1_THEMES[zone.dataset.key]));
+            var msg = RIGHT1[ORDER[q1]];
+            q1 += 1;
+            if (q1 < ORDER.length) q1Slots[q1].classList.add('is-now');
+            setTimeout(function () {
+              stepPop.set({ text: msg, small: true }).show();
+            }, 500);
+          },
+          onWrong: function (card) {
+            card.classList.remove('is-wrong');
+            void card.offsetWidth;
+            card.classList.add('is-wrong');
+            ctx.wrong('다시 해볼까요?', false, false);
+          },
+          onDone: function () {
+            q1Slots.forEach(function (s) { s.classList.remove('is-now'); });
+            setTimeout(function () { foodDown(function () { ctx.next(); }); }, 3700);
+          }
+        });
+      }
+    },
+    {
+      ask: '컴퓨터가 명령을 차례차례 순서대로 실행하는 것을 무엇이라고 할까요?',
+      choiceLayout: 'row',
+      choices: ['순차', '알고리즘'],
+      answer: 0,
+      wrong: '위에서 아래로 차례차례 실행하는 것을 부르는 말이에요. 다시 한번 골라 볼까요?'
+    },
+    {
+      kind: 'chosung',
+      ask: '컴퓨터가 일을 처리하기 위해 순서대로 정리해 둔 규칙의 이름을 완성해 보세요.',
+      chosung: 'ㅇㄱㄹㅈ',
+      answer: '알고리즘',
+      cards: ['고', '얼', '알', '구', '즘', '라', '리', '좀'],
+      wrong: '조금 다른 글자예요. 다시 찾아볼까요?',
+      hint: true
+    },
+    {
+      ask: '엔트리와 같이 블록을 조립하여 컴퓨터에게 일을 시키는 방법을 뭐라고 할까요?',
+      bodyTop: 0,
+      render: function (body, q, ctx) {
+        var choices = [
+          { text: '블록코딩', ok: true },
+          { text: '알고리즘', ok: false },
+          { text: '순차', ok: false }
+        ];
+        var done = false;
+        body.innerHTML =
+          '<div class="q4-img"></div>' +
+          '<div class="quiz-choices is-list q4-split">' +
+            choices.map(function (c, i) {
+              return '<button type="button" class="card-btn quiz-choice" data-i="' + i + '">' + c.text + '</button>';
+            }).join('') +
+          '</div>';
+        Array.prototype.forEach.call(body.querySelectorAll('.quiz-choice'), function (btn) {
+          btn.addEventListener('click', function () {
+            if (done) return;
+            var i = Number(btn.dataset.i);
+            if (!choices[i].ok) {
+              btn.classList.remove('is-wrong');
+              void btn.offsetWidth;
+              btn.classList.add('is-wrong');
+              ctx.wrong('다시 한번 해볼까요?', true, false);
+              return;
+            }
+            done = true;
+            btn.classList.add('is-selected');
+            ctx.win();
+          });
+        });
+      }
+    },
+    {
+      ask: '아래의 알고리즘을 봤을 때 아로가 오른쪽으로 10cm 이동을 마친 뒤 해야 하는 행동은 무엇일까요?',
+      bodyTop: 0,
+      render: function (body, q, ctx) {
+        var choices = [
+          { text: '왼쪽으로 10cm 이동', ok: false },
+          { text: '아래쪽으로 10cm 이동', ok: true },
+          { text: '오른쪽으로 10cm 이동', ok: false }
+        ];
+        var done = false;
+        body.innerHTML =
+          '<div class="q5-algo">' +
+            '<div class="q5-blk is-start">시작하기 버튼을 클릭했을 때</div>' +
+            '<div class="q5-blk is-move">오른쪽으로 10cm 이동</div>' +
+            '<div class="q5-blk is-move">아래쪽으로 10cm 이동</div>' +
+            '<div class="q5-blk is-move">위쪽으로 10cm 이동</div>' +
+            '<div class="q5-blk is-move">왼쪽으로 10cm 이동</div>' +
+          '</div>' +
+          '<div class="quiz-choices is-list q5-split">' +
+            choices.map(function (c, i) {
+              return '<button type="button" class="card-btn quiz-choice" data-i="' + i + '">' + c.text + '</button>';
+            }).join('') +
+          '</div>';
+        Array.prototype.forEach.call(body.querySelectorAll('.quiz-choice'), function (btn) {
+          btn.addEventListener('click', function () {
+            if (done) return;
+            var i = Number(btn.dataset.i);
+            if (!choices[i].ok) {
+              btn.classList.remove('is-wrong');
+              void btn.offsetWidth;
+              btn.classList.add('is-wrong');
+              ctx.wrong('다시 한번 해볼까요?', true, false);
+              return;
+            }
+            done = true;
+            btn.classList.add('is-selected');
+            ctx.win();
+          });
+        });
+      }
     }
-    let q1 = 0;
-    const Q1_OPTS = {
-      w: 440, h: 168,
-      path: 'M 22,4 L 200,4 A 20,20 0 0,0 240,4 L 418,4 Q 436,4 436,22 L 436,56 A 18,18 0 0,0 436,92 L 436,126 Q 436,144 418,144 L 240,144 A 20,20 0 0,1 200,144 L 22,144 Q 4,144 4,126 L 4,92 A 18,18 0 0,0 4,56 L 4,22 Q 4,4 22,4 Z'
-    };
-    const Q1_THEMES = { mouth: PUZZLE_THEMES.yellow, stomach: PUZZLE_THEMES.blue, intestine: PUZZLE_THEMES.coral };
-
-    const q1Slots = Array.from(document.querySelectorAll('#q1Slots .q1-slot'));
-    q1Slots.forEach((slot) => slot.prepend(makePuzzleSvg('q1e_' + slot.dataset.key, null, Q1_OPTS)));
-    q1Slots[0].classList.add('is-now');
-    initMatchDrag({
-      cards: Array.from(document.querySelectorAll('#q1Body .q1-piece')),
-      zones: q1Slots, slop: 40,
-      match: (card, zone) => card.dataset.key === zone.dataset.key && card.dataset.key === ORDER[q1],
-      onRight: (card, zone) => {
-        zone.classList.remove('is-now', 'is-empty');
-        zone.classList.add('is-lit');
-        zone.querySelector('.pz-svg').replaceWith(makePuzzleSvg('q1f_' + zone.dataset.key, Q1_THEMES[zone.dataset.key], Q1_OPTS));
-        const msg = RIGHT1[ORDER[q1]];
-        q1 += 1;
-        if (q1 < ORDER.length) q1Slots[q1].classList.add('is-now');
-        setTimeout(() => {
-          $('qRightText').className = 'avatar-popup-text is-small';
-          $('qRightText').textContent = msg;
-          playCorrect();
-          flashLayer(rightLayer, 'is-off', 3000);
-        }, 500);
-      },
-      onWrong: (card) => wrongPop(card, '다시 해볼까요?'),
-      onDone: () => {
-        q1Slots.forEach((s) => s.classList.remove('is-now'));
-        setTimeout(() => foodDown(() => next(q1Slots[0])), 3700);
-      }
-    });
-
-    /* Q3: ㅇㄱㄹㅈ 칸에 알·고·리·즘 */
-    const q3Cards = Array.from(document.querySelectorAll('#q3Cards .q3-card'));
-    initMatchDrag({
-      cards: q3Cards,
-      zones: Array.from(document.querySelectorAll('#q3Init .q3-slot')), slop: 30,
-      onRight: (card, zone) => { zone.classList.remove('is-empty'); zone.classList.add('is-lit'); },
-      onWrong: (card, zone) => { if (zone) wrongPop(card, '조금 다른 글자예요. 다시 찾아볼까요?'); else { restartAnim(card, 'is-wrong'); } },
-      onDone: () => {
-        $('qRightText').className = 'avatar-popup-text';
-        $('qRightText').textContent = '정답이에요!';
-        playCorrect();
-        flashLayer(rightLayer);
-        setTimeout(() => next($('q3Init')), 2000);
-      }
-    });
-    $('q3Hint').addEventListener('click', () => {
-      q3Cards.forEach((c) => {
-        if (c.dataset.placed || c.dataset.key.charAt(0) === 'x') return;
-        restartAnim(c, 'is-hint');
-      });
-    });
-  })();
-  </script>
+  ]
+};
+</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script src="../../resources/js/templates/quiz.js"></script>
 </body>
 </html>

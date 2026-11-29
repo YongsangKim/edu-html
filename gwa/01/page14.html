@@ -1,140 +1,154 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>정답을 부탁해!</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .ask-pill.p14-pill{left:810px;top:78px;width:966px;min-height:104px;font-size:72px}
-        .p14-mail{left:72px;top:247px;width:1053px;height:490px}
-        .p14-weather{left:1144px;top:247px;width:730px;height:490px}
-        .p14-subject{position:absolute;left:365px;top:327px;height:50px;display:flex;align-items:center;gap:22px;font-family:'Pretendard';font-size:27px;font-weight:700;color:#202124;white-space:nowrap}
-        .p14-subject em{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 9px;border-radius:5px;background:#e8eaed;font-style:normal;font-size:16px;color:#444}
-        .p14-sender{position:absolute;left:365px;top:404px;height:40px;display:flex;align-items:center;font-family:'Pretendard';font-size:26px;font-weight:700;color:#202124;white-space:nowrap}
-        .p14-mail-body{position:absolute;left:365px;top:495px;width:700px;margin:0;font-family:'Pretendard';font-size:32px;font-weight:700;color:#e03131;line-height:1.45;word-break:keep-all}
-        .card-btn.p14-ans{position:absolute;top:765px;width:862px;height:130px;box-sizing:border-box;margin:0;cursor:pointer;padding:12px 20px 6px;display:flex;align-items:center;justify-content:center;min-width:0;font-size:58px;line-height:1.2;word-break:keep-all}
-        .card-btn.p14-ans em{font-family:'Pretendard';font-weight:700;font-style:normal}
-        .card-btn.p14-ans.is-wrong{animation:fix-word-shake .3s ease}
-        .p14-ans-1{left:80px}
-        .p14-ans-2{left:1010px}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정답을 부탁해!</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<style>
+.gm-frame{position:absolute;box-sizing:border-box;border:solid 14px var(--c-ink);border-radius:30px;box-shadow:0 0 0 5px var(--c-white);overflow:hidden;background:var(--c-ink)}
+.gm-frame img{display:block;width:100%;height:100%}
+.gm-time{position:absolute;left:1443px;top:33px;width:424px;height:208px;background:url('../../gwa/01/img/gm_clock.png') center/100% 100% no-repeat;z-index:5}
+.gm-time>div{position:absolute;left:27px;top:44px;width:368px;height:122px;display:flex;align-items:center;justify-content:center;gap:3px;font-family:var(--ff-title);font-style:italic;color:var(--c-white);text-shadow:0 0 20px #1fa3ff,0 0 20px #1fa3ff}
+.gm-time .gm-ampm{font-size:35px;padding-top:18px;font-family:var(--ff-body)}
+.gm-time .gm-digits{display:inline-grid;box-sizing:content-box;height:96px;padding:20px;margin:-20px;overflow:hidden;font-size:78px;letter-spacing:-0.02em}
+.gm-time .gm-digits i{grid-area:1/1;display:block;font-style:inherit;line-height:96px;white-space:nowrap;transition:transform .6s ease}
+.gm-time .gm-digits i.is-in{transform:translateY(100%)}
+.gm-time .gm-digits i.is-out{transform:translateY(-100%)}
+.ask-pill.p14-pill{left:810px;top:78px;width:966px;min-height:104px;font-size:var(--fs-70)}
+.p14-mail{left:72px;top:247px;width:1053px;height:490px}
+.p14-weather{left:1144px;top:247px;width:730px;height:490px}
+.p14-subject{position:absolute;left:365px;top:327px;height:50px;display:flex;align-items:center;gap:22px;font-family:var(--ff-body);font-size:27px;font-weight:var(--fw-bold);color:#202124;white-space:nowrap}
+.p14-subject em{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 9px;border-radius:5px;background:#e8eaed;font-style:normal;font-size:16px;color:#444}
+.p14-sender{position:absolute;left:365px;top:404px;height:40px;display:flex;align-items:center;font-family:var(--ff-body);font-size:26px;font-weight:var(--fw-bold);color:#202124;white-space:nowrap}
+.p14-mail-body{position:absolute;left:365px;top:495px;width:700px;margin:0;font-family:var(--ff-body);font-size:var(--fs-32);font-weight:var(--fw-bold);color:#e03131;line-height:1.45;word-break:keep-all}
+.card-btn.p14-ans{position:absolute;top:765px;width:862px;height:130px;box-sizing:border-box;margin:0;cursor:pointer;padding:12px 20px 6px;display:flex;align-items:center;justify-content:center;min-width:0;font-size:var(--fs-56);line-height:1.2;word-break:keep-all}
+.card-btn.p14-ans em{font-family:var(--ff-body);font-weight:var(--fw-bold);font-style:normal}
+.card-btn.p14-ans.is-selected{translate:0 8px;box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line);color:var(--c-orchid);text-shadow:0 0 6px color-mix(in srgb,var(--c-orchid) 40%,var(--c-white)),0 0 6px color-mix(in srgb,var(--c-orchid) 40%,var(--c-white))}
+.card-btn.p14-ans.is-wrong{animation:fix-word-shake .3s ease}
+@keyframes fix-word-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.p14-ans-1{left:80px}
+.p14-ans-2{left:1010px}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'gwa', title: '정답을 부탁해!', next: 'page15.html' };
+</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  main.innerHTML =
+    '<p class="ask-pill p14-pill">어떤 답을 알려줘야 할까요?</p>' +
+    '<div class="gm-frame p14-mail"><img src="' + core.src('img/p14_mail.jpg') + '" alt="의뢰 메일"></div>' +
+    '<div class="p14-subject"><span>안녕하세요! 날씨 탐정님!</span><em>받은편지함 <span>×</span></em></div>' +
+    '<div class="p14-sender" id="p14Sender"></div>' +
+    '<p class="p14-mail-body" id="p14Body"></p>' +
+    '<div class="gm-frame p14-weather"><img src="' + core.src('img/p14_weather.jpg') + '" alt="전국 날씨"></div>' +
+    '<div class="gm-time" id="p14Clock"><div><span class="gm-ampm">AM</span><b class="gm-digits"><i>09:00</i></b></div></div>' +
+    '<button class="card-btn p14-ans p14-ans-1" id="p14Ans1" type="button"></button>' +
+    '<button class="card-btn p14-ans p14-ans-2" id="p14Ans2" type="button"></button>';
 
-          <p class="ask-pill p14-pill">어떤 답을 알려줘야 할까요?</p>
+  var MAILS = [
+    { sender: '김지훈', q: '부산의 기온은 어떻게 될까요?', answers: ['20<em>℃</em>입니다.', '27<em>℃</em>입니다.'], correct: 0 },
+    { sender: '박다온', q: '서울의 날씨는 어떻게 될까요?', answers: ['맑아요.', '비가 와요.'], correct: 0 },
+    { sender: '최유진', q: '제주도로 소풍을 가려고 하는데, 우산이 필요할까요?', answers: ['아니요. 우산이 필요 없어요.', '비가 올 예정이라 우산이 필요해요.'], correct: 0 },
+    { sender: '정민우', q: '대구와 제주 중 더 따뜻한 곳은 어디일까요?', answers: ['대구입니다.', '제주입니다.'], correct: 0 },
+    { sender: '이하늘', q: '기온이 가장 낮은 곳은 어디일까요?', answers: ['부산입니다.', '서울입니다.'], correct: 0 }
+  ];
 
-          <div class="gm-frame p14-mail"><img src="img/p14_mail.jpg" alt="의뢰 메일"></div>
-          <div class="p14-subject"><span>안녕하세요! 날씨 탐정님!</span><em>받은편지함 <span>×</span></em></div>
-          <div class="p14-sender" id="p14Sender"></div>
-          <p class="p14-mail-body" id="p14Body"></p>
-          <div class="gm-frame p14-weather"><img src="img/p14_weather.jpg" alt="전국 날씨"></div>
+  var CLOCK = [['AM', '09:00'], ['AM', '11:00'], ['PM', '01:00'], ['PM', '03:00'], ['PM', '05:00'], ['PM', '06:00']];
 
-          <div class="gm-time" id="p14Clock"><div><span class="gm-ampm">AM</span><b class="gm-digits"><i>09:00</i></b></div></div>
+  var senderEl = document.getElementById('p14Sender');
+  var bodyEl = document.getElementById('p14Body');
+  var clockEl = document.getElementById('p14Clock');
+  var ans1 = document.getElementById('p14Ans1');
+  var ans2 = document.getElementById('p14Ans2');
+  var activeWrongBtn = null;
 
-          <button class="card-btn p14-ans p14-ans-1" id="p14Ans1"></button>
-          <button class="card-btn p14-ans p14-ans-2" id="p14Ans2"></button>
-
-          <div class="avatar-modal is-off" id="p14Wrong">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text is-small">날씨 자료를 다시 살펴볼까요?</p>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="정답을 부탁해!" data-next="page15.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const MAILS = [
-      { sender: '김지훈', q: '부산의 기온은 어떻게 될까요?',
-        answers: ['20<em>℃</em>입니다.', '27<em>℃</em>입니다.'], correct: 0 },
-      { sender: '박다온', q: '서울의 날씨는 어떻게 될까요?',
-        answers: ['맑아요.', '비가 와요.'], correct: 0 },
-      { sender: '최유진', q: '제주도로 소풍을 가려고 하는데, 우산이 필요할까요?',
-        answers: ['아니요. 우산이 필요 없어요.', '비가 올 예정이라 우산이 필요해요.'], correct: 0 },
-      { sender: '정민우', q: '대구와 제주 중 더 따뜻한 곳은 어디일까요?',
-        answers: ['대구입니다.', '제주입니다.'], correct: 0 },
-      { sender: '이하늘', q: '기온이 가장 낮은 곳은 어디일까요?',
-        answers: ['부산입니다.', '서울입니다.'], correct: 0 },
-    ];
-
-    const CLOCK = [['AM', '09:00'], ['AM', '11:00'], ['PM', '01:00'], ['PM', '03:00'], ['PM', '05:00'], ['PM', '06:00']];
-
-    const senderEl = document.getElementById('p14Sender');
-    const bodyEl = document.getElementById('p14Body');
-    const clockEl = document.getElementById('p14Clock');
-    const ans1 = document.getElementById('p14Ans1');
-    const ans2 = document.getElementById('p14Ans2');
-    const wrongModal = document.getElementById('p14Wrong');
-
-    const queue = shuffleArray(MAILS).map((m) => (
-      Math.random() < 0.5 ? m : { ...m, answers: [m.answers[1], m.answers[0]], correct: 1 - m.correct }
-    ));
-    let index = 0;
-    let locked = false;
-
-    function render() {
-      ans1.blur();
-      ans2.blur();
-      ans1.classList.remove('is-selected');
-      ans2.classList.remove('is-selected');
-      const m = queue[index];
-      senderEl.textContent = m.sender;
-      bodyEl.textContent = m.q;
-      ans1.innerHTML = m.answers[0];
-      ans2.innerHTML = m.answers[1];
-      locked = false;
+  var wrongPop = core.popup({
+    kind: 'wrong',
+    text: '날씨 자료를 다시 살펴볼까요?',
+    small: true,
+    autoClose: 2000,
+    onClose: function () {
+      if (activeWrongBtn) {
+        activeWrongBtn.classList.remove('is-selected');
+        activeWrongBtn = null;
+      }
     }
+  });
 
-    [ans1, ans2].forEach((btn, i) => {
-      btn.addEventListener('click', () => {
-        if (locked) return;
-        const m = queue[index];
-        btn.classList.add('is-selected');
+  function gmTimeSet(el, ampm, digits, animate) {
+    var box = el.querySelector('.gm-digits');
+    el.querySelector('.gm-ampm').textContent = ampm;
+    var cur = box.querySelector('i:not(.is-out)');
+    if (!animate || !cur) { box.innerHTML = '<i>' + digits + '</i>'; return; }
+    Array.prototype.forEach.call(box.querySelectorAll('i.is-out'), function (e) { e.remove(); });
+    var next = document.createElement('i');
+    next.className = 'is-in';
+    next.textContent = digits;
+    box.appendChild(next);
+    void next.offsetWidth;
+    next.classList.remove('is-in');
+    cur.classList.add('is-out');
+    setTimeout(function () { cur.remove(); }, 700);
+  }
 
-        if (i === m.correct) {
-          locked = true;
-          playCorrect();
-          index += 1;
-          const t = CLOCK[Math.min(index, CLOCK.length - 1)];
-          gmTimeSet(clockEl, t[0], t[1], true);
-          setTimeout(() => {
-            if (index >= queue.length) {
-              navigateTo('page15.html');
-              return;
-            }
-            render();
-          }, 900);
-          return;
-        }
+  var queue = core.shuffle(MAILS).map(function (m) {
+    return Math.random() < 0.5 ? m : { sender: m.sender, q: m.q, answers: [m.answers[1], m.answers[0]], correct: 1 - m.correct };
+  });
+  var index = 0;
+  var locked = false;
 
-        playWrong();
-        restartAnim(btn, 'is-wrong');
-        wrongModal.classList.remove('is-off');
-        clearTimeout(wrongModal.__hideTimer);
-        wrongModal.__hideTimer = setTimeout(() => {
-          wrongModal.classList.add('is-off');
-          btn.classList.remove('is-selected');
-        }, 2000);
-      });
+  function renderMail() {
+    ans1.blur();
+    ans2.blur();
+    ans1.classList.remove('is-selected');
+    ans2.classList.remove('is-selected');
+    var m = queue[index];
+    senderEl.textContent = m.sender;
+    bodyEl.textContent = m.q;
+    ans1.innerHTML = m.answers[0];
+    ans2.innerHTML = m.answers[1];
+    locked = false;
+  }
+
+  [ans1, ans2].forEach(function (btn, i) {
+    btn.addEventListener('click', function () {
+      if (locked) return;
+      var m = queue[index];
+      btn.classList.add('is-selected');
+
+      if (i === m.correct) {
+        locked = true;
+        core.playCorrect();
+        index += 1;
+        var t = CLOCK[Math.min(index, CLOCK.length - 1)];
+        gmTimeSet(clockEl, t[0], t[1], true);
+        setTimeout(function () {
+          if (index >= queue.length) {
+            core.go('page15.html', { silent: true });
+            return;
+          }
+          renderMail();
+        }, 900);
+        return;
+      }
+
+      if (activeWrongBtn && activeWrongBtn !== btn) activeWrongBtn.classList.remove('is-selected');
+      activeWrongBtn = btn;
+      core.restartAnim(btn, 'is-wrong');
+      wrongPop.show();
     });
+  });
 
-    render();
-  })();
-  </script>
+  renderMail();
+};
+</script>
 </body>
 </html>

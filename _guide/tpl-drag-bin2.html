@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>끌어 놓기 놓기 조건 견본</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../resources/css/parts/deco.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/templates/drag.css">
+<style>
+.p02-board{position:absolute;left:340px;top:226px;width:1240px;height:681px;box-sizing:border-box;background:var(--c-navy);border-radius:0 0 94px 94px;box-shadow:0 15px 0 0 color-mix(in srgb,var(--c-ink) 30%,transparent)}
+.drag-board.is-bin .drag-tray.is-deal .drag-card.p02-paper{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:16px;box-sizing:border-box;padding:34px 60px 110px;background:var(--c-white);border-radius:24px;text-align:left;cursor:grab}
+.p02-paper h3{margin:0;font-family:var(--ff-title);font-size:var(--fs-60);line-height:1.2;font-weight:400;color:var(--c-ink);letter-spacing:-0.05em;word-break:keep-all}
+.p02-src{margin:0;font-family:var(--ff-title);font-size:var(--fs-36);color:var(--c-primary);letter-spacing:-0.04em}
+.p02-paper .p02-open.card-btn.is-popup{position:absolute;left:50%;bottom:42px;margin-left:-150px;min-width:0;width:300px;height:80px;font-size:var(--fs-52)}
+.p02-bar{position:absolute;left:340px;top:706px;z-index:4;width:1240px;height:202px;margin:0;box-sizing:border-box;padding:0 40px 0 196px;display:flex;align-items:center;background:var(--c-white);border:solid 8px var(--c-navy);border-radius:94px;font-family:var(--ff-title);font-size:var(--fs-52);line-height:1.2;color:var(--c-ink);letter-spacing:-0.05em;word-break:keep-all}
+.p02-bar:empty{display:none}
+.p02-bar-av{position:absolute;left:347px;top:714px;z-index:5;width:170px;height:170px;border-radius:50%;border:solid 8px var(--c-white);background:var(--c-navy);object-fit:cover}
+.p02-bar-av.is-off{display:none}
+.guide-bubble.p02-tip{width:370px;min-height:0;height:120px;bottom:auto;padding:6px 8px}
+.p02-tip.is-trash{left:8px;top:372px}
+.p02-tip.is-save{left:1545px;top:410px}
+.p02-pop-panel{position:absolute;left:360px;top:24px;width:1200px;box-sizing:border-box;padding:20px 40px 24px;background:var(--c-white);border:solid 6px var(--c-purple);border-radius:36px;box-shadow:0 12px 0 0 color-mix(in srgb,var(--c-purple) 35%,transparent);display:flex;flex-direction:column;align-items:center;gap:14px}
+.p02-pop-panel h3{margin:0;font-family:var(--ff-title);font-size:var(--fs-52);font-weight:400;color:var(--c-purple);letter-spacing:-0.05em}
+.p02-site{width:100%;box-sizing:border-box;max-height:620px;border:solid 4px var(--c-gray-3);border-radius:14px;overflow-x:hidden;overflow-y:auto;background:var(--c-white);font-family:var(--ff-body);color:var(--c-text);text-align:left}
+.p02-site-bar{display:flex;align-items:center;gap:12px;height:46px;padding:0 20px;background:var(--c-gray-1);font-size:24px;color:var(--c-text-sub)}
+.p02-site-bar i{display:block;width:14px;height:14px;border-radius:50%;background:var(--c-line)}
+.p02-site-bar span{flex:1;height:34px;margin-left:10px;padding:0 16px;display:flex;align-items:center;border-radius:17px;background:var(--c-white);font-size:22px}
+.p02-site-head{display:flex;align-items:center;gap:16px;height:64px;padding:0 34px;font-size:var(--fs-36);font-weight:700;color:var(--c-white);letter-spacing:-0.03em}
+.p02-site-body{padding:20px 36px 22px;font-size:var(--fs-32);line-height:1.45;letter-spacing:-0.03em;word-break:keep-all}
+.p02-site-body h4{margin:0 0 12px;font-size:var(--fs-36);font-weight:700;letter-spacing:-0.04em}
+.p02-site-body .q{margin:0 0 14px;padding:14px 22px;border-radius:14px;background:var(--c-gray-1)}
+.p02-site-body .src{margin:0 0 12px;font-size:26px;color:var(--c-primary);font-weight:700}
+.p02-cm{margin:0 0 8px;padding:8px 16px;border-radius:12px;background:var(--c-gray-1);font-size:26px}
+.p02-cm b{margin-right:10px;color:var(--c-text-sub)}
+.p02-banner{margin:16px 0 0;padding:16px 24px;border-radius:14px;background:var(--c-yellow);font-size:var(--fs-32);font-weight:700;text-align:center;color:var(--c-ink)}
+.p02-info-row{display:flex;gap:16px;margin:0 0 6px;font-size:28px}
+.p02-info-row b{flex:0 0 160px;color:var(--c-text-sub)}
+.p02-err{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:var(--fs-40);font-weight:700;color:var(--c-text-sub)}
+.p02-err svg{width:110px;height:110px;fill:none;stroke:var(--c-gray-3);stroke-width:3;stroke-linecap:round}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var P = '../sa/15/img/';
+var ERR = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>';
+var ARTICLES = [
+  { id: 'a1', box: 'save', title: '우리 동네 안심 귀갓길을 안내합니다', src: '출처: OO시청 안전총괄과',
+    site: { url: 'www.oo-city.go.kr', color: '#2d5fa8', head: 'OO시청', html: '<h4>안심 귀갓길 안내</h4><p class="q">“가로등과 CCTV가 있는 안심 귀갓길을 안내합니다. 자세한 위치와 담당 부서 연락처는 시청 안내에서 확인할 수 있습니다.”</p><p class="src">출처: OO시청 안전총괄과</p><p class="p02-info-row"><b>담당 부서</b>안전총괄과</p><p class="p02-info-row"><b>연락처</b>000-0000-0000</p>' } },
+  { id: 'a2', box: 'trash', title: '오늘 밤 공원이 위험하대요! 모두에게 전달하세요!', src: '출처: 익명 게시판',
+    site: { url: 'www.anonymous-board.kr', color: '#555a66', head: '익명 게시판', html: '<h4>오늘 밤 공원이 위험하대요! 모두에게 전달하세요!</h4><p class="q">“친구에게 들었는데 오늘 밤 공원에 위험한 사람이 나타난대요. 확인한 곳은 모르지만 친구 10명에게 꼭 전달하세요!”</p><p class="src">출처: 익명 게시판</p><p class="p02-cm"><b>익명1</b>이거 거짓말입니다! 속지 마세요!</p><p class="p02-cm"><b>익명2</b>헉! 빨리 친구에게 알려야겠어요</p><p class="p02-cm"><b>익명3</b>요즘 누가 이런 걸 믿어?</p>' } },
+  { id: 'a3', box: 'save', title: '내 개인정보를 지키는 생활 수칙', src: '출처: 개인정보보호위원회 청소년 안내 자료',
+    site: { url: 'www.privacy.go.kr', color: '#1f8a70', head: '개인정보보호위원회', html: '<h4>청소년 안내 자료</h4><p class="q">“비밀번호와 집 주소를 모르는 사람에게 알려 주지 마세요. 출처가 불분명한 링크도 누르지 마세요.”</p><p class="src">출처: 개인정보보호위원회 청소년 안내 자료</p><p class="p02-banner">내 개인정보를 지키는 생활 수칙 바로가기</p>' } },
+  { id: 'a4', box: 'trash', title: '친구 사진을 몰래 올리면 인기 최고!', src: '출처: 작성자를 알 수 없는 소문 모음글',
+    site: { url: 'www.rumor-board.kr/view', color: '#555a66', head: '게시판', html: '<div class="p02-err">' + ERR + '관리자에 의해 삭제된 게시물입니다.</div>' } },
+  { id: 'a5', box: 'save', title: '사진을 올리기 전, 친구에게 물어보세요', src: '출처: OO시 교육청 디지털 예절 안내',
+    site: { url: 'www.oo-office-edu.go.kr', color: '#7a4ab8', head: 'OO시 교육청', html: '<h4>[공지] OO시 교육청 디지털 예절 안내 자료</h4><p class="q">“친구의 사진이나 영상을 인터넷에 올리기 전에는 허락을 받아야 합니다. 댓글에서도 서로 존중하는 말을 사용하세요.”</p><p class="src">출처: OO시 교육청 디지털 예절 안내</p><p class="p02-info-row"><b>제목</b>사진을 올리기 전, 친구에게 물어보세요</p>' } }
+];
+var msgTimer = 0;
+function say(html) {
+  var msg = document.getElementById('p02Msg');
+  var av = document.getElementById('p02Av');
+  msg.innerHTML = html;
+  av.classList.toggle('is-off', !html);
+  clearTimeout(msgTimer);
+  if (html) msgTimer = setTimeout(function () { say(''); }, 2500);
+}
+function zoneArt(src) {
+  return '<img src="' + src + '" alt="" style="display:block;width:100%;height:100%;object-fit:contain">';
+}
+window.PAGE = {
+  type: 'drag',
+  subject: 'sa',
+  title: '진짜? 가짜? 뉴스 판별기!',
+  layout: 'bin',
+  deal: 'one',
+  dealPos: { left: 388, top: 249, width: 1143, height: 433 },
+  dealDelay: 1500,
+  hit: 'overlap',
+  dragScale: 0.5,
+  absorb: true,
+  rightSound: 'correct',
+  panels: false,
+  ask: ['믿을 수 있는 기사는 오른쪽 저장으로!', '가짜 뉴스는 왼쪽 휴지통으로! 넣어 주세요!'],
+  slots: {
+    bg: '<div class="p02-board"></div>',
+    over: '<p class="guide-bubble is-center is-small is-blue p02-tip is-trash">출처가 불분명해요.</p><p class="guide-bubble is-center is-small is-blue is-tail-flip p02-tip is-save">정보를 수집해요.</p><img class="p02-bar-av is-off" id="p02Av" src="../resources/img/common/avatar_smile.png" alt=""><p class="p02-bar" id="p02Msg"></p>'
+  },
+  boxes: [
+    { id: 'trash', x: 22, y: 530, w: 318, h: 385, art: zoneArt(P + 'p02_trash.png') },
+    { id: 'save', x: 1570, y: 560, w: 327, h: 355, art: zoneArt(P + 'p02_save.png') }
+  ],
+  cards: ARTICLES.map(function (a) {
+    return {
+      id: a.id, box: a.box, photo: true, cls: 'p02-paper',
+      html: '<h3>' + a.title + '</h3><p class="p02-src">' + a.src + '</p><button type="button" class="card-btn is-popup p02-open" data-nodrag>원문 확인</button>'
+    };
+  }),
+  canDrop: function (info) {
+    if (info.board.querySelector('.drag-card[data-viewed]')) return true;
+    Core.play('wrong');
+    say('정말 믿을 수 있는 기사인지 [원문 확인]을 눌러 원문과 비교해보세요!');
+    return false;
+  },
+  onDrop: function (info) {
+    say(info.right ? '신뢰할 수 있는 정보를 잘 찾았어요!' : '기사의 출처를 다시 한번 확인해 볼까요?');
+  },
+  finish: {
+    avatar: 'correct',
+    title: '좋아요!',
+    texts: ['5개의 자료를 알맞게 분류했어요!']
+  },
+  next: 'tokens.html'
+};
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest && e.target.closest('.p02-open');
+  if (!btn) return;
+  Core.playClick();
+  var card = btn.closest('.drag-card');
+  var a = ARTICLES.filter(function (x) { return x.id === card.dataset.id; })[0];
+  card.dataset.viewed = '1';
+  var layer = document.createElement('div');
+  layer.className = 'avatar-popup';
+  layer.innerHTML = '<div class="p02-pop-panel"><h3>원문 내용을 확인하세요.</h3><div class="p02-site"><div class="p02-site-bar"><i></i><i></i><i></i><span>' + a.site.url + '</span></div><div class="p02-site-head" style="background:' + a.site.color + '">' + a.site.head + '</div><div class="p02-site-body">' + a.site.html + '</div></div><button type="button" class="card-btn is-popup">확인</button></div>';
+  layer.querySelector('.card-btn').addEventListener('click', function () {
+    Core.playClick();
+    layer.remove();
+  });
+  document.querySelector('main').appendChild(layer);
+});
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/templates/drag.js"></script>
+</body>
+</html>

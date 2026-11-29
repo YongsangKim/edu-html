@@ -1,170 +1,186 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>쿵쾅쿵쾅! 힘차게 뛰는 심장 펌프</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        main.bg-default{background:url('img/p02_bg.jpg') center / cover no-repeat}
-        .p02-body{position:absolute;left:693px;top:175px;width:534px;height:560px;background:url('img/p02_body.png') center / contain no-repeat;transition:filter .6s}
-        .p02-body.is-clear{filter:drop-shadow(0 0 26px rgba(47,191,113,.95))}
-        .p02-heart{position:absolute;left:905px;top:405px;width:110px;height:110px;display:flex;align-items:center;justify-content:center;filter:grayscale(1) opacity(.5);transition:transform .22s ease,filter .4s}
-        .p02-heart img{width:100%;height:100%;object-fit:contain}
-        .p02-heart.is-on{filter:none}
-        .p02-heart.is-small{transform:scale(.7)}
-        .p02-heart.is-big{transform:scale(1.18)}
-        .p02-flow{position:absolute;left:930px;top:430px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(229,72,77,.55),rgba(229,72,77,0) 70%);opacity:0;pointer-events:none}
-        .p02-flow.is-go{animation:p02-flow .9s ease-out}
-        @keyframes p02-flow{from{transform:scale(.5);opacity:.9}to{transform:scale(8);opacity:0}}
-        .p02-drop{position:absolute;left:937px;top:433px;width:46px;height:53px;opacity:0;pointer-events:none;animation:p02-drop-flow 3s ease-in-out infinite}
-        .p02-drop.is-off{display:none}
-        @keyframes p02-drop-flow{
-            0%{opacity:0;transform:translate(0,0);filter:none}
-            8%{opacity:1}
-            46%{opacity:1;transform:translate(var(--dx),var(--dy));filter:none}
-            50%{transform:translate(var(--dx),var(--dy));filter:hue-rotate(-130deg)}
-            92%{opacity:1;transform:translate(0,0);filter:hue-rotate(-130deg)}
-            100%{opacity:0;transform:translate(0,0);filter:hue-rotate(-130deg)}
-        }
-        .p02-btns{position:absolute;left:0;right:0;top:770px;display:flex;justify-content:center;gap:60px}
-        .p02-btns .card-btn{min-width:0;width:340px;height:110px;padding:10px 0 6px;font-size:54px}
-        .p02-btns .card-btn.hit-pulse{--pulse-w:20px;--pulse-y:10px;--pulse-c:#ffc21a}
-        .p02-set{display:none}
-    </style>
-</head>
-<body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-          <p class="ask-pill is-fit" id="p02Pill"><span id="p02PillText">깜빡임에 맞춰 버튼을 눌러 보세요.</span></p>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쿵쾅쿵쾅! 힘차게 뛰는 심장 펌프</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/character.css">
+<link rel="stylesheet" href="../../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/step-flow.css">
+<style>
+.stage>main{background:url('../../gwa/10/img/p02_bg.jpg') center / cover no-repeat}
+.p02-body{position:absolute;left:693px;top:175px;width:534px;height:560px;background:url('../../gwa/10/img/p02_body.png') center / contain no-repeat;transition:filter .6s}
+.p02-body.is-clear{filter:drop-shadow(0 0 26px rgba(47,191,113,.95))}
+.p02-heart{position:absolute;left:905px;top:405px;width:110px;height:110px;display:flex;align-items:center;justify-content:center;filter:grayscale(1) opacity(.5);transition:transform .22s ease,filter .4s}
+.p02-heart img{width:100%;height:100%;object-fit:contain}
+.p02-heart.is-on{filter:none}
+.p02-heart.is-small{transform:scale(.7)}
+.p02-heart.is-big{transform:scale(1.18)}
+.p02-flow{position:absolute;left:930px;top:430px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(229,72,77,.55),rgba(229,72,77,0) 70%);opacity:0;pointer-events:none}
+.p02-flow.is-go{animation:p02-flow .9s ease-out}
+@keyframes p02-flow{from{transform:scale(.5);opacity:.9}to{transform:scale(8);opacity:0}}
+.p02-drop{position:absolute;left:937px;top:433px;width:46px;height:53px;opacity:0;pointer-events:none;animation:p02-drop-flow 3s ease-in-out infinite}
+.p02-drop.is-off{display:none}
+@keyframes p02-drop-flow{
+0%{opacity:0;transform:translate(0,0);filter:none}
+8%{opacity:1}
+46%{opacity:1;transform:translate(var(--dx),var(--dy));filter:none}
+50%{transform:translate(var(--dx),var(--dy));filter:hue-rotate(-130deg)}
+92%{opacity:1;transform:translate(0,0);filter:hue-rotate(-130deg)}
+100%{opacity:0;transform:translate(0,0);filter:hue-rotate(-130deg)}
+}
+.p02-btns{position:absolute;left:0;right:0;top:770px;display:flex;justify-content:center;gap:60px}
+.p02-btns .card-btn{min-width:0;width:340px;height:110px;padding:10px 0 6px;font-size:var(--fs-56)}
+.p02-btns .card-btn.hit-pulse{--pulse-w:20px;--pulse-y:10px;--pulse-c:#ffc21a}
+.p02-btns .card-btn.is-disabled{opacity:.45;pointer-events:none}
+</style>
+</head><body><div id="app"></div>
+<script>window.PAGE = { type: 'custom', subject: 'gwa', title: '쿵쾅쿵쾅! 힘차게 뛰는 심장 펌프', next: 'page03.html' };</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var ask = core.el('p', 'ask-pill');
+  var pillText = core.el('span', '', '깜빡임에 맞춰 버튼을 눌러 보세요.');
+  ask.appendChild(pillText);
+  main.appendChild(ask);
 
-          <div class="p02-body" id="p02Body"></div>
-          <div class="p02-flow" id="p02Flow"></div>
-          <img class="p02-drop is-off" src="img/p07_drop.png" style="--dx:-5px;--dy:-165px;animation-delay:0s" alt="">
-          <img class="p02-drop is-off" src="img/p07_drop.png" style="--dx:-160px;--dy:170px;animation-delay:.4s" alt="">
-          <img class="p02-drop is-off" src="img/p07_drop.png" style="--dx:160px;--dy:170px;animation-delay:.8s" alt="">
-          <img class="p02-drop is-off" src="img/p07_drop.png" style="--dx:-45px;--dy:225px;animation-delay:1.2s" alt="">
-          <img class="p02-drop is-off" src="img/p07_drop.png" style="--dx:45px;--dy:225px;animation-delay:1.6s" alt="">
-          <div class="p02-heart" id="p02Heart"><img src="img/p08_heart.png" alt="심장"></div>
+  var body = core.el('div', 'p02-body');
+  main.appendChild(body);
+  var flow = core.el('div', 'p02-flow');
+  main.appendChild(flow);
 
-          <div class="p02-btns">
-            <button type="button" class="card-btn" id="p02Og">오그라들기</button>
-            <button type="button" class="card-btn" id="p02Nl">늘어나기</button>
-          </div>
+  var drops = [
+    [-5, -165, '0s'], [-160, 170, '.4s'], [160, 170, '.8s'], [-45, 225, '1.2s'], [45, 225, '1.6s']
+  ].map(function (d) {
+    var im = core.picture('img/p07_drop.png');
+    im.className = 'p02-drop is-off';
+    im.style.setProperty('--dx', d[0] + 'px');
+    im.style.setProperty('--dy', d[1] + 'px');
+    im.style.animationDelay = d[2];
+    main.appendChild(im);
+    return im;
+  });
 
-          <div class="guide-set is-main p02-set" id="p02Set" style="--gc-left:10px;--gc-bottom:5px;--gb-bottom:565px">
-            <p class="guide-bubble is-center" id="p02Bubble"></p>
-            <div class="guide-character"><img id="p02Char" src="../img/character/gwa_main_point.png" alt="메인 캐릭터"></div>
-          </div>
+  var heart = core.el('div', 'p02-heart');
+  var hImg = core.picture('img/p08_heart.png'); hImg.alt = '심장';
+  heart.appendChild(hImg);
+  main.appendChild(heart);
 
-          <div class="avatar-modal is-off" id="p02Done">
-            <div class="avatar-card">
-              <img class="avatar-card-avatar" src="../../resources/img/common/avatar_finish.png" alt="">
-              <div class="step-flow">
-                <div class="step-panel">
-                  <div class="avatar-card-body">
-                    <p class="avatar-card-text">우리가 살아 있는 동안 심장은 단 1초도 쉬지 않고 오그라들기와 늘어나기를 반복해요.</p>
-                  </div>
-                  <a href="page03.html" class="avatar-card-btn card-btn is-popup is-arrow js-nav-effect js-sfx" data-sound="sound/click.mp3">→</a>
-                </div>
-                <div class="step-panel">
-                  <div class="avatar-card-body">
-                    <p class="avatar-card-text">컴퓨터도 심장과 같이 똑같은 일을 여러 번 반복 해야 할 때가 있다는데, 확인하러 가볼까요?</p>
-                  </div>
-                  <a href="page03.html" class="avatar-card-btn card-btn is-popup js-nav-effect js-sfx" data-sound="sound/click.mp3">다음</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+  var btns = core.el('div', 'p02-btns');
+  var btnOg = core.cardBtn('오그라들기', '', function () { press('og'); }, { parent: btns, silent: true });
+  var btnNl = core.cardBtn('늘어나기', '', function () { press('nl'); }, { parent: btns, silent: true });
+  main.appendChild(btns);
 
-  <script src="../../resources/js/header.js" data-title="쿵쾅쿵쾅! 힘차게 뛰는 심장 펌프" data-next="page03.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const pillText = $('p02PillText');
-    const heart = $('p02Heart');
-    const flow = $('p02Flow');
-    const drops = Array.from(document.querySelectorAll('.p02-drop'));
-    const body = $('p02Body');
-    const btn = { og: $('p02Og'), nl: $('p02Nl') };
-    const set = $('p02Set');
-    const bubble = $('p02Bubble');
-    const say = initGuideSay({ bubble, img: $('p02Char'), set, keep: true });
-    const kung = makeSfx('sound/p02_kung.wav', true);
-    const kwang = makeSfx('sound/p02_kwang.wav', true);
-    const heartFull = new Audio('sound/p02_heart_full.mp3');
-    heartFull.loop = true;
-    const GOAL = 5;
-    const ASK = '깜빡임에 맞춰 버튼을 눌러 보세요.';
-    const WRONG = '심장은 오그라들기와 늘어나기가 한번씩 반복적으로 움직여요.';
-    const LINES = ['심장을 움직였더니 피가 온몸을 돌기 시작했어요.', '심장은 오그라들기와 늘어나기를 반복하며 피를 보내요', '반복이란, 같은 것을 여러 번 하는 것을 말해요.'];
-    let last = null, streak = 0, locked = false, line = 0;
+  var guide = core.guideSet(main, {
+    subject: 'gwa',
+    pose: 'main_point',
+    char: { x: 10, bottom: 5 },
+    bubble: { bottom: 565 },
+    text: ''
+  });
+  guide.set.style.display = 'none';
 
-    const mark = () => {
-      const want = last === 'og' ? 'nl' : 'og';
-      btn.og.classList.toggle('hit-pulse', !locked && want === 'og');
-      btn.nl.classList.toggle('hit-pulse', !locked && want === 'nl');
-    };
-    const beat = (kind, sfx = true) => {
-      heart.classList.add('is-on');
-      heart.classList.remove('is-small', 'is-big');
-      if (kind === 'og') { heart.classList.add('is-small'); if (sfx) kung(); } else { heart.classList.add('is-big'); if (sfx) kwang(); setTimeout(() => heart.classList.remove('is-big'), 220); }
-      restartAnim(flow, 'is-go');
-    };
-    const showLine = () => {
-      const end = line === LINES.length - 1;
-      say(LINES[line], 'main_point', undefined, undefined, end ? '다음' : '→');
-      if (!end) bubble.querySelector('.card-btn').classList.add('is-arrow');
-    };
-    const clearGame = () => {
-      locked = true;
-      btn.og.classList.add('is-disabled');
-      btn.nl.classList.add('is-disabled');
-      mark();
-      body.classList.add('is-clear');
-      drops.forEach((d) => d.classList.remove('is-off'));
-      heartFull.currentTime = 0;
-      heartFull.play().catch(() => {});
-      let k = 0;
-      const timer = setInterval(() => { beat(k % 2 ? 'nl' : 'og', false); k++; }, 600);
-      setTimeout(() => {
-        clearInterval(timer);
-        heartFull.pause();
-        set.style.display = 'block';
-        line = 0;
-        showLine();
-      }, 3000);
-    };
-    const press = (kind) => {
-      if (locked) return;
-      if (kind === last) { streak = 0; pillText.textContent = WRONG; mark(); return; }
-      beat(kind);
-      last = kind;
-      streak++;
-      pillText.textContent = ASK;
-      if (streak >= GOAL) { clearGame(); return; }
-      mark();
-    };
-    btn.og.addEventListener('click', () => press('og'));
-    btn.nl.addEventListener('click', () => press('nl'));
-    bubble.addEventListener('click', (e) => {
-      if (!e.target.closest('.card-btn')) return;
-      playClick();
-      if (line < LINES.length - 1) { line++; showLine(); return; }
-      set.style.display = 'none';
-      $('p02Done').classList.remove('is-off');
+  var doneModal = core.el('div', 'avatar-modal is-off');
+  var doneCard = core.el('div', 'avatar-card');
+  var doneAv = core.el('img', 'avatar-card-avatar');
+  doneAv.src = core.legacy + 'img/common/avatar_finish.png';
+  doneAv.alt = '';
+  doneCard.appendChild(doneAv);
+  var stepFlow = core.el('div', 'step-flow');
+  [
+    { text: '우리가 살아 있는 동안 심장은 단 1초도 쉬지 않고 오그라들기와 늘어나기를 반복해요.', btn: '→', arrow: true },
+    { text: '컴퓨터도 심장과 같이 똑같은 일을 여러 번 반복 해야 할 때가 있다는데, 확인하러 가볼까요?', btn: '다음', arrow: false }
+  ].forEach(function (st) {
+    var sp = core.el('div', 'step-panel');
+    var bd = core.el('div', 'avatar-card-body');
+    bd.appendChild(core.el('p', 'avatar-card-text', st.text));
+    sp.appendChild(bd);
+    var a = core.el('a', 'avatar-card-btn card-btn is-popup' + (st.arrow ? ' is-arrow' : '') + ' js-nav-effect js-sfx', st.btn);
+    a.href = 'page03.html';
+    a.dataset.sound = 'sound/click.mp3';
+    sp.appendChild(a);
+    stepFlow.appendChild(sp);
+  });
+  doneCard.appendChild(stepFlow);
+  doneModal.appendChild(doneCard);
+  main.appendChild(doneModal);
+  core.stepFlow(stepFlow);
+
+  var kung = core.sfx(core.src('sound/p02_kung.wav'));
+  var kwang = core.sfx(core.src('sound/p02_kwang.wav'));
+  var heartFull = new Audio(core.src('sound/p02_heart_full.mp3'));
+  heartFull.loop = true;
+  var GOAL = 5;
+  var ASK = '깜빡임에 맞춰 버튼을 눌러 보세요.';
+  var WRONG = '심장은 오그라들기와 늘어나기가 한번씩 반복적으로 움직여요.';
+  var LINES = ['심장을 움직였더니 피가 온몸을 돌기 시작했어요.', '심장은 오그라들기와 늘어나기를 반복하며 피를 보내요', '반복이란, 같은 것을 여러 번 하는 것을 말해요.'];
+  var last = null, streak = 0, locked = false, line = 0;
+
+  function mark() {
+    var want = last === 'og' ? 'nl' : 'og';
+    btnOg.classList.toggle('hit-pulse', !locked && want === 'og');
+    btnNl.classList.toggle('hit-pulse', !locked && want === 'nl');
+  }
+  function beat(kind, sfx) {
+    if (sfx === undefined) sfx = true;
+    heart.classList.add('is-on');
+    heart.classList.remove('is-small', 'is-big');
+    if (kind === 'og') {
+      heart.classList.add('is-small');
+      if (sfx) kung();
+    } else {
+      heart.classList.add('is-big');
+      if (sfx) kwang();
+      setTimeout(function () { heart.classList.remove('is-big'); }, 220);
+    }
+    core.restartAnim(flow, 'is-go');
+  }
+  function showLine() {
+    var end = line === LINES.length - 1;
+    guide.say(LINES[line], 'main_point', {
+      label: end ? '다음' : '→',
+      onClick: function () {
+        if (line < LINES.length - 1) { line++; showLine(); return; }
+        guide.set.style.display = 'none';
+        doneModal.classList.remove('is-off');
+      }
     });
+    if (!end) {
+      var b = guide.bubble.querySelector('.card-btn');
+      if (b) b.classList.add('is-arrow');
+    }
+  }
+  function clearGame() {
+    locked = true;
+    btnOg.classList.add('is-disabled');
+    btnNl.classList.add('is-disabled');
     mark();
-  })();
-  </script>
-</body>
-</html>
+    body.classList.add('is-clear');
+    drops.forEach(function (d) { d.classList.remove('is-off'); });
+    heartFull.currentTime = 0;
+    heartFull.play().catch(function () {});
+    var k = 0;
+    var timer = setInterval(function () { beat(k % 2 ? 'nl' : 'og', false); k++; }, 600);
+    setTimeout(function () {
+      clearInterval(timer);
+      heartFull.pause();
+      guide.set.style.display = 'block';
+      line = 0;
+      showLine();
+    }, 3000);
+  }
+  function press(kind) {
+    if (locked) return;
+    if (kind === last) { streak = 0; pillText.textContent = WRONG; mark(); return; }
+    beat(kind, true);
+    last = kind;
+    streak++;
+    pillText.textContent = ASK;
+    if (streak >= GOAL) { clearGame(); return; }
+    mark();
+  }
+
+  mark();
+};
+</script>
+</body></html>

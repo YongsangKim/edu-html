@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정보를 깔끔하게 데이터로 정리하기</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/step-flow.css">
+<style>
+.p09-guide{position:absolute;left:358px;top:50px;width:1210px;height:112px;box-sizing:border-box;background:var(--c-white);border:solid 5px var(--c-ink);border-radius:56px;box-shadow:0 10px 0 0 var(--c-bg-soft);display:flex;align-items:center;justify-content:center;text-align:center}
+.p09-guide span{font-family:var(--ff-title);font-size:var(--fs-70);color:var(--c-ink);letter-spacing:-0.04em}
+.p09-sentence{position:absolute;left:47px;top:220px;width:1827px;height:435px;background:var(--c-navy);border-radius:20px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:18px 10px;padding:0 60px;box-sizing:border-box}
+.p09-br{flex-basis:100%;height:0}
+.p09-plain{font-family:var(--ff-title);font-size:var(--fs-70);color:var(--c-white);letter-spacing:-0.04em;display:flex;align-items:center}
+.p09-word{min-width:0;padding:0 20px;height:100px;margin:0 10px 10px}
+.p09-word em{font-family:var(--ff-body);font-weight:var(--fw-bold);font-style:normal;vertical-align:-3px}
+.p09-word.is-done{cursor:default;pointer-events:none}
+.p09-tray{position:absolute;left:47px;top:677px;width:1827px;height:246px;box-sizing:border-box;background:var(--c-ink);border-radius:18px}
+.p09-cat{position:absolute;top:700px;width:570px;height:201px;border-radius:18px;pointer-events:none;background:url('../gwa/01/img/p09_bg.png') no-repeat}
+.p09-cat.is-on{outline:10px solid var(--c-yellow);outline-offset:-10px;box-shadow:0 0 40px color-mix(in srgb,var(--c-yellow) 90%,transparent)}
+.p09-cat-area{left:72px;background-position:-72px -700px}
+.p09-cat-sky{left:675px;background-position:-675px -700px}
+.p09-cat-temp{left:1278px;background-position:-1278px -700px}
+.p09-swap-btn{position:absolute;right:47px;top:46px;width:124px;height:119px;border:0;background:none;padding:0;cursor:pointer}
+.p09-swap-btn img{width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'stepFlowDemo',
+  subject: 'gwa',
+  title: '정보를 깔끔하게 데이터로 정리하기',
+  noNext: true
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script>
+Templates.stepFlowDemo = function (page, main, core) {
+  main.innerHTML =
+    '<div class="p09-guide"><span id="p09Guide"></span></div>' +
+    '<button type="button" class="p09-swap-btn" id="p09Swap"><img class="js-img-swap js-sfx" data-swap-reset="200" src="../resources/img/common/btn_arrow_right.png" data-src-alt="../resources/img/common/btn_arrow_right_on.png" data-src-over="../resources/img/common/btn_arrow_right_over.png" data-sound="sound/click.mp3" alt="문제 넘기기"></button>' +
+    '<div class="p09-sentence" id="p09Sentence"></div>' +
+    '<div class="p09-tray"></div>' +
+    '<div class="p09-cat p09-cat-area" data-cat="area"></div>' +
+    '<div class="p09-cat p09-cat-sky" data-cat="sky"></div>' +
+    '<div class="p09-cat p09-cat-temp" data-cat="temp"></div>' +
+    '<div class="avatar-modal is-off" id="p09Finish">' +
+      '<div class="avatar-card">' +
+        '<img class="avatar-card-avatar" src="../resources/img/common/avatar_finish.png" alt="">' +
+        '<div class="step-flow" id="p09Flow">' +
+          '<div class="step-panel">' +
+            '<div class="avatar-card-body"><p class="avatar-card-title">좋아요!</p><p class="avatar-card-text">긴 문장 속에서 중요한 낱말을 찾아 지역, 날씨, 기온으로 정리했어요.</p></div>' +
+            '<a href="javascript:;" class="avatar-card-btn card-btn is-popup is-arrow js-nav-effect js-sfx" data-sound="sound/click.mp3">→</a>' +
+          '</div>' +
+          '<div class="step-panel is-hidden">' +
+            '<div class="avatar-card-body"><p class="avatar-card-text">이제 정리한 자료를 AI에게 주고 분석해볼까요?</p></div>' +
+            '<a href="tokens.html" class="avatar-card-btn card-btn is-popup js-nav-effect js-sfx" data-sound="sound/click.mp3">다음</a>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  var CATS = {
+    area: { label: '지역', el: main.querySelector('.p09-cat-area') },
+    sky: { label: '날씨', el: main.querySelector('.p09-cat-sky') },
+    temp: { label: '기온', el: main.querySelector('.p09-cat-temp') }
+  };
+  var QUESTIONS = [
+    { parts: [{ w: '오늘' }, { w: '서울', cat: 'area' }, '의', { w: '날씨' }, '는', { w: '맑음', cat: 'sky' }, '이며,', { br: true }, { w: '기온' }, '은', { w: '25<em>℃</em>', cat: 'temp' }, '입니다.'] },
+    { parts: [{ w: '부산', cat: 'area' }, '에는', { w: '내일' }, { w: '비', cat: 'sky' }, '가 내리고,', { w: '18<em>℃</em>', cat: 'temp' }, '로', { w: '선선한' }, { w: '날씨' }, '입니다.'] }
+  ];
+  var guide = document.getElementById('p09Guide');
+  var sentence = document.getElementById('p09Sentence');
+  var finishModal = document.getElementById('p09Finish');
+  var wrongPopup = core.popup({ kind: 'wrong', text: '', parent: main, autoClose: 2000 });
+  var qIndex = 0;
+  var order = [];
+  var askIndex = 0;
+  var locked = false;
+
+  function withObjectParticle(word) {
+    var code = word.charCodeAt(word.length - 1) - 0xac00;
+    var hasFinal = code >= 0 && code <= 11171 && code % 28 !== 0;
+    return word + (hasFinal ? '을' : '를');
+  }
+
+  function renderGuide() {
+    guide.textContent = withObjectParticle(CATS[order[askIndex]].label) + ' 나타내는 낱말을 선택해주세요.';
+  }
+
+  function renderQuestion() {
+    var q = QUESTIONS[qIndex];
+    sentence.textContent = '';
+    Object.keys(CATS).forEach(function (k) { CATS[k].el.classList.remove('is-on'); });
+    q.parts.forEach(function (p) {
+      if (typeof p === 'string') {
+        sentence.appendChild(core.el('span', 'p09-plain', p));
+        return;
+      }
+      if (p.br) {
+        sentence.appendChild(core.el('span', 'p09-br'));
+        return;
+      }
+      var b = core.cardBtn(p.w, 'p09-word', function () { onPick(b); }, { html: true, silent: true, data: p.cat ? { cat: p.cat } : null, parent: sentence });
+    });
+    order = core.shuffle(Object.keys(CATS));
+    askIndex = 0;
+    renderGuide();
+    locked = false;
+  }
+
+  function onPick(btn) {
+    if (locked || btn.classList.contains('is-done')) return;
+    var want = order[askIndex];
+    if (btn.dataset.cat === want) {
+      btn.classList.add('is-done', 'is-selected');
+      CATS[want].el.classList.add('is-on');
+      core.playCorrect();
+      askIndex += 1;
+      if (askIndex < order.length) { renderGuide(); return; }
+      locked = true;
+      qIndex += 1;
+      if (qIndex < QUESTIONS.length) setTimeout(renderQuestion, 900);
+      else setTimeout(function () { finishModal.classList.remove('is-off'); }, 900);
+      return;
+    }
+    core.restartAnim(btn, 'is-wrong');
+    wrongPopup.set({ text: '문장 속에서 ' + withObjectParticle(CATS[want].label) + ' 나타내는 낱말을<br>찾아볼까요?' }).show();
+  }
+
+  document.getElementById('p09Swap').addEventListener('click', function () {
+    finishModal.classList.remove('is-off');
+  });
+  renderQuestion();
+};
+</script>
+</body>
+</html>

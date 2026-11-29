@@ -1,220 +1,325 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>그래프 해석 왕!</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p13-q{position:absolute;left:40px;top:28px;width:1375px;height:178px;box-sizing:border-box;border:solid 5px var(--c-ink);border-radius:60px;background:#fefbf9;box-shadow:0 12px 0 0 rgba(86,148,231,.2);overflow:hidden;font-family:'Cafe24 Ssurround';color:var(--c-ink)}
-        .p13-q b{position:absolute;left:0;top:0;bottom:0;width:185px;display:flex;align-items:center;justify-content:center;background:#91b9e7;color:var(--c-white);font-weight:normal;font-size:60px;letter-spacing:-0.04em}
-        .p13-q p{position:absolute;left:215px;right:25px;top:50%;transform:translateY(-50%);margin:0;font-size:52px;line-height:1.15;letter-spacing:-0.08em;word-break:keep-all}
-
-        .p13-pause{position:absolute;left:1430px;top:65px;width:100px;height:100px;box-sizing:border-box;padding:0;display:flex;align-items:center;justify-content:center;border:solid 5px var(--c-ink);border-radius:28px;background:linear-gradient(180deg,#fff 0%,#e5ecff 100%);box-shadow:0 10px 0 0 rgba(86,148,231,.25);color:var(--c-ink);cursor:pointer;transition:transform .1s,background .15s}
-        .p13-pause:active{transform:translateY(3px)}
-        .p13-pause svg{width:78px;height:78px;fill:currentColor;display:block}
-
-        .p13-timer{position:absolute;left:1543px;top:20px;width:342px;height:195px;margin:0}
-        .p13-timer img{display:block;width:100%;height:100%}
-        .p13-timer span{position:absolute;left:112px;top:50px;width:200px;height:90px;display:flex;align-items:center;justify-content:center;font-family:'Cafe24 Ssurround';font-size:90px;line-height:1;color:var(--c-white);text-shadow:0 0 10px #4cc3ff,0 0 24px #1e8cff}
-        .p13-timer.is-hurry span{color:#ffd1d1;text-shadow:0 0 10px #ff5a5a,0 0 24px #e5252a;animation:p13-beat 1s ease infinite}
-        @keyframes p13-beat{50%{transform:scale(1.1)}}
-
-        .p13-side{position:absolute;left:40px;top:226px;width:232px;height:707px;box-sizing:border-box;border:solid 3px #053c85;border-radius:16px;background:#266cc8}
-        .gauge.is-vertical.p13-gauge{left:110px;top:235px;height:655px}
-
-        .p13-graph{position:absolute;left:287px;top:225px;width:956px;height:708px;box-sizing:border-box;border:solid 5px #266cc8;border-radius:16px;background:var(--c-white)}
-        .p13-graph svg{display:block;width:100%;height:100%}
-        .p13-graph .p13-star{position:absolute;width:80px;height:80px;background:url('../../resources/img/common/icon_star_on.png') center / contain no-repeat;transform:translate(-50%,-50%);animation:p13-star .8s ease-in-out infinite alternate;pointer-events:none}
-        @keyframes p13-star{to{transform:translate(-50%,-70%) scale(1.2)}}
-
-        .p13-opts{position:absolute;left:1260px;top:226px;width:623px;height:707px;box-sizing:border-box;padding-top:65px;display:flex;flex-direction:column;align-items:center;gap:40px;border-radius:16px;background:#266cc8}
-        .p13-opts.is-paused{pointer-events:none}
-        .p13-opts.is-paused .p13-opt{opacity:.55}
-        .p13-opt.card-btn{width:486px;min-width:0;height:110px;padding:6px 0 0;font-size:62px;letter-spacing:-0.04em}
-        .deg{font-family:'Pretendard', sans-serif;line-height:1;font-weight:700;vertical-align:-1px}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>그래프 해석 왕!</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/gauge.css">
+<link rel="stylesheet" href="../../resources/css/parts/chart.css">
+<link rel="stylesheet" href="../../resources/css/templates/quiz.css">
+<style>
+.p13-q{position:absolute;left:40px;top:28px;width:1375px;height:178px;box-sizing:border-box;border:solid 5px var(--c-ink);border-radius:60px;background:#fefbf9;box-shadow:0 12px 0 0 rgba(86,148,231,.2);overflow:hidden;font-family:var(--ff-title);color:var(--c-ink)}
+.p13-q b{position:absolute;left:0;top:0;bottom:0;width:185px;display:flex;align-items:center;justify-content:center;background:var(--c-sky);color:var(--c-white);font-weight:normal;font-size:var(--fs-60);letter-spacing:-0.04em}
+.p13-q p{position:absolute;left:215px;right:25px;top:50%;transform:translateY(-50%);margin:0;font-size:var(--fs-52);line-height:1.15;letter-spacing:-0.08em;word-break:keep-all}
+.p13-pause{position:absolute;left:1430px;top:65px;width:100px;height:100px;box-sizing:border-box;padding:0;display:flex;align-items:center;justify-content:center;border:solid 5px var(--c-ink);border-radius:28px;background:linear-gradient(180deg,var(--c-white) 0%,#e5ecff 100%);box-shadow:0 10px 0 0 rgba(86,148,231,.25);color:var(--c-ink);cursor:pointer;transition:transform .1s,background .15s}
+.p13-pause:active{transform:translateY(3px)}
+.p13-pause svg{width:78px;height:78px;fill:currentColor;display:block}
+.p13-timer{position:absolute;left:1543px;top:20px;width:342px;height:195px;margin:0}
+.p13-timer img{display:block;width:100%;height:100%}
+.p13-timer span{position:absolute;left:112px;top:50px;width:200px;height:90px;display:flex;align-items:center;justify-content:center;font-family:var(--ff-title);font-size:var(--fs-90);line-height:1;color:var(--c-white);text-shadow:0 0 10px #4cc3ff,0 0 24px #1e8cff}
+.p13-timer.is-hurry span{color:#ffd1d1;text-shadow:0 0 10px #ff5a5a,0 0 24px #e5252a;animation:p13-beat 1s ease infinite}
+@keyframes p13-beat{50%{transform:scale(1.1)}}
+.p13-side{position:absolute;left:40px;top:226px;width:232px;height:707px;box-sizing:border-box;border:solid 3px var(--c-priv-navy);border-radius:16px;background:var(--c-primary)}
+.gauge.is-vertical.p13-gauge{left:110px;top:235px;height:655px;z-index:2}
+.p13-graph{position:absolute;left:287px;top:225px;width:956px;height:708px;box-sizing:border-box;border:solid 5px var(--c-primary);border-radius:16px;background:var(--c-white)}
+.p13-graph svg{display:block;width:100%;height:100%}
+.p13-graph .p13-star{position:absolute;width:80px;height:80px;background:url('../../resources/img/common/icon_star_on.png') center / contain no-repeat;transform:translate(-50%,-50%);animation:p13-star .8s ease-in-out infinite alternate;pointer-events:none}
+@keyframes p13-star{to{transform:translate(-50%,-70%) scale(1.2)}}
+.p13-opts{position:absolute;left:1260px;top:226px;width:623px;height:707px;box-sizing:border-box;padding-top:65px;display:flex;flex-direction:column;align-items:center;gap:40px;border-radius:16px;background:var(--c-primary)}
+.p13-opts.is-paused{pointer-events:none}
+.p13-opts.is-paused .p13-opt{opacity:.55}
+.p13-opt.card-btn{width:486px;min-width:0;height:110px;padding:6px 0 0;font-size:var(--fs-66);letter-spacing:-0.04em}
+.p13-opt.card-btn.is-selected{translate:0 8px;box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line);color:var(--c-orchid)}
+.p13-opt.card-btn.is-disabled{pointer-events:none}
+.deg{font-family:var(--ff-body);line-height:1;font-weight:var(--fw-bold);vertical-align:-1px}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-          <div class="p13-q"><b id="p13No"></b><p id="p13Ask"></p></div>
-          <button type="button" class="p13-pause js-sfx" id="p13Pause" data-sound="sound/click.mp3" aria-label="일시정지">
-            <svg id="p13PauseIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-          </button>
-          <div class="p13-timer" id="p13TimerBox"><img src="img/p13_timer.png" alt=""><span id="p13Timer">15</span></div>
+<div id="app"></div>
+<script>
+(function () {
+  var LIMIT = 15;
+  var score = 0;
+  function formatTime(h) {
+    var m = h % 24;
+    return (m < 12 ? '오전 ' : '오후 ') + (m % 12 || 12) + '시';
+  }
+  var DATA = [15, 15, 12, 20, 25, 30, 20, 15, 14].map(function (v, i) {
+    return { label: formatTime(i * 3), value: v };
+  });
+  var QUIZ = [
+    { ask: '하루 중 기온이 가장 높은 시간은 언제일까요?', type: 'bar', opts: ['오전 6시', '오전 9시', '오후 3시', '오후 9시'], answer: 2, mark: 5 },
+    { ask: '오전 9시부터 오후 3시까지 기온은 어떻게 변하고 있나요?', type: 'line', opts: ['올라간다', '내려간다', '그대로다', '알 수 없다'], answer: 0, ball: [3, 5] },
+    { ask: '오후 3시(30<span class="deg">℃</span>)와 오후 9시(15<span class="deg">℃</span>) 사이에 위치한 오후 6시의 기온으로 가장 알맞게 예측한 것은 무엇일까요?', type: 'line', opts: ['40<span class="deg">℃</span>', '20<span class="deg">℃</span>', '5<span class="deg">℃</span>', '0<span class="deg">℃</span>'], answer: 1, hide: 6, mark: 6 },
+    { ask: '기온이 두 번째로 높은 시간은?', type: 'bar', opts: ['오전 3시', '오전 6시', '오후 12시', '오전 12시'], answer: 2, mark: 4 }
+  ];
+  var W = 946;
+  var H = 698;
+  var PAD = { l: 100, r: 20, t: 68, b: 94 };
+  var MAXV = 35;
 
-          <div class="p13-side"></div>
-          <div class="gauge is-vertical p13-gauge"><div class="gauge-fill" id="p13Gauge"></div></div>
-          <div class="p13-graph" id="p13Graph"></div>
-          <div class="p13-opts opts" id="p13Opts"></div>
-
-          <div class="ox-result-wrong is-avatar is-off" id="p13Wrong">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text" id="p13WrongText"></p>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="그래프 해석 왕!" data-next="page14.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const LIMIT = 15;
-    const formatTime = (h) => {
-      const m = h % 24;
-      return (m < 12 ? '오전 ' : '오후 ') + (m % 12 || 12) + '시';
-    };
-    const DATA = [15, 15, 12, 20, 25, 30, 20, 15, 14].map((v, i) => ({ label: formatTime(i * 3), value: v }));
-    const QUIZ = [
-      { ask: '하루 중 기온이 가장 높은 시간은 언제일까요?', type: 'bar', opts: ['오전 6시', '오전 9시', '오후 3시', '오후 9시'], answer: 2, mark: 5 },
-      { ask: '오전 9시부터 오후 3시까지 기온은 어떻게 변하고 있나요?', type: 'line', opts: ['올라간다', '내려간다', '그대로다', '알 수 없다'], answer: 0, ball: [3, 5] },
-      { ask: '오후 3시(30<span class="deg">℃</span>)와 오후 9시(15<span class="deg">℃</span>) 사이에 위치한 오후 6시의 기온으로 가장 알맞게 예측한 것은 무엇일까요?', type: 'line', opts: ['40<span class="deg">℃</span>', '20<span class="deg">℃</span>', '5<span class="deg">℃</span>', '0<span class="deg">℃</span>'], answer: 1, hide: 6, mark: 6 },
-      { ask: '기온이 두 번째로 높은 시간은?', type: 'bar', opts: ['오전 3시', '오전 6시', '오후 12시', '오전 12시'], answer: 2, mark: 4 }
-    ];
-    const W = 946;
-    const H = 698;
-    const PAD = { l: 100, r: 20, t: 68, b: 94 };
-    const MAXV = 35;
-    const opts = $('p13Opts');
-    const graph = $('p13Graph');
-    const timerEl = $('p13Timer');
-    const timerBox = $('p13TimerBox');
-    const pauseBtn = $('p13Pause');
-    const pauseIcon = $('p13PauseIcon');
-    let index = 0;
-    let score = 0;
-    let remain = LIMIT;
-    let tick = null;
-    let lockTimer = null;
-    let paused = false;
-    let wrongLock = false;
-    let resolving = false;
-
-    const draw = (q, opt) => { graph.innerHTML = chartSvg(DATA, Object.assign({ type: q.type, width: W, height: H, color: '#ff7a1a', pad: PAD, max: MAXV, fs: 20, fsUnit: 22 }, opt)); };
-    const stopClock = () => { clearInterval(tick); };
-    const startClock = () => {
-      clearInterval(tick);
-      tick = setInterval(() => {
-        remain -= 1;
-        timerEl.textContent = remain;
-        timerBox.classList.toggle('is-hurry', remain <= 5);
-        if (remain <= 0) wrong(true);
-      }, 1000);
-    };
-    const setDisabled = (on) => { opts.querySelectorAll('.p13-opt').forEach((b) => b.classList.toggle('is-disabled', on)); };
-    const setPauseUi = (on) => {
-      paused = on;
-      pauseBtn.classList.toggle('is-paused', on);
-      pauseBtn.setAttribute('aria-label', on ? '재생' : '일시정지');
-      pauseIcon.innerHTML = on
-        ? '<polygon points="8,5 20,12 8,19"/>'
-        : '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
-      opts.classList.toggle('is-paused', on);
-    };
-
-    function start() {
-      const q = QUIZ[index];
-      resolving = false;
-      wrongLock = false;
-      setPauseUi(false);
-      $('p13No').textContent = '질문' + (index + 1);
-      $('p13Ask').innerHTML = q.ask.replace('|', '<br>');
-      draw(q, { hide: q.hide === undefined ? -1 : q.hide });
-      opts.innerHTML = q.opts.map((o, i) => '<button type="button" class="card-btn p13-opt" data-i="' + i + '">' + o + '</button>').join('');
-      setDisabled(false);
-      remain = LIMIT;
-      timerEl.textContent = remain;
-      timerBox.classList.remove('is-hurry');
-      startClock();
+  function p13Chart(data, opts) {
+    var o = { type: 'bar', width: W, height: H, max: MAXV, step: 5, unit: '기온(℃)', xTitle: '시간', color: '#ff7a1a', hide: -1, mark: -1, pad: PAD, fs: 20, fsUnit: 22 };
+    Object.keys(opts || {}).forEach(function (k) { o[k] = opts[k]; });
+    var w = o.width - o.pad.l - o.pad.r;
+    var h = o.height - o.pad.t - o.pad.b;
+    var gap = w / data.length;
+    function y(v) { return o.pad.t + h - (v / o.max) * h; }
+    function x(i) { return o.pad.l + gap * i + gap / 2; }
+    var s = '<svg viewBox="0 0 ' + o.width + ' ' + o.height + '" class="chart-svg" aria-hidden="true">';
+    for (var v = 0; v <= o.max; v += o.step) {
+      s += '<line class="chart-grid" x1="' + o.pad.l + '" x2="' + (o.pad.l + w) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>';
+      s += '<text class="chart-sub" x="' + (o.pad.l - 12) + '" y="' + (y(v) + 8) + '" text-anchor="end" font-size="' + o.fs + '">' + v + '</text>';
     }
-
-    function next() {
-      index += 1;
-      if (index < QUIZ.length) { start(); return; }
-      try { sessionStorage.setItem('gwa02_score', String(score)); } catch (e) {}
-      navigateTo('page14.html');
-    }
-
-    function wrong(timeout) {
-      setDisabled(true);
-      clearTimeout(lockTimer);
-      playWrong();
-      if (timeout) {
-        resolving = true;
-        stopClock();
-        setTimeout(next, 2000);
+    s += '<text class="chart-sub" x="' + (o.pad.l - 12) + '" y="' + (o.pad.t - 14) + '" text-anchor="end" font-size="' + o.fsUnit + '">' + o.unit + '</text>';
+    s += '<line class="chart-axis" x1="' + o.pad.l + '" x2="' + o.pad.l + '" y1="' + o.pad.t + '" y2="' + (o.pad.t + h) + '"/>';
+    s += '<line class="chart-axis" x1="' + o.pad.l + '" x2="' + (o.pad.l + w) + '" y1="' + (o.pad.t + h) + '" y2="' + (o.pad.t + h) + '"/>';
+    data.forEach(function (d, i) {
+      var hidden = i === o.hide;
+      var marked = i === o.mark;
+      s += '<text class="chart-label" x="' + x(i) + '" y="' + (o.pad.t + h + 34) + '" text-anchor="middle" font-size="' + o.fs + '"' + (marked ? ' font-weight="700"' : '') + '>' + d.label + '</text>';
+      if (hidden) {
+        s += '<rect x="' + (x(i) - gap * 0.35) + '" y="' + o.pad.t + '" width="' + gap * 0.7 + '" height="' + h + '" rx="10" fill="#d9dbe4" opacity=".8"/>' +
+          '<text x="' + x(i) + '" y="' + (o.pad.t + h / 2 + 22) + '" text-anchor="middle" font-size="64" font-weight="700" fill="#48159c">?</text>';
         return;
       }
-      wrongLock = true;
-      $('p13WrongText').textContent = (QUIZ[index].type === 'bar' ? '막대' : '꺾은선') + ' 그래프를 다시 살펴볼까요?';
-      flashLayer($('p13Wrong'));
-      lockTimer = setTimeout(() => { wrongLock = false; if (!paused) setDisabled(false); }, 2000);
-    }
-
-    function effect(q) {
-      draw(q, { mark: q.mark === undefined ? -1 : q.mark });
-      const svg = graph.querySelector('svg');
-      const gap = (W - PAD.l - PAD.r) / DATA.length;
-      const px = (i) => PAD.l + gap * i + gap / 2;
-      const py = (v) => PAD.t + (H - PAD.t - PAD.b) * (1 - v / MAXV);
-      if (q.ball) {
-        const pts = [];
-        for (let i = q.ball[0]; i <= q.ball[1]; i++) pts.push(px(i) + ',' + py(DATA[i].value));
-        svg.insertAdjacentHTML('beforeend', '<circle r="16" fill="#ff8a1f" stroke="#fff" stroke-width="4"><animateMotion dur="1.6s" repeatCount="indefinite" path="M' + pts.join(' L') + '"/></circle>');
-      }
-      if (q.mark !== undefined) {
-        const star = document.createElement('span');
-        star.className = 'p13-star';
-        star.style.left = px(q.mark) + 'px';
-        star.style.top = (py(DATA[q.mark].value) - 50) + 'px';
-        graph.appendChild(star);
-      }
-    }
-
-    pauseBtn.addEventListener('click', () => {
-      if (resolving) return;
-      setPauseUi(!paused);
-      if (paused) {
-        stopClock();
-        setDisabled(true);
-      } else {
-        startClock();
-        if (!wrongLock) setDisabled(false);
+      if (o.type === 'bar') {
+        s += '<rect x="' + (x(i) - gap * 0.3) + '" y="' + y(d.value) + '" width="' + gap * 0.6 + '" height="' + (o.pad.t + h - y(d.value)) + '" fill="' + (marked ? '#ffd83d' : o.color) + '"' + (marked ? ' stroke="#ff9f1a" stroke-width="5"' : '') + '/>';
       }
     });
+    if (o.type === 'line') {
+      var segs = [[]];
+      data.forEach(function (d, i) {
+        if (i === o.hide) segs.push([]);
+        else segs[segs.length - 1].push(x(i) + ',' + y(d.value));
+      });
+      segs.forEach(function (seg) {
+        if (seg.length > 1) s += '<polyline points="' + seg.join(' ') + '" fill="none" stroke="' + o.color + '" stroke-width="5" stroke-linejoin="round"/>';
+      });
+      data.forEach(function (d, i) {
+        if (i === o.hide) return;
+        var marked = i === o.mark;
+        s += '<circle cx="' + x(i) + '" cy="' + y(d.value) + '" r="' + (marked ? 12 : 8) + '" fill="' + (marked ? '#ffd83d' : o.color) + '"' + (marked ? ' stroke="#ff9f1a" stroke-width="4"' : '') + '/>';
+      });
+    }
+    s += '<text class="chart-sub" x="' + (o.pad.l + w) + '" y="' + (o.pad.t + h + 62) + '" text-anchor="end" font-size="' + o.fsUnit + '">' + o.xTitle + '</text>';
+    return s + '</svg>';
+  }
 
-    opts.addEventListener('click', (e) => {
-      if (paused) return;
-      const b = e.target.closest('.p13-opt');
-      if (!b) return;
-      const q = QUIZ[index];
-      if (Number(b.dataset.i) !== q.answer) { wrong(false); return; }
-      resolving = true;
-      clearTimeout(lockTimer);
-      stopClock();
-      setDisabled(true);
-      b.classList.add('is-selected');
-      playCorrect();
-      score += 25;
-      $('p13Gauge').style.height = score + '%';
-      effect(q);
-      setTimeout(next, 3000);
-    });
+  window.PAGE = {
+    type: 'quiz',
+    subject: 'gwa',
+    title: '그래프 해석 왕!',
+    gauge: { cls: 'is-vertical p13-gauge' },
+    next: 'page14.html',
+    onComplete: function () {
+      try { sessionStorage.setItem('gwa02_score', String(score)); } catch (e) {}
+    },
+    questions: [
+      {
+        hideAsk: true,
+        bodyTop: 0,
+        render: function (body, q, ctx) {
+          var core = ctx.core;
+          score = 0;
+          if (ctx.gaugeEl && core.gauge) core.gauge(ctx.gaugeEl, 0);
+          body.innerHTML =
+            '<div class="p13-q"><b id="p13No"></b><p id="p13Ask"></p></div>' +
+            '<button type="button" class="p13-pause" id="p13Pause" aria-label="일시정지">' +
+              '<svg id="p13PauseIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' +
+            '</button>' +
+            '<div class="p13-timer" id="p13TimerBox"><img src="' + core.src('img/p13_timer.png') + '" alt=""><span id="p13Timer">15</span></div>' +
+            '<div class="p13-side"></div>' +
+            '<div class="p13-graph" id="p13Graph"></div>' +
+            '<div class="p13-opts opts" id="p13Opts"></div>';
 
-    start();
-  })();
-  </script>
+          var noEl = body.querySelector('#p13No');
+          var askEl = body.querySelector('#p13Ask');
+          var opts = body.querySelector('#p13Opts');
+          var graph = body.querySelector('#p13Graph');
+          var timerEl = body.querySelector('#p13Timer');
+          var timerBox = body.querySelector('#p13TimerBox');
+          var pauseBtn = body.querySelector('#p13Pause');
+          var pauseIcon = body.querySelector('#p13PauseIcon');
+
+          var idx = 0;
+          var remain = LIMIT;
+          var tick = null;
+          var lockTimer = null;
+          var lockEnd = 0;
+          var lockRemain = 0;
+          var nextTimer = null;
+          var nextEnd = 0;
+          var nextRemain = 0;
+          var nextWait = 0;
+          var paused = false;
+          var wrongLock = false;
+          var resolving = false;
+
+          function draw(item, opt) {
+            graph.innerHTML = p13Chart(DATA, Object.assign({ type: item.type }, opt));
+          }
+          function stopClock() { clearInterval(tick); }
+          function startClock() {
+            clearInterval(tick);
+            tick = setInterval(function () {
+              remain -= 1;
+              timerEl.textContent = remain;
+              timerBox.classList.toggle('is-hurry', remain <= 5);
+              if (remain <= 0) wrong(true);
+            }, 1000);
+          }
+          function setDisabled(on) {
+            Array.prototype.forEach.call(opts.querySelectorAll('.p13-opt'), function (b) {
+              b.classList.toggle('is-disabled', on);
+            });
+          }
+          function setPauseUi(on) {
+            paused = on;
+            pauseBtn.classList.toggle('is-paused', on);
+            pauseBtn.setAttribute('aria-label', on ? '재생' : '일시정지');
+            pauseIcon.innerHTML = on
+              ? '<polygon points="8,5 20,12 8,19"/>'
+              : '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
+            opts.classList.toggle('is-paused', on);
+          }
+          function start() {
+            clearTimeout(lockTimer);
+            clearTimeout(nextTimer);
+            var item = QUIZ[idx];
+            resolving = false;
+            wrongLock = false;
+            setPauseUi(false);
+            noEl.textContent = '질문' + (idx + 1);
+            askEl.innerHTML = item.ask.replace('|', '<br>');
+            draw(item, { hide: item.hide === undefined ? -1 : item.hide });
+            opts.innerHTML = item.opts.map(function (o, i) {
+              return '<button type="button" class="card-btn p13-opt" data-i="' + i + '">' + o + '</button>';
+            }).join('');
+            setDisabled(false);
+            remain = LIMIT;
+            timerEl.textContent = remain;
+            timerBox.classList.remove('is-hurry');
+            startClock();
+          }
+          function nextRound() {
+            idx += 1;
+            if (idx < QUIZ.length) { start(); return; }
+            if (window.PAGE.onComplete) window.PAGE.onComplete();
+            core.go(window.PAGE.next, { silent: true });
+          }
+          function wrong(timeout) {
+            if (paused) return;
+            setDisabled(true);
+            clearTimeout(lockTimer);
+            if (timeout) {
+              resolving = true;
+              stopClock();
+              core.playWrong();
+              nextWait = 2000;
+              nextEnd = Date.now() + nextWait;
+              nextTimer = setTimeout(nextRound, nextWait);
+              return;
+            }
+            wrongLock = true;
+            ctx.wrong((QUIZ[idx].type === 'bar' ? '막대' : '꺾은선') + ' 그래프를 다시 살펴볼까요?', false, true);
+            lockRemain = 2000;
+            lockEnd = Date.now() + lockRemain;
+            lockTimer = setTimeout(function () {
+              wrongLock = false;
+              lockRemain = 0;
+              if (!paused) setDisabled(false);
+            }, lockRemain);
+          }
+          function effect(item) {
+            draw(item, { mark: item.mark === undefined ? -1 : item.mark });
+            var svg = graph.querySelector('svg');
+            var gap = (W - PAD.l - PAD.r) / DATA.length;
+            var px = function (i) { return PAD.l + gap * i + gap / 2; };
+            var py = function (v) { return PAD.t + (H - PAD.t - PAD.b) * (1 - v / MAXV); };
+            if (item.ball) {
+              var pts = [];
+              for (var i = item.ball[0]; i <= item.ball[1]; i++) pts.push(px(i) + ',' + py(DATA[i].value));
+              svg.insertAdjacentHTML('beforeend', '<circle r="16" fill="#ff8a1f" stroke="#fff" stroke-width="4"><animateMotion dur="1.6s" repeatCount="indefinite" path="M' + pts.join(' L') + '"/></circle>');
+            }
+            if (item.mark !== undefined) {
+              var star = document.createElement('span');
+              star.className = 'p13-star';
+              star.style.left = px(item.mark) + 'px';
+              star.style.top = (py(DATA[item.mark].value) - 50) + 'px';
+              graph.appendChild(star);
+            }
+          }
+
+          pauseBtn.addEventListener('click', function () {
+            core.playClick();
+            setPauseUi(!paused);
+            if (paused) {
+              stopClock();
+              setDisabled(true);
+              if (core.pauseSound) { core.pauseSound('wrong'); core.pauseSound('correct'); }
+              if (wrongLock && lockTimer) {
+                clearTimeout(lockTimer);
+                lockTimer = null;
+                lockRemain = Math.max(0, lockEnd - Date.now());
+              }
+              if (resolving && nextTimer) {
+                clearTimeout(nextTimer);
+                nextTimer = null;
+                nextRemain = Math.max(0, nextEnd - Date.now());
+              }
+            } else {
+              if (core.resumeSound) { core.resumeSound('wrong'); core.resumeSound('correct'); }
+              if (resolving) {
+                nextEnd = Date.now() + nextRemain;
+                nextTimer = setTimeout(nextRound, nextRemain);
+                return;
+              }
+              startClock();
+              if (wrongLock) {
+                lockEnd = Date.now() + lockRemain;
+                lockTimer = setTimeout(function () {
+                  wrongLock = false;
+                  lockRemain = 0;
+                  if (!paused) setDisabled(false);
+                }, lockRemain);
+              } else setDisabled(false);
+            }
+          });
+
+          opts.addEventListener('click', function (e) {
+            if (paused || resolving || wrongLock) return;
+            var b = e.target.closest('.p13-opt');
+            if (!b) return;
+            var item = QUIZ[idx];
+            if (Number(b.dataset.i) !== item.answer) { wrong(false); return; }
+            resolving = true;
+            clearTimeout(lockTimer);
+            stopClock();
+            setDisabled(true);
+            b.classList.add('is-selected');
+            core.playCorrect();
+            score += 25;
+            if (ctx.gaugeEl && core.gauge) core.gauge(ctx.gaugeEl, score);
+            effect(item);
+            nextWait = 3000;
+            nextEnd = Date.now() + nextWait;
+            nextTimer = setTimeout(nextRound, nextWait);
+          });
+
+          start();
+        }
+      }
+    ]
+  };
+})();
+</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script src="../../resources/js/parts/gauge.js"></script>
+<script src="../../resources/js/templates/quiz.js"></script>
 </body>
 </html>

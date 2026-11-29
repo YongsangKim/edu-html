@@ -1,186 +1,170 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>마이크가 듣는 소리파도를 해석하라!</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p11-bg{background:url(img/p11_bg.jpg) center bottom / cover no-repeat}
-        .p11-step{width:1500px}
-        .p11-step>i{width:340px}
-        .p11-step>span{justify-content:center;padding:8px 20px 0;white-space:nowrap}
-        .p11-graph{position:absolute;left:560px;top:155px;width:800px;height:130px;box-sizing:border-box;border:solid 6px #c99c4a;border-radius:20px;background:linear-gradient(180deg,#fbf3df 0%,#f1e3c4 100%);box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 2px 6px rgba(122,82,18,.22)}
-        .p11-graph svg{width:100%;height:100%;display:block}
-        .p11-graph svg line{stroke:#bfa77a}
-        .p11-graph.is-off{display:none}
-
-        .p11-doors{position:absolute;left:0;top:320px;width:1920px;display:flex;justify-content:center;gap:120px;perspective:1400px}
-        .p11-door{position:relative;width:380px;height:580px;padding:0;border:0;background:#3b2414;border-radius:190px 190px 10px 10px;cursor:pointer;perspective:1400px;isolation:isolate}
-        .p11-door:after{content:'';position:absolute;z-index:1;left:-24px;right:-24px;top:-24px;bottom:0;border-radius:214px 214px 0 0;background:url(img/p11_door_frame.svg) center / 100% 100% no-repeat;transition:box-shadow .2s;pointer-events:none}
-        .p11-door:hover:after{box-shadow:0 0 0 6px #d4a449,0 0 20px rgba(224,169,58,.6)}
-        .p11-leaf{position:absolute;z-index:2;inset:0;border-radius:190px 190px 10px 10px;background:url(img/p11_door.svg) center / 100% 100% no-repeat;transform-origin:left center;transition:transform 1s ease;
-          display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-        .p11-door.is-open .p11-leaf{transform:rotateY(-105deg)}
-        .p11-leaf > *{backface-visibility:hidden;transition:opacity .3s .35s}
-        .p11-door.is-open .p11-leaf > *{opacity:0}
-        .p11-door.is-open{background:#171617}
-        .p11-plate{width:300px;height:200px;box-sizing:border-box;padding:12px;border:solid 6px #c99c4a;border-radius:20px;background:linear-gradient(180deg,#fbf3df 0%,#f1e3c4 100%);box-shadow:0 6px 12px rgba(0,0,0,.42),inset 0 2px 6px rgba(122,82,18,.22)}
-        .p11-plate svg{width:100%;height:100%;display:block}
-        .p11-plate svg line{stroke:#bfa77a}
-        .p11-plate.is-pic{padding:0;overflow:hidden;background:var(--c-mist) center / cover no-repeat}
-        .p11-sound.card-btn{position:relative;width:110px;min-width:0;height:106px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:translate .15s ease,box-shadow .15s ease,opacity .3s .35s}
-        .p11-sound img{width:62px;height:62px;object-fit:contain;display:block;pointer-events:none}
-        .p11-sound.card-btn:hover img{filter:brightness(2.1) saturate(1.3) hue-rotate(18deg)}
-        .p11-sound.card-btn.is-on{translate:0 8px;box-shadow:0 4px 0 0 #a9a2ff,0 3px 0 10px #035fd3}
-        .p11-sound.card-btn.is-on img{filter:brightness(0) saturate(100%) invert(37%) sepia(100%) saturate(459%) hue-rotate(263deg) brightness(120%) contrast(130%) brightness(1.5) drop-shadow(0 0 5px rgba(236,190,255,0.5)) drop-shadow(0 0 12px rgba(236,190,255,0.5)) drop-shadow(0 0 24px rgba(236,190,255,0.5))}
-        .p11-doors.is-locked{pointer-events:none}
-        .p11-tbox{position:absolute;left:30px;bottom:30px;width:320px;-webkit-mask-image:radial-gradient(ellipse 54% 52% at center,#000 60%,transparent 98%);mask-image:radial-gradient(ellipse 54% 52% at center,#000 60%,transparent 98%);opacity:0;transform:scale(.3);transform-origin:center bottom;transition:opacity .3s,transform .6s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
-        .p11-door.is-found .p11-tbox{opacity:1;transform:scale(1)}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마이크가 듣는 소리파도를 해석하라!</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/ask-stage.css">
+<link rel="stylesheet" href="../../resources/css/parts/chart.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<style>
+.p11-bg{background:url('../../gwa/06/img/p11_bg.jpg') center bottom / cover no-repeat}
+.p11-step{width:1500px}
+.p11-step>i{width:340px}
+.p11-step>span{justify-content:center;padding:8px 20px 0;white-space:nowrap}
+.p11-graph{position:absolute;left:560px;top:155px;width:800px;height:130px;box-sizing:border-box;border:solid 6px #c99c4a;border-radius:20px;background:linear-gradient(180deg,#fbf3df 0%,#f1e3c4 100%);box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 2px 6px rgba(122,82,18,.22)}
+.p11-graph svg{width:100%;height:100%;display:block}
+.p11-graph svg line{stroke:#bfa77a}
+.p11-graph.is-off{display:none}
+.p11-doors{position:absolute;left:0;top:320px;width:1920px;display:flex;justify-content:center;gap:120px;perspective:1400px}
+.p11-door{position:relative;width:380px;height:580px;padding:0;border:0;background:#3b2414;border-radius:190px 190px 10px 10px;cursor:pointer;perspective:1400px;isolation:isolate}
+.p11-door:after{content:'';position:absolute;z-index:1;left:-24px;right:-24px;top:-24px;bottom:0;border-radius:214px 214px 0 0;background:url('../../gwa/06/img/p11_door_frame.svg') center / 100% 100% no-repeat;transition:box-shadow .2s;pointer-events:none}
+.p11-door:hover:after{box-shadow:0 0 0 6px #d4a449,0 0 20px rgba(224,169,58,.6)}
+.p11-leaf{position:absolute;z-index:2;inset:0;border-radius:190px 190px 10px 10px;background:url('../../gwa/06/img/p11_door.svg') center / 100% 100% no-repeat;transform-origin:left center;transition:transform 1s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.p11-door.is-open .p11-leaf{transform:rotateY(-105deg)}
+.p11-leaf > *{backface-visibility:hidden;transition:opacity .3s .35s}
+.p11-door.is-open .p11-leaf > *{opacity:0}
+.p11-door.is-open{background:#171617}
+.p11-plate{width:300px;height:200px;box-sizing:border-box;padding:12px;border:solid 6px #c99c4a;border-radius:20px;background:linear-gradient(180deg,#fbf3df 0%,#f1e3c4 100%);box-shadow:0 6px 12px rgba(0,0,0,.42),inset 0 2px 6px rgba(122,82,18,.22)}
+.p11-plate svg{width:100%;height:100%;display:block}
+.p11-plate svg line{stroke:#bfa77a}
+.p11-plate.is-pic{padding:0;overflow:hidden;background:#eef3fc center / cover no-repeat}
+.p11-sound.card-btn{position:relative;width:110px;min-width:0;height:106px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:translate .15s ease,box-shadow .15s ease,opacity .3s .35s}
+.p11-sound img{width:62px;height:62px;object-fit:contain;display:block;pointer-events:none}
+@media (hover:hover){.p11-sound.card-btn:hover img{filter:brightness(2.1) saturate(1.3) hue-rotate(18deg)}}
+.p11-sound.card-btn.is-on{translate:0 8px;box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line)}
+.p11-sound.card-btn.is-on img{filter:brightness(0) saturate(100%) invert(37%) sepia(100%) saturate(459%) hue-rotate(263deg) brightness(120%) contrast(130%) brightness(1.5) drop-shadow(0 0 5px rgba(236,190,255,0.5)) drop-shadow(0 0 12px rgba(236,190,255,0.5)) drop-shadow(0 0 24px rgba(236,190,255,0.5))}
+.p11-doors.is-locked{pointer-events:none}
+.p11-tbox{position:absolute;left:30px;bottom:30px;width:320px;-webkit-mask-image:radial-gradient(ellipse 54% 52% at center,#000 60%,transparent 98%);mask-image:radial-gradient(ellipse 54% 52% at center,#000 60%,transparent 98%);opacity:0;transform:scale(.3);transform-origin:center bottom;transition:opacity .3s,transform .6s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.p11-door.is-found .p11-tbox{opacity:1;transform:scale(1)}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default p11-bg">
-          <p class="ask-pill has-stage p11-step"><i id="p11Round"></i><span id="p11Q"></span></p>
-          <div class="p11-graph is-off" id="p11Graph"></div>
-          <div class="p11-doors" id="p11Doors"></div>
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'gwa', title: '마이크가 듣는 소리파도를 해석하라!', next: 'page12.html' };
+</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script src="../../resources/js/parts/chart.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var cm = core.legacy + 'img/common/';
+  main.classList.add('p11-bg');
+  main.innerHTML =
+    '<p class="ask-pill has-stage p11-step"><i id="p11Round"></i><span id="p11Q"></span></p>' +
+    '<div class="p11-graph is-off" id="p11Graph"></div>' +
+    '<div class="p11-doors" id="p11Doors"></div>' +
+    '<div class="avatar-modal is-off" id="p11Wrong">' +
+      '<div class="avatar-popup-panel">' +
+        '<div class="avatar-popup-avatar"><img src="' + cm + 'avatar_incorrect.png" alt=""></div>' +
+        '<div class="avatar-popup-body"><p class="hint-title">힌트</p><p class="avatar-popup-text is-small" id="p11HintText">파도의 높이가 높을수록 큰 소리,<br>간격이 촘촘할수록 높은 소리가 나요.</p></div>' +
+      '</div>' +
+    '</div>';
 
-          <div class="ox-result-wrong is-avatar is-off" id="p11Wrong">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="hint-title">힌트</p>
-                <p class="avatar-popup-text is-small" id="p11HintText">파도의 높이가 높을수록 큰 소리,<br>간격이 촘촘할수록 높은 소리가 나요.</p>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+  var ROUNDS = [
+    { q: '가장 높은 소리는 무엇일까요?', doors: [{ wave: [0.6, 1.5] }, { wave: [0.6, 8], right: true }, { wave: [0.6, 4] }] },
+    { q: '가장 작은 소리는 무엇일까요?', doors: [{ wave: [0.5, 4] }, { wave: [0.15, 4], right: true }, { wave: [0.95, 4] }] },
+    { q: '이 음파 그래프는 어떤 소리일까요?', graph: [0.9, 9], doors: [{ key: 'bird' }, { key: 'siren', right: true }, { key: 'bell' }] },
+    { q: '이 음파 그래프는 어떤 소리일까요?', graph: [0.18, 2], doors: [{ key: 'whisper', right: true }, { key: 'drum' }, { key: 'alarm' }] },
+    { q: '이 음파 그래프는 어떤 소리일까요?', graph: [0.18, 9], doors: [{ key: 'question', sound: 'mosquito', right: true }, { key: 'question', sound: 'thunder' }, { key: 'question', sound: 'tiger' }] }
+  ];
 
-  <script src="../../resources/js/header.js" data-title="마이크가 듣는 소리파도를 해석하라!" data-next="page12.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    // wave: 문에 붙이는 음파([높이, 촘촘함]), pic/sound: 3~5라운드 문 그림·소리. graph: 3~5라운드 위쪽 음파
-    const ROUNDS = [
-      { q: '가장 높은 소리는 무엇일까요?', doors: [
-        { wave: [0.6, 1.5] }, { wave: [0.6, 8], right: true }, { wave: [0.6, 4] }] },
-      { q: '가장 작은 소리는 무엇일까요?', doors: [
-        { wave: [0.5, 4] }, { wave: [0.15, 4], right: true }, { wave: [0.95, 4] }] },
-      { q: '이 음파 그래프는 어떤 소리일까요?', graph: [0.9, 9], doors: [
-        { key: 'bird' }, { key: 'siren', right: true }, { key: 'bell' }] },
-      { q: '이 음파 그래프는 어떤 소리일까요?', graph: [0.18, 2], doors: [
-        { key: 'whisper', right: true }, { key: 'drum' }, { key: 'alarm' }] },
-      { q: '이 음파 그래프는 어떤 소리일까요?', graph: [0.18, 9], doors: [
-        { key: 'question', sound: 'mosquito', right: true }, { key: 'question', sound: 'thunder' }, { key: 'question', sound: 'tiger' }] }
-    ];
+  var doorsBox = main.querySelector('#p11Doors');
+  var round = 0, voice = null, activeSound = null;
 
-    const doorsBox = $('p11Doors');
-    let round = 0;
-    let voice = null;
-    let activeSound = null;
-    // 다른 소리를 켜거나 문을 고르면 재생 중인 소리를 멈추고, 눌려 있던 소리 아이콘도 다시 켜 줌
-    function stopVoice() {
-      if (voice) { voice.pause(); voice = null; }
-      if (activeSound) { delete activeSound.dataset.busy; activeSound.classList.remove('is-on'); activeSound = null; }
-    }
+  function stopVoice() {
+    if (voice) { voice.pause(); voice = null; }
+    if (activeSound) { delete activeSound.dataset.busy; activeSound.classList.remove('is-on'); activeSound = null; }
+  }
 
-    function show() {
-      const r = ROUNDS[round];
-      $('p11Round').textContent = (round + 1) + '라운드';
-      $('p11Q').textContent = r.q;
-      $('p11Graph').classList.toggle('is-off', !r.graph);
-      if (r.graph) $('p11Graph').innerHTML = waveSvg(r.graph[0], r.graph[1], { width: 780, height: 150, stroke: 6, axis: true });
-      doorsBox.className = 'p11-doors';
-      doorsBox.innerHTML = '';
-      shuffleArray(r.doors).forEach((d) => {
-        const door = document.createElement('button');
-        door.className = 'p11-door';
-        let inner;
-        if (d.wave) {
-          inner = '<span class="p11-plate">' + waveSvg(d.wave[0], d.wave[1], { width: 276, height: 176, stroke: 5, axis: true }) + '</span>';
-        } else {
-          inner = '<span class="p11-plate is-pic" style="background-image:url(\'img/p11_' + d.key + '.jpg\')"></span>' +
-            '<span class="card-btn p11-sound js-sfx" role="button" data-sound="sound/click.mp3" aria-label="소리 듣기"><img src="img/p11_icon_speaker.png" alt=""></span>';
-        }
-        door.innerHTML = (d.right ? '<img class="p11-tbox" src="img/p11_treasure.png" alt="보물 상자">' : '') + '<span class="p11-leaf">' + inner + '</span>';
-        const sound = door.querySelector('.p11-sound');
-        if (sound) {
-          sound.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (sound.dataset.busy) return;
-            stopVoice();
-            activeSound = sound;
-            sound.dataset.busy = '1';
-            sound.classList.add('is-on');
-            const key = d.sound || d.key;
-            voice = new Audio('sound/p11_' + key + '.mp3');
-            const done = () => {
-              delete sound.dataset.busy;
-              sound.classList.remove('is-on');
-              if (activeSound === sound) activeSound = null;
-            };
-            voice.addEventListener('ended', done);
-            voice.addEventListener('error', done);
-            voice.play().catch(done);
-          });
-        }
-        door.addEventListener('click', () => pick(door, d.right));
-        doorsBox.appendChild(door);
-      });
-    }
-
-    function pick(door, right) {
-      if (!right) {
-        playWrong();
-        flashLayer($('p11Wrong'));
-        return;
+  function show() {
+    var r = ROUNDS[round];
+    main.querySelector('#p11Round').textContent = (round + 1) + '라운드';
+    main.querySelector('#p11Q').textContent = r.q;
+    main.querySelector('#p11Graph').classList.toggle('is-off', !r.graph);
+    if (r.graph) main.querySelector('#p11Graph').innerHTML = core.waveSvg(r.graph[0], r.graph[1], { width: 780, height: 150, stroke: 6, axis: true });
+    doorsBox.className = 'p11-doors';
+    doorsBox.innerHTML = '';
+    core.shuffle(r.doors).forEach(function (d) {
+      var door = core.el('button', 'p11-door');
+      door.type = 'button';
+      var inner;
+      if (d.wave) {
+        inner = '<span class="p11-plate">' + core.waveSvg(d.wave[0], d.wave[1], { width: 276, height: 176, stroke: 5, axis: true }) + '</span>';
+      } else {
+        inner = '<span class="p11-plate is-pic" style="background-image:url(\'' + core.src('img/p11_' + d.key + '.jpg') + '\')"></span>' +
+          '<span class="card-btn p11-sound img-btn js-sfx" role="button" data-sound="sound/click.mp3" aria-label="소리 듣기"><img src="' + core.src('img/p11_icon_speaker.png') + '" alt=""></span>';
       }
-      stopVoice();
-      doorsBox.classList.add('is-locked');
-      door.classList.add('is-open');
-      makeSfx('sound/p11_door.mp3', true)();
-      const last = round === ROUNDS.length - 1;
-      const steps = new Audio('sound/p11_walk.mp3');
-      // 매 라운드: 문 열림 → 발소리가 끝나면 문 안에 보물 상자 + 성공 효과음 → 효과음이 끝나면 다음 라운드(마지막은 다음 페이지). 소리가 안 나도 일정 시간 뒤 진행
-      let finished = false;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        door.classList.add('is-found');
-        const success = new Audio('sound/p11_success.mp3');
-        let moved = false;
-        const next = () => {
-          if (moved) return;
-          moved = true;
-          if (last) {
-            navigateTo('page12.html');
-            return;
+      door.innerHTML = (d.right ? '<img class="p11-tbox" src="' + core.src('img/p11_treasure.png') + '" alt="보물 상자">' : '') + '<span class="p11-leaf">' + inner + '</span>';
+      var sound = door.querySelector('.p11-sound');
+      if (sound) {
+        sound.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (sound.dataset.busy) return;
+          stopVoice();
+          activeSound = sound;
+          sound.dataset.busy = '1';
+          sound.classList.add('is-on');
+          var key = d.sound || d.key;
+          voice = new Audio(core.src('sound/p11_' + key + '.mp3'));
+          function done() {
+            delete sound.dataset.busy;
+            sound.classList.remove('is-on');
+            if (activeSound === sound) activeSound = null;
           }
-          round += 1;
-          show();
-        };
-        success.addEventListener('ended', () => setTimeout(next, 2000));
-        success.addEventListener('error', () => setTimeout(next, 3000));
-        success.play().catch(() => setTimeout(next, 3000));
-        setTimeout(next, 8000);
-      };
-      steps.addEventListener('ended', finish);
-      steps.addEventListener('error', finish);
-      setTimeout(() => steps.play().catch(finish), 800);
-      setTimeout(finish, 8000);
-    }
+          voice.addEventListener('ended', done);
+          voice.addEventListener('error', done);
+          voice.play().catch(done);
+        });
+      }
+      door.addEventListener('click', function () { pick(door, d.right); });
+      doorsBox.appendChild(door);
+    });
+    core.bind(doorsBox);
+  }
 
-    show();
-  })();
-  </script>
+  function pick(door, right) {
+    if (!right) {
+      core.playWrong();
+      core.flashLayer(main.querySelector('#p11Wrong'));
+      return;
+    }
+    stopVoice();
+    doorsBox.classList.add('is-locked');
+    door.classList.add('is-open');
+    core.sfx(core.src('sound/p11_door.mp3'))();
+    var last = round === ROUNDS.length - 1;
+    var steps = new Audio(core.src('sound/p11_walk.mp3'));
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      door.classList.add('is-found');
+      var success = new Audio(core.src('sound/p11_success.mp3'));
+      var moved = false;
+      function next() {
+        if (moved) return;
+        moved = true;
+        if (last) { core.go('page12.html'); return; }
+        round += 1;
+        show();
+      }
+      success.addEventListener('ended', function () { setTimeout(next, 2000); });
+      success.addEventListener('error', function () { setTimeout(next, 3000); });
+      success.play().catch(function () { setTimeout(next, 3000); });
+      setTimeout(next, 8000);
+    }
+    steps.addEventListener('ended', finish);
+    steps.addEventListener('error', finish);
+    setTimeout(function () { steps.play().catch(finish); }, 800);
+    setTimeout(finish, 8000);
+  }
+
+  show();
+};
+</script>
 </body>
 </html>

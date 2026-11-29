@@ -1,238 +1,227 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>마음 배달 이모티콘 게임</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p16-gauge{left:315px;top:26px;width:1290px}
-        .p16-panel{left:140px;top:120px;width:1640px;height:476px;border-radius:100px;border-width:28px}
-        .p16-title{position:absolute;left:50%;top:12px;margin:0;transform:translateX(-50%);z-index:4}
-        .p16-panel .chat-panel-bar{flex:0 0 114px;padding:0}
-        .p16-panel .chat-panel-body{padding:50px 54px 0;background:none}
-        .p16-panel .chat-row{height:206px;gap:44px;padding:0 40px 0 10px;font-size:50px;line-height:1.35;white-space:normal}
-        .p16-panel .chat-row .face{width:190px;height:190px;background:var(--c-sky) center / cover no-repeat}
-        .p16-panel .chat-row .txt{white-space:normal;overflow:visible}
-        .p16-opts{left:158px;top:612px;width:1604px;height:320px;padding:34px 62px 0;display:flex;gap:46px;border-radius:100px}
-        .p16-opts .card-btn{flex:1 1 0;min-width:0;height:210px;letter-spacing:-0.04em}
-        .p16-opts.is-word .card-btn{font-size:78px}
-        .p16-opts.is-msg{flex-wrap:wrap;padding-top:18px;gap:6px 30px}
-        .p16-opts.is-msg .card-btn{flex:1 1 calc(50% - 15px);height:116px;padding:0 30px;font-size:40px;line-height:1.15;display:flex;align-items:center;justify-content:center}
-        .p16-opts.is-emoji .card-btn{height:236px;padding:6px 10px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:60px;line-height:1}
-        .p16-opts.is-emoji .card-btn img{display:block;height:135px;width:auto;max-width:90%;object-fit:contain}
-        .p16-opts.is-emoji .card-btn small{font-size:52px}
-        .p16-opts .card-btn.is-wrong{animation:fix-word-shake .3s ease}
-
-        .p16-clear{z-index:120;display:flex;align-items:center;justify-content:center}
-        .p16-clear b{min-width:1090px;height:262px;box-sizing:border-box;padding-top:12px;display:flex;align-items:center;justify-content:center;background:#8556dc;border:solid 10px #e6dcff;border-radius:131px;font-family:'Cafe24 Ssurround';font-size:110px;font-weight:normal;color:var(--c-white);letter-spacing:-0.03em}
-        .p16-clear.is-off{display:none}
-        .chat-panel-bar:after{top:160px}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마음 배달 이모티콘 게임</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/gauge.css">
+<link rel="stylesheet" href="../../resources/css/parts/ask-stage.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<style>
+.dim-layer{position:absolute;left:0;top:0;width:1920px;height:960px;z-index:100;background:color-mix(in srgb,var(--c-ink) 60%,transparent)}
+.card-btn.is-selected{color:var(--c-orchid);border:solid 3px var(--c-btn-bg);box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line);text-shadow:0 0 6px #ecbeff,0 0 6px #ecbeff;translate:0 8px}
+.opts .card-btn{box-shadow:0 10px 0 0 var(--c-btn-shade),0 10px 0 10px #1e4ea7}
+.opts .card-btn.is-selected,.opts .card-btn:active{box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px #1e4ea7 !important}
+.card-btn.is-wrong{animation:fix-word-shake .3s ease}
+@keyframes fix-word-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.chat-panel{position:absolute;box-sizing:border-box;border:solid 28px #2a6bd0;border-radius:90px;background:var(--c-white);box-shadow:0 14px 0 0 rgba(63,111,181,.25),inset 0 9px 0 0 #154ab1;display:flex;flex-direction:column}
+.chat-panel:before,.chat-panel:after{content:'';position:absolute;left:-38px;width:20px;height:16%;background:#2a6bd0;border-radius:14px 0 0 14px;box-shadow:0 10px 0 0 rgba(63,111,181,.25)}
+.chat-panel:before{top:28%}
+.chat-panel:after{top:50%}
+.chat-panel-bar{position:relative;flex:0 0 98px;margin:0;padding:14px 100px 0;box-sizing:border-box;background:#03308a;border-radius:62px 62px 0 0;box-shadow:inset 0 9px 0 0 #154ab1;font-family:var(--ff-title);font-size:var(--fs-60);line-height:84px;color:var(--c-white);letter-spacing:-0.05em}
+.chat-panel-bar:after{content:'';position:absolute;right:-37px;width:10px;height:150px;background:#2a6bd0;border-radius:0 14px 14px 0;box-shadow:0 10px 0 0 rgba(63,111,181,.25);top:160px}
+.chat-panel-body{flex:1 1 auto;min-height:0;box-sizing:border-box;position:relative;overflow:clip;overflow-clip-margin:28px;border-radius:0 0 62px 62px;background:linear-gradient(to top,transparent 0px,var(--c-sky) 0px 44px,transparent 44px)}
+.chat-panel-body:after{content:'';position:absolute;left:-28px;right:-28px;bottom:-28px;height:150px;border-radius:0 0 90px 90px;box-shadow:inset 0 -8px 0 #1d56c4;pointer-events:none}
+.chat-row{display:flex;align-items:center;gap:56px;height:122px;margin:0 0 8px;padding:0 24px 0 40px;box-sizing:border-box;border-radius:var(--r-m);background:#dff3fd;font-family:var(--ff-body);font-weight:var(--fw-bold);font-size:var(--fs-52);color:var(--c-ink);letter-spacing:-0.06em}
+.chat-row .face{flex:0 0 auto;width:118px;height:118px;margin:2px 0 0;border-radius:48px;object-fit:cover}
+.chat-row .txt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt-panel{position:absolute;box-sizing:border-box;background:#2a6bd0;border:solid 5px #1b4fae;border-radius:100px}
+.p16-gauge{left:315px;top:26px;width:1290px}
+.p16-panel{left:140px;top:120px;width:1640px;height:476px;border-radius:100px;border-width:28px}
+.p16-title{position:absolute;left:50%;top:12px;margin:0;transform:translateX(-50%);z-index:4}
+.p16-panel .chat-panel-bar{flex:0 0 114px;padding:0}
+.p16-panel .chat-panel-body{padding:50px 54px 0;background:none}
+.p16-panel .chat-row{height:206px;gap:44px;padding:0 40px 0 10px;font-size:var(--fs-52);line-height:1.35;white-space:normal}
+.p16-panel .chat-row .face{width:190px;height:190px;background:var(--c-sky) center / cover no-repeat}
+.p16-panel .chat-row .txt{white-space:normal;overflow:visible}
+.p16-opts{left:158px;top:612px;width:1604px;height:320px;padding:34px 62px 0;display:flex;gap:46px;border-radius:100px}
+.p16-opts .card-btn{flex:1 1 0;min-width:0;height:210px;letter-spacing:-0.04em}
+.p16-opts.is-word .card-btn{font-size:var(--fs-80)}
+.p16-opts.is-msg{flex-wrap:wrap;padding-top:18px;gap:6px 30px}
+.p16-opts.is-msg .card-btn{flex:1 1 calc(50% - 15px);height:116px;padding:0 30px;font-size:var(--fs-40);line-height:1.15;display:flex;align-items:center;justify-content:center}
+.p16-opts.is-emoji .card-btn{height:236px;padding:6px 10px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--fs-60);line-height:1}
+.p16-opts.is-emoji .card-btn img{display:block;height:135px;width:auto;max-width:90%;object-fit:contain}
+.p16-opts.is-emoji .card-btn small{font-size:var(--fs-52)}
+.p16-opts .card-btn.is-wrong{animation:fix-word-shake .3s ease}
+.p16-clear{z-index:120;display:flex;align-items:center;justify-content:center}
+.p16-clear b{min-width:1090px;height:262px;box-sizing:border-box;padding-top:12px;display:flex;align-items:center;justify-content:center;background:#8556dc;border:solid 10px #e6dcff;border-radius:131px;font-family:var(--ff-title);font-size:110px;font-weight:var(--fw-regular);color:var(--c-white);letter-spacing:-0.03em}
+.p16-clear.is-off{display:none}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="quiz-stage">
-
-          <div class="gauge is-thin p16-gauge"><div class="gauge-fill" id="p16GaugeFill"></div></div>
-
-          <div class="chat-panel p16-panel">
-            <p class="ask-pill has-stage is-fit p16-title"><i>STAGE&nbsp;<span id="p16StageNum">1</span></i><span id="p16Ask"></span></p>
-            <div class="chat-panel-bar"></div>
-            <div class="chat-panel-body">
-              <div class="chat-row"><span class="face" id="p16Avatar"></span><span class="txt" id="p16Text"></span></div>
-            </div>
-          </div>
-
-          <div class="opt-panel p16-opts opts" id="p16Opts"></div>
-
-          <div class="avatar-modal is-wrong is-off" id="p16Popup">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text is-small" id="p16PopupText"></p>
-              </div>
-            </div>
-          </div>
-          <div class="p16-clear is-off dim-layer" id="p16Clear"></div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="마음 배달 이모티콘 게임" data-next="page17.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const WRONG_POPUP = '친구의 메시지를 다시 한 번 읽어봐요.';
-
-    const STAGES = [
-      {
-        who: '민준', gender: 'boy',
-        text: '오늘 자전거를 타다가 넘어졌어. 무릎이 아픈데,<br>보건실에 가야 할지 그냥 교실에 있어도 될지 모르겠어.',
-        questions: [
-          { ask: '어떤 감정을 전해야 할까요?', kind: 'word',
-            options: [
-              { text: '걱정', correct: true },
-              { text: '화남' },
-              { text: '슬픔' }
-            ] },
-          { ask: '좋아요! 어떤 메시지를 보낼까요?', kind: 'msg',
-            options: [
-              { text: '괜찮아? 많이 아프면 선생님께<br>말씀드리고 보건실에 같이 가자.', correct: true },
-              { text: '괜찮아? 다음부터는 조심해서 타.' },
-              { text: '빨리 나으면 좋겠어. 나중에 놀자.' },
-              { text: '왜 넘어졌어? 조심 했어야지.' }
-            ] },
-          { ask: '완벽해요! 어떤 이모티콘을 보낼까요?', kind: 'emoji',
-            options: [
-              { text: '&#129303;', label: '위로 이모티콘', correct: true },
-              { text: '&#127881;', label: '축하 이모티콘' },
-              { text: '&#128584;', label: '사과 이모티콘' }
-            ] }
-        ]
-      },
-      {
-        who: '수빈', gender: 'girl',
-        text: '경시대회에서 금상을 받았어! 어제까지 긴장돼서<br>포기하고 싶었는데, 끝까지 연습한 보람이 있었어.',
-        questions: [
-          { ask: '어떤 감정을 전해야 할까요?', kind: 'word',
-            options: [
-              { text: '기쁨', correct: true },
-              { text: '걱정' },
-              { text: '슬픔' }
-            ] },
-          { ask: '좋아요! 어떤 메시지를 보낼까요?', kind: 'msg',
-            options: [
-              { text: '끝까지 노력해서 금상을 받았구나.<br>정말 축하해!', correct: true },
-              { text: '금상 받았으니까<br>이제 연습 안 해도 되겠네.' },
-              { text: '좋겠다. 나도 상 받고 싶었는데.' },
-              { text: '다음에는 더 큰 상을 받아야 해.' }
-            ] },
-          { ask: '완벽해요! 어떤 이모티콘을 보낼까요?', kind: 'emoji',
-            options: [
-              { text: '&#129303;', label: '위로 이모티콘' },
-              { text: '&#127881;', label: '축하 이모티콘', correct: true },
-              { text: '&#128584;', label: '사과 이모티콘' }
-            ] }
-        ]
-      },
-      {
-        who: '태우', gender: 'boy',
-        text: '다음 달부터 다른 학교에 다니게 되었어. 쉬는 시간마다<br>같이 놀던 친구들을 자주 못 볼 것 같아.',
-        questions: [
-          { ask: '어떤 감정을 전해야 할까요?', kind: 'word',
-            options: [
-              { text: '걱정' },
-              { text: '화남' },
-              { text: '슬픔', correct: true }
-            ] },
-          { ask: '좋아요! 어떤 메시지를 보낼까요?', kind: 'msg',
-            options: [
-              { text: '헤어지게 되어 아쉽지만,<br>새 학교에서도 잘 지내길 바랄게.', correct: true },
-              { text: '왜 전학 가?<br>나랑 안 놀려고 그러는 거야?' },
-              { text: '새 학교 가니까 이제 우리 반은<br>잊어도 되겠다.' },
-              { text: '전학 가면 이제 연락 하지 마.' }
-            ] },
-          { ask: '완벽해요! 어떤 이모티콘을 보낼까요?', kind: 'emoji',
-            options: [
-              { text: '&#129303;', label: '위로 이모티콘', correct: true },
-              { text: '&#127881;', label: '축하 이모티콘' },
-              { text: '&#128584;', label: '사과 이모티콘' }
-            ] }
-        ]
-      }
-    ];
-
-    const FACE_ID = { '민준': 'minjun', '수빈': 'subin', '태우': 'taewoo', '지우': 'jiwoo' };
-    const STK = { '위로 이모티콘': 'stk_comfort', '축하 이모티콘': 'stk_cheer', '사과 이모티콘': 'stk_sad' };
-    const TOTAL_Q = STAGES.reduce((sum, s) => sum + s.questions.length, 0);
-
-    const stageNumEl = document.getElementById('p16StageNum');
-    const gaugeFill = document.getElementById('p16GaugeFill');
-    const avatarEl = document.getElementById('p16Avatar');
-        const textEl = document.getElementById('p16Text');
-    const askEl = document.getElementById('p16Ask');
-    const optsBox = document.getElementById('p16Opts');
-    const popup = document.getElementById('p16Popup');
-    const popupText = document.getElementById('p16PopupText');
-    const clearLayer = document.getElementById('p16Clear');
-
-
-    let stageIndex = 0;
-    let questionIndex = 0;
-    let solvedCount = 0;
-
-    function showPopup(html) {
-      popupText.innerHTML = html;
-      flashLayer(popup);
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'sa', title: '마음 배달 이모티콘 게임', next: 'page17.html' };
+</script>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var WRONG_POPUP = '친구의 메시지를 다시 한 번 읽어봐요.';
+  var STAGES = [
+    {
+      who: '민준', gender: 'boy',
+      text: '오늘 자전거를 타다가 넘어졌어. 무릎이 아픈데,<br>보건실에 가야 할지 그냥 교실에 있어도 될지 모르겠어.',
+      questions: [
+        { ask: '어떤 감정을 전해야 할까요?', kind: 'word',
+          options: [{ text: '걱정', correct: true }, { text: '화남' }, { text: '슬픔' }] },
+        { ask: '좋아요! 어떤 메시지를 보낼까요?', kind: 'msg',
+          options: [
+            { text: '괜찮아? 많이 아프면 선생님께<br>말씀드리고 보건실에 같이 가자.', correct: true },
+            { text: '괜찮아? 다음부터는 조심해서 타.' },
+            { text: '빨리 나으면 좋겠어. 나중에 놀자.' },
+            { text: '왜 넘어졌어? 조심 했어야지.' }
+          ] },
+        { ask: '완벽해요! 어떤 이모티콘을 보낼까요?', kind: 'emoji',
+          options: [
+            { text: '&#129303;', label: '위로 이모티콘', correct: true },
+            { text: '&#127881;', label: '축하 이모티콘' },
+            { text: '&#128584;', label: '사과 이모티콘' }
+          ] }
+      ]
+    },
+    {
+      who: '수빈', gender: 'girl',
+      text: '경시대회에서 금상을 받았어! 어제까지 긴장돼서<br>포기하고 싶었는데, 끝까지 연습한 보람이 있었어.',
+      questions: [
+        { ask: '어떤 감정을 전해야 할까요?', kind: 'word',
+          options: [{ text: '기쁨', correct: true }, { text: '걱정' }, { text: '슬픔' }] },
+        { ask: '좋아요! 어떤 메시지를 보낼까요?', kind: 'msg',
+          options: [
+            { text: '끝까지 노력해서 금상을 받았구나.<br>정말 축하해!', correct: true },
+            { text: '금상 받았으니까<br>이제 연습 안 해도 되겠네.' },
+            { text: '좋겠다. 나도 상 받고 싶었는데.' },
+            { text: '다음에는 더 큰 상을 받아야 해.' }
+          ] },
+        { ask: '완벽해요! 어떤 이모티콘을 보낼까요?', kind: 'emoji',
+          options: [
+            { text: '&#129303;', label: '위로 이모티콘' },
+            { text: '&#127881;', label: '축하 이모티콘', correct: true },
+            { text: '&#128584;', label: '사과 이모티콘' }
+          ] }
+      ]
+    },
+    {
+      who: '태우', gender: 'boy',
+      text: '다음 달부터 다른 학교에 다니게 되었어. 쉬는 시간마다<br>같이 놀던 친구들을 자주 못 볼 것 같아.',
+      questions: [
+        { ask: '어떤 감정을 전해야 할까요?', kind: 'word',
+          options: [{ text: '걱정' }, { text: '화남' }, { text: '슬픔', correct: true }] },
+        { ask: '좋아요! 어떤 메시지를 보낼까요?', kind: 'msg',
+          options: [
+            { text: '헤어지게 되어 아쉽지만,<br>새 학교에서도 잘 지내길 바랄게.', correct: true },
+            { text: '왜 전학 가?<br>나랑 안 놀려고 그러는 거야?' },
+            { text: '새 학교 가니까 이제 우리 반은<br>잊어도 되겠다.' },
+            { text: '전학 가면 이제 연락 하지 마.' }
+          ] },
+        { ask: '완벽해요! 어떤 이모티콘을 보낼까요?', kind: 'emoji',
+          options: [
+            { text: '&#129303;', label: '위로 이모티콘', correct: true },
+            { text: '&#127881;', label: '축하 이모티콘' },
+            { text: '&#128584;', label: '사과 이모티콘' }
+          ] }
+      ]
     }
+  ];
 
-    function renderQuestion() {
-      const stage = STAGES[stageIndex];
-      const question = stage.questions[questionIndex];
+  var FACE_ID = { '민준': 'minjun', '수빈': 'subin', '태우': 'taewoo', '지우': 'jiwoo' };
+  var STK = { '위로 이모티콘': 'stk_comfort', '축하 이모티콘': 'stk_cheer', '사과 이모티콘': 'stk_sad' };
+  var TOTAL_Q = STAGES.reduce(function (sum, s) { return sum + s.questions.length; }, 0);
 
-      stageNumEl.textContent = String(stageIndex + 1);
-      avatarEl.style.backgroundImage = 'url(img/face_' + FACE_ID[stage.who] + '.png)';
-      textEl.innerHTML = stage.text;
-      askEl.textContent = question.ask;
+  var gauge = core.el('div', 'gauge is-thin p16-gauge');
+  var gaugeFill = core.el('div', 'gauge-fill');
+  gauge.appendChild(gaugeFill);
+  main.appendChild(gauge);
 
-      optsBox.innerHTML = '';
-      optsBox.className = 'opt-panel p16-opts opts is-' + question.kind;
-      shuffleArray(question.options).forEach((opt) => {
-        const btn = makeCardBtn(question.kind === 'emoji'
-          ? '<img src="img/' + STK[opt.label] + '.png" alt=""><small>' + opt.label + '</small>'
-          : opt.text, '', () => {
-          if (!opt.correct) {
-            playWrong();
-            restartAnim(btn, 'is-wrong');
-            showPopup(WRONG_POPUP);
-            return;
-          }
+  var panel = core.el('div', 'chat-panel p16-panel');
+  panel.innerHTML = '<p class="ask-pill has-stage is-fit p16-title"><i>STAGE&nbsp;<span id="p16StageNum">1</span></i><span id="p16Ask"></span></p><div class="chat-panel-bar"></div><div class="chat-panel-body"><div class="chat-row"><span class="face" id="p16Avatar"></span><span class="txt" id="p16Text"></span></div></div>';
+  main.appendChild(panel);
 
-          playCorrect();
-          btn.classList.add('is-selected');
-          optsBox.querySelectorAll('.card-btn').forEach((b) => { b.disabled = true; });
+  var optsBox = core.el('div', 'opt-panel p16-opts opts');
+  main.appendChild(optsBox);
 
-          solvedCount += 1;
-          gaugeFill.style.width = (solvedCount >= TOTAL_Q ? 100 : solvedCount * (100 / TOTAL_Q)) + '%';
+  var cImg = core.legacy + 'img/common/';
+  var popup = core.el('div', 'avatar-modal is-wrong is-off');
+  popup.innerHTML = '<div class="avatar-popup-panel"><div class="avatar-popup-avatar"><img src="' + cImg + 'avatar_incorrect.png" alt=""></div><div class="avatar-popup-body"><p class="avatar-popup-text is-small"></p></div></div>';
+  var popupText = popup.querySelector('.avatar-popup-text');
+  main.appendChild(popup);
 
-          setTimeout(advance, 800);
-        }, { html: true, parent: optsBox });
-      });
-    }
+  var clearLayer = core.el('div', 'p16-clear is-off dim-layer');
+  main.appendChild(clearLayer);
 
-    function advance() {
-      questionIndex += 1;
-      if (questionIndex < STAGES[stageIndex].questions.length) {
-        renderQuestion();
-        return;
-      }
+  var stageNumEl = panel.querySelector('#p16StageNum');
+  var avatarEl = panel.querySelector('#p16Avatar');
+  var textEl = panel.querySelector('#p16Text');
+  var askEl = panel.querySelector('#p16Ask');
 
-      const isLastStage = stageIndex >= STAGES.length - 1;
-      clearLayer.innerHTML = '<b>' + (isLastStage ? 'STAGE ALL CLEAR!' : 'STAGE ' + (stageIndex + 1) + ' CLEAR!') + '</b>';
-      clearLayer.classList.remove('is-off');
+  var stageIndex = 0;
+  var questionIndex = 0;
+  var solvedCount = 0;
 
-      setTimeout(() => {
-        clearLayer.classList.add('is-off');
-        if (isLastStage) {
-          window.location.href = 'page17.html';
+  function showPopup(html) {
+    popupText.innerHTML = html;
+    core.flashLayer(popup);
+  }
+
+  function renderQuestion() {
+    var stage = STAGES[stageIndex];
+    var question = stage.questions[questionIndex];
+
+    stageNumEl.textContent = String(stageIndex + 1);
+    avatarEl.style.backgroundImage = "url('" + core.src('img/face_' + FACE_ID[stage.who] + '.png') + "')";
+    textEl.innerHTML = stage.text;
+    askEl.textContent = question.ask;
+
+    optsBox.innerHTML = '';
+    optsBox.className = 'opt-panel p16-opts opts is-' + question.kind;
+    core.shuffle(question.options).forEach(function (opt) {
+      var html = question.kind === 'emoji'
+        ? '<img src="' + core.src('img/' + STK[opt.label] + '.png') + '" alt=""><small>' + opt.label + '</small>'
+        : opt.text;
+      var btn = core.cardBtn(html, '', function () {
+        if (!opt.correct) {
+          core.playWrong();
+          core.restartAnim(btn, 'is-wrong');
+          showPopup(WRONG_POPUP);
           return;
         }
-        stageIndex += 1;
-        questionIndex = 0;
-        renderQuestion();
-      }, 2000);
-    }
+        core.playCorrect();
+        btn.classList.add('is-selected');
+        Array.prototype.forEach.call(optsBox.querySelectorAll('.card-btn'), function (b) { b.disabled = true; });
+        solvedCount += 1;
+        gaugeFill.style.width = (solvedCount >= TOTAL_Q ? 100 : solvedCount * (100 / TOTAL_Q)) + '%';
+        setTimeout(advance, 800);
+      }, { html: true, parent: optsBox, silent: true });
+    });
+  }
 
-    gaugeFill.style.width = '0%';
-    renderQuestion();
-  })();
-  </script>
+  function advance() {
+    questionIndex += 1;
+    if (questionIndex < STAGES[stageIndex].questions.length) {
+      renderQuestion();
+      return;
+    }
+    var isLastStage = stageIndex >= STAGES.length - 1;
+    clearLayer.innerHTML = '<b>' + (isLastStage ? 'STAGE ALL CLEAR!' : 'STAGE ' + (stageIndex + 1) + ' CLEAR!') + '</b>';
+    clearLayer.classList.remove('is-off');
+
+    setTimeout(function () {
+      clearLayer.classList.add('is-off');
+      if (isLastStage) {
+        core.go('page17.html', { silent: true });
+        return;
+      }
+      stageIndex += 1;
+      questionIndex = 0;
+      renderQuestion();
+    }, 2000);
+  }
+
+  gaugeFill.style.width = '0%';
+  renderQuestion();
+};
+</script>
 </body>
 </html>

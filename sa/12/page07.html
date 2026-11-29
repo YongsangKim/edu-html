@@ -1,67 +1,39 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>한국에서 지켜야 할 규칙</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p07-board{top:93px;height:820px}
-        .p07-blue{left:84px;top:187px;width:1752px;height:679px}
-        .p07-sent{position:absolute;left:105px;top:230px;width:1709px;height:284px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:20px;background:var(--c-white);border-radius:14px;font-family:'Cafe24 Ssurround';font-size:54px;color:#1c3d9c;letter-spacing:-0.05em;white-space:nowrap}
-        .p07-blank{width:232px;height:148px}
-        .p07-cards{position:absolute;left:120px;top:595px;width:1680px;display:flex;justify-content:center;gap:25px}
-        .p07-cell{width:316px;height:190px}
-        .p07-card{font-size:64px}
-        .p07-next.card-btn.is-start{position:absolute;right:40%;bottom:180px;padding:10px 0 0 10px;letter-spacing:0.2em}
-        .p07-next.is-off{display:none}
-        .p07-cards.is-off{display:none}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>끌어 놓기 빈칸 채우기 견본</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../../resources/css/templates/drag.css">
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default opts">
-          <div class="board-w p07-board"></div>
-          <div class="board-b p07-blue"></div>
-          <p class="ask-pill is-fit is-tight"><span>빈칸에 들어갈 알맞은 단어 카드를 드래그해 넣어 보세요.</span></p>
-          <div class="p07-sent">우리나라를 방문한 관광객도 <span class="p07-blank dash-zone" data-key="a" id="p07A"></span> 지켜야 할 <span class="p07-blank dash-zone" data-key="b" id="p07B"></span> 이 있습니다.</div>
-          <div class="p07-cards" id="p07Cards"></div>
-          <a href="page08.html" class="js-nav-effect card-btn is-start p07-next is-off js-sfx" id="p07Next" data-sound="sound/click.mp3">다음</a>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="한국에서 지켜야 할 규칙" data-next="page08.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const WORDS = [['가끔', 'x'], ['함께', 'a'], ['비밀', 'x'], ['일정', 'x'], ['규칙', 'b']];
-    const box = $('p07Cards');
-    const cards = WORDS.map((w, i) => {
-      const d = document.createElement('div');
-      d.className = 'p07-card dash-card ' + ['is-violet', 'is-green', 'is-orange', 'is-blue', 'is-red'][i];
-      d.dataset.key = w[1];
-      d.dataset.n = i + 1;
-      d.textContent = w[0];
-      const cell = document.createElement('div');
-      cell.className = 'p07-cell';
-      cell.appendChild(d);
-      box.appendChild(cell);
-      return d;
-    });
-    initMatchDrag({
-      cards, zones: [$('p07A'), $('p07B')], slop: 30,
-      onRight: () => playCorrect(),
-      onWrong: (card, zone) => { if (zone) playWrong(); },
-      onDone: () => setTimeout(() => { box.classList.add('is-off'); $('p07Next').classList.remove('is-off'); }, 600)
-    });
-  })();
-  </script>
+<div id="app"></div>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+window.PAGE = {
+  type: 'drag',
+  subject: 'sa',
+  title: '한국에서 지켜야 할 규칙',
+  layout: 'fill',
+  ask: '빈칸에 들어갈 알맞은 단어 카드를 드래그해 넣어 보세요.',
+  text: '우리나라를 방문한 관광객도 {a} 지켜야 할 {b} 이 있습니다.',
+  slop: 30,
+  rightSound: 'correct',
+  cards: [
+    { id: 'x1', tone: 9, text: '가끔' },
+    { id: 'a', tone: 7, text: '함께' },
+    { id: 'x2', tone: 8, text: '비밀' },
+    { id: 'x3', tone: 11, text: '일정' },
+    { id: 'b', tone: 10, text: '규칙' }
+  ],
+  next: 'page08.html'
+};
+</script>
+<script src="../../resources/js/templates/drag.js"></script>
 </body>
 </html>

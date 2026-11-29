@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Papago로 한국 문화 안내하기</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/apps/papago.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.p11-panel{position:absolute;left:1214px;top:35px;width:692px;height:915px;background:var(--c-primary);border-radius:12px}
+.p11-panel:before{content:'';position:absolute;left:5px;top:3px;width:683px;height:267px;background:var(--c-white);border-radius:10px}
+.p11-sign{position:absolute;left:45px;top:50px;width:601px;height:167px;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--c-box-no-line);border-radius:14px;box-shadow:0 8px 0 0 var(--c-bg-2)}
+.p11-panel.is-lawn .p11-sign{background:var(--pp-lawn)}
+.p11-sign b{display:block;font-family:var(--ff-title);font-weight:var(--fw-regular);font-size:var(--fs-60);line-height:1.1;color:var(--c-white);letter-spacing:-0.04em}
+.p11-sign span{display:block;margin-top:12px;font-family:var(--ff-title);font-size:var(--fs-36);color:var(--c-white);opacity:.85;letter-spacing:-0.04em}
+.p11-opts{position:absolute;left:38px;top:322px;width:614px;display:flex;flex-direction:column;gap:47px}
+.p11-opts .card-btn{height:143px;font-size:var(--fs-52);line-height:1.15;letter-spacing:-0.075em;padding:0 12px;white-space:normal}
+.p11-opts .card-btn.is-selected{pointer-events:none;translate:0 8px;box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line);color:var(--c-orchid);text-shadow:0 0 6px color-mix(in srgb,var(--c-orchid) 40%,var(--c-white)),0 0 6px color-mix(in srgb,var(--c-orchid) 40%,var(--c-white))}
+.p11-panel.is-off{display:none}
+.p11-wrong{z-index:120}
+.p11-wrong .avatar-popup-text{font-size:var(--fs-52);text-align:left}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var SUBWAY = {
+    sign: ['임산부 배려석', '임산부를 위해 비워주세요'], tts: 'subway', cls: 'is-subway',
+    opts: [
+      ['분홍색 좌석은<br>임산부 배려석이에요.', '분홍색 좌석은 임산부 배려석이에요.', 'The pink seats are priority seats for pregnant women.', true],
+      ['자리가 비어 있어도 임산부를 위해 비워둘 수 있어요.', '자리가 비어 있어도 임산부를 위해 비워둘 수 있어요.', 'Even if a seat is empty, it can be left open for the pregnant woman.', true],
+      ['분홍색 좌석은<br>아동 배려석이에요.', '', '', false]
+    ]
+  };
+  var LAWN = {
+    sign: ['잔디밭 출입금지', '새로 심은 잔디를 보호해주세요.'], tts: 'lawn', cls: 'is-lawn',
+    opts: [
+      ['잔디밭에 들어가면 안 돼요.', '잔디밭에 들어가면 안 돼요.', 'Don’t go onto the lawn.', true],
+      ['잔디를 새로 심어서<br>보호해야 해요.', '잔디를 새로 심어서 보호해야 해요.', 'We need to protect it because they planted new grass.', true],
+      ['잔디밭에서 음식을 먹으면<br>안 돼요.', '', '', false]
+    ]
+  };
+  var story = null;
+  var panel = null;
+  var signT = null;
+  var signP = null;
+  var optsEl = null;
+  var wrong = null;
+  var found = 0;
+  var busy = false;
+
+  function buildQuiz(ctx) {
+    var el = ctx.core.el;
+    panel = el('div', 'p11-panel is-off');
+    var sign = el('div', 'p11-sign');
+    signT = el('b');
+    signP = el('span');
+    sign.appendChild(signT);
+    sign.appendChild(signP);
+    optsEl = el('div', 'p11-opts');
+    panel.appendChild(sign);
+    panel.appendChild(optsEl);
+    ctx.main.appendChild(panel);
+
+    wrong = el('div', 'avatar-popup p11-wrong is-off');
+    var wp = el('div', 'avatar-popup-panel');
+    var wa = el('div', 'avatar-popup-avatar');
+    wa.appendChild(ctx.core.picture(ctx.core.legacy + 'img/common/avatar_incorrect.png'));
+    var wb = el('div', 'avatar-popup-body');
+    wb.appendChild(el('p', 'avatar-popup-text', '안내문을 다시 한번 잘 읽어봐요.'));
+    var wbtn = el('button', 'card-btn is-popup', '확인');
+    wbtn.type = 'button';
+    wbtn.addEventListener('click', function () {
+      ctx.core.playClick();
+      wrong.classList.add('is-off');
+    });
+    wb.appendChild(wbtn);
+    wp.appendChild(wa);
+    wp.appendChild(wb);
+    wrong.appendChild(wp);
+    ctx.main.appendChild(wrong);
+  }
+
+  function openQuiz(q, ctx) {
+    found = 0;
+    busy = false;
+    signT.textContent = q.sign[0];
+    signP.textContent = q.sign[1];
+    optsEl.textContent = '';
+    q.opts.forEach(function (o, oi) {
+      var b = ctx.core.el('button', 'card-btn');
+      b.type = 'button';
+      ctx.core.lines(b, o[0]);
+      b.addEventListener('click', function () { pick(b, o, q, oi + 1, ctx); });
+      optsEl.appendChild(b);
+    });
+    panel.classList.remove('is-subway', 'is-lawn');
+    panel.classList.add(q.cls);
+    panel.classList.remove('is-off');
+  }
+
+  function pick(b, o, q, n, ctx) {
+    if (busy) return;
+    if (!o[3]) {
+      ctx.core.play('wrong');
+      wrong.classList.remove('is-off');
+      return;
+    }
+    busy = true;
+    ctx.core.play('correct');
+    b.classList.add('is-selected');
+    found += 1;
+    var alive = ctx.alive();
+    ctx.app.show({ screen: 'voice', to: '영어', voiceState: 'result', src: o[1], out: o[2] });
+    ctx.app.speak(o[1], 'ko-KR', '../sa/12/sound/sa12_tts_' + q.tts + '_' + n + '_ko.mp3', function () {
+      if (!alive()) return;
+      ctx.app.speak(o[2], 'en-US', '../sa/12/sound/sa12_tts_' + q.tts + '_' + n + '_en.mp3', function () {
+        if (!alive()) return;
+        busy = false;
+        if (found >= 2) {
+          ctx.say('좋아요!<br>안내문의 모든 내용을 번역했어요.', 'wink_present');
+          panel.classList.add('is-off');
+          ctx.reveal();
+        } else {
+          ctx.say('좋아요!<br>첫 번째 내용을 찾아 번역했어요.<br>두 번째 내용도 찾아주세요!', 'wink_open');
+        }
+      });
+    });
+  }
+
+  window.PAGE = {
+    type: 'steps',
+    subject: 'sa',
+    title: 'Papago로 한국 문화 안내하기',
+    next: '../sa/12/page12.html',
+    phone: {
+      app: 'papago',
+      time: '12:27',
+      icon: '../sa/12/img/papago_icon.png',
+      storyChar: '../sa/12/img/p11_character.png'
+    },
+    steps: [
+      { say: '', story: '공항에서 인사하는 미국인 친구와 한국인 학생 장면 삽화', storyImg: '../sa/12/img/p11_story_1.jpg', cap: '미국인 친구가 한국에 놀러 왔어요!<br>공항에서 만나 지하철을 타고 이동하기로 했어요.' },
+      { say: '', story: '지하철에서 미국인 친구가 임산부 배려석에 앉으려고 하는 장면 삽화', storyImg: '../sa/12/img/p11_story_2.jpg', cap: '앗! 지하철에서 미국인 친구가 임산부 배려석에 앉으려고 해요. 친구에게 안내문에 적힌 규칙을 설명해줘요.' },
+      { say: 'Papago를 클릭해요.', pose: 'wink_point2', screen: 'launcher', hit: 'app', first: true },
+      { say: '음성인식 기능을 사용해서<br>미국인 친구에게 지하철의<br>규칙을 설명해봐요.', pose: 'wink_present', size: 'medium', screen: 'home', to: '영어', hit: 'voice' },
+      { say: '오른쪽의 지하철 안내문을 잘 읽고 알맞은 내용을 클릭해요.', pose: 'main', size: 'medium', screen: 'voice', to: '영어', voiceState: 'listen', quiz: SUBWAY },
+      { say: '', story: '친구에게 지하철의 규칙을 안내하는 장면 삽화', storyImg: '../sa/12/img/p11_story_3.jpg', cap: '친구에게 지하철의 규칙을 안내했어요!<br>이제 서울 올림픽 공원으로 이동해봐요.' },
+      { say: '', story: '올림픽 공원에서 산책하고 휴식을 취하는 사람들 삽화', storyImg: '../sa/12/img/p11_story_4.jpg', cap: '서울 올림픽 공원에 도착했어요.<br>놀러 온 사람들이 아주 많네요.' },
+      { say: '', story: '잔디밭에 출입금지 표지판이 붙어 있는 장면 삽화', storyImg: '../sa/12/img/p11_story_5.jpg', cap: '새로 심은 잔디를 보호하기 위해 잔디밭의 출입을 금지하고 있어요. 한글을 모르는 친구를 위해 안내문을 설명해줘요.' },
+      { say: '음성인식 기능을 사용해서<br>외국인 친구에게 잔디밭의<br>안내문을 설명해봐요.', pose: 'wink_point2', size: 'medium', screen: 'home', to: '영어', hit: 'voice' },
+      { say: '오른쪽의 안내문을 잘 읽고 알맞은 내용을 클릭해요.', pose: 'main', size: 'medium', screen: 'voice', to: '영어', voiceState: 'listen', quiz: LAWN },
+      { say: '', story: '잔디밭 옆 보행로에서 산책하는 미국인 친구와 한국인 학생 삽화', storyImg: '../sa/12/img/p11_story_6.jpg', cap: '규칙에 따라 잔디밭이 아니라 보행로에서 산책해요.<br>이제 서울 한옥마을로 이동해볼까요?', last: true }
+    ],
+    finger: { beside: false },
+    fg: { app: [-10, -20], voice: [-10, -20] },
+    hot: { app: [0, 0, 0, 0], voice: [0, 0, 0, 0] },
+    hooks: {
+      init: function (ctx) {
+        story = ctx.app.initStory(ctx);
+        buildQuiz(ctx);
+      },
+      onEnter: function (step, ctx) {
+        busy = false;
+        panel.classList.add('is-off');
+        wrong.classList.add('is-off');
+        if (step.story) {
+          story.show(step, true);
+          return;
+        }
+        story.show(step, false);
+        if (step.quiz) openQuiz(step.quiz, ctx);
+      }
+    }
+  };
+})();
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/apps/papago.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

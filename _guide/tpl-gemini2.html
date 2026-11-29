@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 동네 안전 지킴이 인터뷰</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/parts/kbd-cj.css">
+<link rel="stylesheet" href="../resources/css/apps/gemini.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.p09-sbtn{padding:12px 16px;font-size:var(--fs-52);line-height:1.2;letter-spacing:-0.05em;white-space:normal;word-break:keep-all}
+.p09-blocks{position:absolute;left:1277px;top:160px;width:547px;display:flex;flex-direction:column;gap:35px}
+.p09-blocks.is-off{display:none}
+.p09-block{width:100%;min-width:0;height:90px;padding:0 16px;font-size:var(--fs-52);line-height:1.2;letter-spacing:-0.05em}
+.p09-block.is-wrong{animation:p09-shake .35s}
+.p09-block.is-used{visibility:hidden}
+@keyframes p09-shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.p09-fc .avatar-popup-panel{flex-direction:column;align-items:stretch;padding:40px 60px 40px 260px}
+.p09-fc .avatar-popup-title{margin:0 0 12px;font-family:var(--ff-title);font-size:var(--fs-76);color:var(--c-purple);text-align:center}
+.p09-fc .avatar-popup-text{font-size:var(--fs-60);text-align:center}
+.p09-fc-opts{display:flex;align-items:center;justify-content:center;gap:40px;margin:24px 0 0 -204px}
+.p09-fc-opts .card-btn{min-width:0;width:auto;height:150px;padding:12px 24px;font-size:var(--fs-52);letter-spacing:-0.05em;line-height:1.2;white-space:normal;word-break:keep-all}
+.p09-fc-ox{flex-direction:row;justify-content:center;gap:150px}
+.p09-fc-ox .ox-pick{position:static;width:260px;height:260px;flex:0 0 auto;border:0;background:none;padding:0;cursor:pointer}
+.p09-fc-ox .ox-pick img{display:block;width:100%;height:100%;object-fit:contain}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var JOBS = {
+    police: {
+      name: '경찰관',
+      hello: '충성! 안녕하세요!\n우리 동네 안전을 지키는 경찰관입니다. 오늘 하루도 안전하게 보내고 계신가요? 무슨 일이 생긴다면 저를 찾아주세요.\n더 궁금한 점이 있으신가요?',
+      qa: [
+        { easy: '사람들이 안전하게 생활하도록 동네를 살피고 위험에 처한 사람을 도와요. 범죄가 일어나면 사건을 조사하고 범인을 찾아요. 차와 사람들이 안전하게 다니도록 교통정리도 해요.',
+          example: '사람들이 안전하게 생활하도록 동네를 살피고 위험에 처한 사람을 도와요. 예를 들어, 길을 잃은 아이를 보호하고 가족을 찾도록 도와줘요. 신호등이 고장 나면 사람들이 안전하게 길을 건너도록 교통정리를 해요.', ok: true },
+        { easy: '도움이 필요한 사람을 도와 안전하게 지켜줬을 때 보람을 느껴요. 위험했던 사람이 무사히 집으로 돌아가면 마음이 놓여요. 도움을 받은 사람이 고맙다고 말해 주면 뿌듯해요.',
+          example: '도움이 필요한 사람을 도와 안전하게 지켜줬을 때 보람을 느껴요. 예를 들어, 길을 잃은 아이가 가족을 만나 웃는 모습을 보면 기뻐요. 아이와 가족이 고맙다고 인사하면 뿌듯해요.', ok: true },
+        { easy: '낮에 여러 곳을 순찰하고 사건을 해결하다 보면 몸이 힘들어요. 하지만 경찰관은 낮에만 출동하기 때문에 밤에는 일하지 않아요.',
+          example: '낮에 여러 곳을 순찰하고 사건을 해결하다 보면 몸이 힘들어요. 예를 들어, 교통사고 현장을 정리하고 동네를 돌아다니면 지치기도 해요. 하지만 밤에는 경찰관이 출동하지 않아서 쉴 수 있어요.', ok: false,
+          lie: '경찰관은 밤에도 위험한 일이 발생하면 현장으로 출동하는 멋진 우리 동네 영웅이에요.' }
+      ]
+    },
+    paramedic: {
+      name: '구급대원',
+      hello: '안녕하세요!\n우리 동네의 생명과 안전을 지키는 119 구급대원입니다. 오늘 하루도 다친 곳 없이 건강하게 지내고 계신가요? 다쳤거나 몸이 아프면 저를 찾아주세요.\n더 궁금한 점이 있으신가요?',
+      qa: [
+        { easy: '아프거나 다친 사람을 응급처치하고 병원으로 옮겨요. 환자가 빨리 치료받도록 돕는 일이에요. 병원에 도착하면 제가 직접 수술도 해요.',
+          example: '아프거나 다친 사람을 응급처치하고 병원으로 옮겨요. 예를 들어, 크게 다친 사람의 피를 멎게 도와주고 구급차로 병원에 데려가요. 병원에 도착하면 제가 직접 수술해서 다친 곳을 치료해요.', ok: false,
+          lie: '구급대원은 응급환자를 병원까지 데려다주지만 수술은 할 수 없어요.' },
+        { easy: '위급한 사람을 도와 병원으로 안전하게 옮겼을 때 보람을 느껴요. 제가 도운 사람이 치료받고 건강을 되찾으면 기뻐요. 환자나 가족이 고맙다고 말해 주면 뿌듯해요.',
+          example: '위급한 사람을 도와 병원으로 안전하게 옮겼을 때 보람을 느껴요. 예를 들어, 갑자기 쓰러진 사람을 응급처치하고 병원에 데려가요. 나중에 그 사람이 건강해졌다는 소식을 들으면 기뻐요.', ok: true },
+        { easy: '환자를 안전하게 옮기기 위해 힘을 많이 써야 할 때가 있어요. 환자가 누운 들것은 무거워서 동료와 힘을 모아 옮겨요. 계단이나 좁은 길에서는 더 조심해야 해요.',
+          example: '환자를 안전하게 옮기기 위해 힘을 많이 써야 할 때가 있어요. 예를 들어, 승강기가 없는 건물에서는 계단으로 환자를 옮겨야 해요. 들것이 흔들리지 않도록 동료와 발을 맞추며 조심해서 내려가요.', ok: true }
+      ]
+    },
+    cleaner: {
+      name: '환경미화원',
+      hello: '반갑습니다. 주민 여러분!\n우리 동네의 깨끗하고 쾌적한 거리를 책임지는 환경미화원입니다. 오늘도 반짝반짝 빛나는 하루를 보내고 계신가요? 길거리에 버려진 쓰레기가 있다면 저를 찾아주세요.\n더 궁금한 점이 있으신가요?',
+      qa: [
+        { easy: '길거리의 쓰레기를 치우고 수거해 동네를 깨끗하게 만들어요. 빗자루로 길을 쓸고 떨어진 쓰레기를 모아요. 사람들이 깨끗한 거리에서 생활하도록 도와요.',
+          example: '길거리의 쓰레기를 치우고 수거해 동네를 깨끗하게 만들어요. 예를 들어, 길에 떨어진 과자 봉지나 빈 병을 주워요. 바람에 흩어진 낙엽을 빗자루로 쓸어 모으기도 해요.', ok: true },
+        { easy: '거리를 깨끗하고 밝게 만들었을 때 보람을 느껴요. 쓰레기를 치우고 고장 난 가로등도 직접 고쳐요. 주민들이 깨끗하고 환한 길을 걸으면 뿌듯해요.',
+          example: '거리를 깨끗하고 밝게 만들었을 때 보람을 느껴요. 예를 들어, 골목의 쓰레기를 치우다가 꺼진 가로등을 발견하면 제가 직접 수리해요. 다시 밝아진 길로 주민들이 다니면 기뻐요.', ok: false,
+          lie: '환경미화원은 거리를 깨끗하게<br>청소하지만 가로등을 직접<br>수리하지 않아요.' },
+        { easy: '무거운 쓰레기를 옮기거나 날카로운 쓰레기를 치울 때 어려움을 겪어요. 쓰레기가 무거우면 몸에 힘이 많이 들어요. 깨진 유리에 다치지 않도록 조심해야 해요.',
+          example: '무거운 쓰레기를 옮기거나 날카로운 쓰레기를 치울 때 어려움을 겪어요. 예를 들어, 쓰레기봉투 안에 깨진 유리가 있으면 손을 다칠 수 있어요. 작업용 장갑을 끼고 조심해서 치워야 해요.', ok: true }
+      ]
+    }
+  };
+  var STYLES = { easy: '쉽게 설명해줘.', example: '예시를 들어 설명해줘.' };
+  var METHODS = ['선생님이 주신 자료 확인하기', '공식 누리집에서 정보 확인하기', '실제 우리 동네 사진으로 확인하기'];
+  var jobId = 'police', style = 'easy';
+  try { jobId = sessionStorage.getItem('sa09_job') || jobId; style = sessionStorage.getItem('sa09_style') || style; } catch (e) {}
+  if (!JOBS[jobId]) jobId = 'police';
+  if (!STYLES[style]) style = 'easy';
+  var job = JOBS[jobId];
+  var asks = [job.name + '은 어떤 일을 하나요?', '일을 하면서 어떨 때 보람을 느끼나요?', '어떤 어려움을 겪나요?'];
+  var BLOCKS = [
+    '너는 지금부터', job.name, '역할을 해줘.',
+    '내가 묻는 말에', job.name + '의 입장에서', STYLES[style]
+  ];
+  var PROMPT = BLOCKS.join(' ');
+
+  function convoLog(q) {
+    var log = [{ role: 'me', text: PROMPT }, { text: job.hello }];
+    for (var i = 0; i < q; i++) {
+      log.push({ role: 'me', text: asks[i] });
+      log.push({ text: job.qa[i][style] });
+    }
+    return log;
+  }
+
+  var btns = {
+    load: { label: '안전 지킴이 프롬프트 불러오기', x: 1277, y: 390, w: 547, h: 150, cls: 'p09-sbtn' },
+    fc: { label: '팩트체크', x: 1277, y: 400, w: 547, h: 120, cls: 'p09-sbtn' }
+  };
+  asks.forEach(function (a, i) {
+    btns['ask' + i] = { label: a, x: 1277, y: 390, w: 547, h: 150, cls: 'p09-sbtn' };
+  });
+
+  var steps = [
+    { say: 'Gemini를 클릭해요.', pose: 'wink_point2', screen: 'home', hit: 'app', first: true },
+    { say: '먼저, 프롬프트를 입력하여<br>안전 지킴이 역할을 부여해봐요.<br>입력창을 클릭해요.', pose: 'wink_point4', size: 'medium long', screen: 'chat', hit: 'input', chat: { inputHit: 'input' } },
+    { say: '오른쪽의 버튼을 클릭해 앞서 내가 작성한 프롬프트를 불러올게요.', pose: 'wink_point3', size: 'long', screen: 'chat', btn: 'load', chat: { kb: true } },
+    { say: '단어 블록을<br>순서대로 클릭하여<br>프롬프트를 입력해요.', pose: 'wink_present', screen: 'chat', blocks: true, chat: { kb: true } },
+    { say: '보내기 버튼을 클릭해요.', pose: 'wink_point2', screen: 'chat', hit: 'send', chat: { kb: true, input: PROMPT, sendHit: 'send' } },
+    { say: 'Gemini가 가상의 안전 지킴이 역할을 부여 받고 있어요!', pose: 'main', screen: 'chat', auto: 3000, chat: { talk: true, wait: true, log: [{ role: 'me', text: PROMPT }, { think: true }] } },
+    { say: '좋아요! 이제 본격적으로 인터뷰를 시작해볼까요?', pose: 'main_wave', screen: 'chat', typedText: job.hello, next: 'after', chat: { talk: true, log: [{ role: 'me', text: PROMPT }, { text: '', acts: false }] } }
+  ];
+
+  [0, 1, 2].forEach(function (q) {
+    if (q > 0) {
+      steps.push({ say: q === 1 ? '이어서 다음 질문을 해봐요.<br>입력창을 클릭해요.' : '이어서 마지막 질문을 해봐요.<br>입력창을 클릭해요.', pose: 'wink_point4', screen: 'chat', hit: 'input', chat: { talk: true, inputHit: 'input', log: convoLog(q) } });
+    }
+    steps.push({ say: '오른쪽의 질문 버튼을<br>클릭해요.', pose: 'wink_point2', screen: 'chat', btn: 'ask' + q, chat: { talk: true, kb: true, log: convoLog(q) } });
+    steps.push({ say: '보내기 버튼을 클릭해<br>질문해요.', pose: 'wink_point2', screen: 'chat', hit: 'send', chat: { talk: true, kb: true, input: asks[q], sendHit: 'send', log: convoLog(q) } });
+    steps.push({ say: '답변을 작성하고 있어요.', pose: 'main', screen: 'chat', auto: 3000, chat: { talk: true, wait: true, log: convoLog(q).concat([{ role: 'me', text: asks[q] }, { think: true }]) } });
+    var ansLog = convoLog(q).concat([{ role: 'me', text: asks[q] }, { text: '', acts: false }]);
+    steps.push({ say: '가상의 안전 지킴이가 답변했어요! 사실인지 확인해볼까요?', pose: 'point_front', screen: 'chat', typedText: job.qa[q][style], btn: 'fc', btnLate: true, chat: { talk: true, log: ansLog } });
+    steps.push({ say: '가상의 안전 지킴이가 답변했어요! 사실인지 확인해볼까요?', pose: 'point_front', screen: 'chat', fcMode: 'method', q: q, chat: { talk: true, log: convoLog(q + 1) } });
+    steps.push({ say: '가상의 안전 지킴이가 답변했어요! 사실인지 확인해볼까요?', pose: 'point_front', screen: 'chat', fcMode: 'ox', q: q, chat: { talk: true, log: convoLog(q + 1) } });
+    var d = job.qa[q];
+    var fbStep = {
+      say: d.ok ? '좋아요! AI의 답변이 사실과 일치하는 것을 확인했어요.' : 'AI의 거짓말을 확인했어요!<br>' + d.lie,
+      pose: d.ok ? 'happy_jump' : 'wink_present',
+      size: 'large',
+      screen: 'chat',
+      next: 'button',
+      chat: { talk: true, log: convoLog(q + 1) }
+    };
+    if (q === 2) {
+      fbStep.href = '../sa/09/page10.html';
+      fbStep.saveScore = true;
+    }
+    steps.push(fbStep);
+  });
+
+  window.PAGE = {
+    type: 'steps',
+    subject: 'sa',
+    title: '우리 동네 안전 지킴이 인터뷰',
+    next: '../sa/09/page10.html',
+    phone: { app: 'gemini', dark: true, time: '17:58', homeDark: true },
+    finger: { beside: false },
+    btns: btns,
+    state: { score: 0 },
+    steps: steps,
+    fg: { app: [15, -37], input: [-142, -18], send: [22, -5] },
+    hot: { app: [0, 0, 0, 0], input: [0, 0, 0, 0], send: [0, 0, 0, 0] },
+    hooks: (function () {
+      var stopType = null;
+      var blocksEl, fcEl, fcText, fcOpts;
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function renderBlocks(c) {
+        blocksEl.innerHTML = '';
+        blocksEl.classList.remove('is-off');
+        var next = 0;
+        var items = BLOCKS.map(function (t, i) { return { t: t, i: i }; });
+        shuffle(items).forEach(function (b) {
+          var el = c.core.el('button', 'card-btn p09-block', b.t);
+          el.type = 'button';
+          el.addEventListener('click', function () {
+            if (b.i !== next) {
+              c.core.play('wrong');
+              el.classList.remove('is-wrong');
+              void el.offsetWidth;
+              el.classList.add('is-wrong');
+              return;
+            }
+            c.core.playClick();
+            el.classList.add('is-used');
+            next += 1;
+            c.app.setInput(BLOCKS.slice(0, next).join(' '));
+            if (next === BLOCKS.length) {
+              var alive = c.alive();
+              setTimeout(function () { if (alive()) c.advance(); }, 500);
+            }
+          });
+          blocksEl.appendChild(el);
+        });
+      }
+      function showFc(c, mode, q) {
+        fcOpts.innerHTML = '';
+        if (mode === 'method') {
+          fcText.textContent = '어떤 방법으로 사실을 확인해볼까요? 원하는 방법을 선택해보세요.';
+          fcOpts.className = 'p09-fc-opts';
+          METHODS.forEach(function (m) {
+            var b = c.core.el('button', 'card-btn', m);
+            b.type = 'button';
+            b.addEventListener('click', function () { c.core.playClick(); c.advance(); });
+            fcOpts.appendChild(b);
+          });
+        } else {
+          fcText.textContent = '실제 자료와 AI의 답변이 일치하는지 확인해보세요. 믿을 수 있는 정보인가요?';
+          fcOpts.className = 'p09-fc-opts p09-fc-ox';
+          [['o', true], ['x', false]].forEach(function (pair) {
+            var k = pair[0], v = pair[1];
+            var b = c.core.el('button', 'ox-pick is-' + k);
+            b.type = 'button';
+            b.setAttribute('aria-label', k.toUpperCase());
+            var im = c.core.picture(c.core.legacy + 'img/common/icon_' + k + '.png');
+            b.appendChild(im);
+            b.addEventListener('pointerenter', function () { im.src = c.core.legacy + 'img/common/icon_' + k + '_on.png'; });
+            b.addEventListener('pointerleave', function () { im.src = c.core.legacy + 'img/common/icon_' + k + '.png'; });
+            b.addEventListener('click', function () {
+              c.core.playClick();
+              if (v === job.qa[q].ok) c.state.score = (c.state.score || 0) + 1;
+              fcEl.classList.add('is-off');
+              c.advance();
+            });
+            fcOpts.appendChild(b);
+          });
+        }
+        fcEl.classList.remove('is-off');
+      }
+      return {
+        init: function (c) {
+          blocksEl = c.core.el('div', 'p09-blocks is-off');
+          c.main.appendChild(blocksEl);
+          c.main.insertAdjacentHTML('beforeend',
+            '<div class="avatar-popup p09-fc is-off"><div class="avatar-popup-panel">' +
+            '<div class="avatar-popup-avatar"><img src="' + c.core.legacy + 'img/common/avatar_quiz.png" alt=""></div>' +
+            '<p class="avatar-popup-title">팩트체크!</p><p class="avatar-popup-text"></p><div class="p09-fc-opts"></div></div></div>');
+          fcEl = c.main.querySelector('.p09-fc');
+          fcText = fcEl.querySelector('.avatar-popup-text');
+          fcOpts = fcEl.querySelector('.p09-fc-opts');
+        },
+        onEnter: function (step, c) {
+          if (stopType) { stopType(); stopType = null; }
+          blocksEl.classList.add('is-off');
+          fcEl.classList.add('is-off');
+          if (step.saveScore) {
+            try { sessionStorage.setItem('sa09_score', String(c.state.score || 0)); } catch (e) {}
+          }
+          if (step.blocks) { renderBlocks(c); return; }
+          if (step.fcMode) { showFc(c, step.fcMode, step.q); return; }
+          if (step.typedText) {
+            var aiBox = c.app.refs.msgs.querySelector('.gc-ai:last-child');
+            var alive = c.alive();
+            function done() {
+              aiBox.innerHTML = c.app.para(step.typedText) + c.app.actsHtml('text');
+              c.app.refs.msgs.scrollTop = c.app.refs.msgs.scrollHeight;
+              if (step.btn) c.showBtn();
+              if (step.next === 'after') c.reveal();
+            }
+            if (c.core.editMode) { done(); return; }
+            stopType = c.core.typeText(aiBox, step.typedText, {
+              speed: 55,
+              render: c.app.para,
+              onTick: function () { c.app.refs.msgs.scrollTop = c.app.refs.msgs.scrollHeight; },
+              onDone: function () { if (alive()) done(); }
+            });
+          }
+        },
+        onBtn: function (k, c) {
+          if (k === 'fc') { c.advance(); return true; }
+          if (k.indexOf('ask') === 0) { c.advance(); return true; }
+          return false;
+        }
+      };
+    })()
+  };
+})();
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/parts/kbd-cj.js"></script>
+<script src="../resources/js/apps/gemini.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

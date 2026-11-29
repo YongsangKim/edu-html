@@ -1,90 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>첫 블록 코딩, 엔트리로 배우는 순차</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .en-view{background-image:url('img/p13_stage_bg.png');background-size:cover}
-        .en-bot{background-image:url('img/p13_bot.svg')}
-
-        .en-btn.is-run{cursor:default}
-
-
-        .en-trash{background-image:url('img/p14_trash.png')}
-
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>첫 블록 코딩, 엔트리로 배우는 순차</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/templates/entry.css">
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-          <div class="en-win"></div>
-          <div class="en-area en-stage is-intro" id="enStage" data-a="1"><span class="en-tag">1</span>
-            <div class="en-view"></div>
-            <div class="en-star" id="enStarMouth" style="left:230px;top:75px"></div>
-            <div class="en-star" id="enStarStomach" style="left:300px;top:175px"></div>
-            <div class="en-star" id="enStarIntestine" style="left:160px;top:310px"></div>
-            <div class="en-bot" id="enBot" style="left:100px;top:75px"></div>
-            <div class="en-btns"><button class="en-btn" type="button">+ 오브젝트 추가하기</button><button class="en-btn is-run" type="button">시작하기</button></div>
-          </div>
-          <div class="en-area en-objs" id="enObjs" data-a="2"><span class="en-tag">2</span>
-            <div class="en-objlist"><div class="en-obj"><i style="background-image:url('img/p13_bot.svg')"></i>엔트리봇</div></div>
-          </div>
-          <div class="en-area en-pal" id="enPal" data-a="3"><span class="en-tag">3</span>
-            <div class="en-cats" id="enCats"></div>
-            <div class="en-list" id="enList"></div>
-          </div>
-          <div class="en-area en-ws" id="enWs" data-a="4"><span class="en-tag">4</span>
-            <div class="en-blk blk is-start" id="enStart" style="left:60px;top:70px;width:360px">시작하기 버튼을 클릭했을 때</div>
-            <div class="en-slot" id="enSlot"></div>
-            <div class="en-trash" id="enTrash"></div>
-          </div>
-
-          <div class="en-guide">
-            <div class="en-char"><img src="../img/character/gwa_main_point.png" alt="메인 캐릭터"></div>
-            <p class="en-text" id="enText">블록 코딩이란? 명령이 적힌 블록을 위에서 아래로 차례대로 연결해서 컴퓨터에게 일을 시키는 방법이에요.</p>
-            <button class="card-btn is-popup js-sfx en-next" id="enNext" data-sound="sound/click.mp3">다음</button>
-            <a href="page14.html" class="js-nav-effect card-btn is-popup js-sfx en-next is-off" id="enGo" data-sound="sound/click.mp3">시작하기</a>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="첫 블록 코딩, 엔트리로 배우는 순차" data-next="page14.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const CATS = ['시작', '흐름', '움직임', '생김새', '소리', '판단', '계산'];
-    $('enCats').innerHTML = CATS.map((c) => '<button class="en-cat' + (c === '움직임' ? ' is-on' : '') + '">' + c + '</button>').join('');
-    const names = ['<i class="en-num">1</i>초 동안 입 위치로 이동하기', '<i class="en-num">1</i>초 동안 위 위치로 이동하기', '<i class="en-num">1</i>초 동안 장 위치로 이동하기'];
-    $('enList').innerHTML = names.map((n) => '<div class="en-blk blk">' + n + '</div>').join('');
-
-    $('enNext').addEventListener('click', () => {
-      $('enNext').classList.add('is-off');
-      const goBtn = $('enGo');
-      goBtn.classList.remove('is-off');
-      goBtn.classList.add('is-disabled');
-      $('enText').textContent = '어려운 글자를 쓰지 않아도, 블록을 끼우기만 하면 컴퓨터가 그 순서대로 움직여요. 한번 같이 알아볼까요?';
-      const ws = $('enWs');
-      const steps = ['입으로 이동하기', '위로 이동하기', '장으로 이동하기'];
-      steps.forEach((n, i) => {
-        const b = document.createElement('div');
-        b.className = 'en-blk blk';
-        b.textContent = n;
-        b.style.cssText = 'z-index:' + (19 - i) + ';top:' + (144 + i * 74) + 'px;opacity:0;transform:translateY(-40px);transition:opacity .5s,transform .5s';
-        ws.appendChild(b);
-        setTimeout(() => { b.style.opacity = '1'; b.style.transform = 'none'; }, 400 + i * 700);
-      });
-      setTimeout(() => { goBtn.classList.remove('is-disabled'); }, 400 + (steps.length - 1) * 700 + 500);
-    });
-  })();
-  </script>
+<div id="app"></div>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+window.PAGE = {
+  type: 'entry',
+  mode: 'demo',
+  subject: 'gwa',
+  title: '첫 블록 코딩, 엔트리로 배우는 순차',
+  next: 'page14.html',
+  stage: {
+    intro: true,
+    cover: true,
+    runStatic: true,
+    bg: Core.src('img/p13_stage_bg.png'),
+    bot: Core.src('img/p13_bot.svg'),
+    stars: [
+      { x: 230, y: 75 },
+      { x: 300, y: 175 },
+      { x: 160, y: 310 }
+    ]
+  },
+  objs: [
+    { icon: Core.src('img/p13_bot.svg'), label: '엔트리봇' }
+  ],
+  trashImg: Core.src('img/p14_trash.png'),
+  guide: { img: Core.characterUrl('gwa', 'main_point') },
+  activeCat: '움직임',
+  palette: [
+    '1초 동안 입 위치로 이동하기',
+    '1초 동안 위 위치로 이동하기',
+    '1초 동안 장 위치로 이동하기'
+  ],
+  demoSteps: [
+    '입으로 이동하기',
+    '위로 이동하기',
+    '장으로 이동하기'
+  ],
+  introText: '블록 코딩이란? 명령이 적힌 블록을 위에서 아래로 차례대로 연결해서 컴퓨터에게 일을 시키는 방법이에요.',
+  stepText: '어려운 글자를 쓰지 않아도, 블록을 끼우기만 하면 컴퓨터가 그 순서대로 움직여요. 한번 같이 알아볼까요?',
+  goLabel: '시작하기'
+};
+</script>
+<script src="../../resources/js/templates/entry.js"></script>
 </body>
 </html>

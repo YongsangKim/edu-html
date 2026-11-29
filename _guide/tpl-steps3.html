@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>단계형 실습 템플릿 견본 3</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/parts/kbd-cj.css">
+<link rel="stylesheet" href="../resources/css/parts/chart.css">
+<link rel="stylesheet" href="../resources/css/apps/chatgpt.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.prompt-preview b{font-weight:600}
+.pt-y{color:var(--gpt-pt-y)}
+.pt-r{color:var(--c-gpt-pt-r)}
+.pt-b{color:var(--c-primary)}
+.ans-chart{position:relative;margin:4px 0 10px;border-radius:8px;background:var(--c-white);cursor:pointer;touch-action:none}
+.ans-chart.is-press{outline:4px solid var(--c-primary)}
+.ans-tool{display:flex;padding:0;border:0;background:none;color:inherit;cursor:default}
+.ans-tool.is-hit{cursor:pointer}
+.ans-ctx{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;padding-bottom:120px;background:color-mix(in srgb,var(--c-black) 18%,transparent)}
+.ans-ctx ul{margin:0;padding:10px 6px;width:300px;list-style:none;border-radius:26px;background:var(--c-white);box-shadow:0 8px 30px color-mix(in srgb,var(--c-black) 25%,transparent)}
+.ans-ctx li{display:flex;align-items:center;gap:18px;height:62px;padding:0 22px;font-size:24px;font-weight:600;color:var(--c-black);cursor:pointer}
+.ans-ctx li svg{flex:0 0 auto;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.p10-cards{position:absolute;left:1250px;top:120px;width:620px;box-sizing:border-box;padding:30px;border:solid 6px var(--c-purple);border-radius:36px;background:var(--c-white);display:flex;flex-direction:column;gap:22px;font-family:var(--ff-title)}
+.p10-cards.is-off{display:none}
+.p10-cards h3{margin:0;font-weight:normal;font-size:var(--fs-36);color:var(--c-purple);text-align:center}
+.p10-row{display:flex;gap:16px;justify-content:center}
+.p10-card{flex:1;height:96px;padding:0 6px;line-height:1.1;letter-spacing:-0.08em;box-sizing:border-box;border:solid 5px transparent;border-radius:20px;font:inherit;font-size:var(--fs-36);color:var(--c-ink);cursor:pointer;box-shadow:0 8px 0 color-mix(in srgb,var(--c-black) 12%,transparent);transition:transform .15s}
+.p10-card.y{background:var(--c-gauge-5)}
+.p10-card.r{background:var(--c-card-tone-6)}
+.p10-card.b{background:var(--c-home-pink-1)}
+.p10-card:hover{transform:translateY(-4px)}
+.p10-card.is-on{border-color:var(--c-ink)}
+.p10-card:disabled{opacity:.4;cursor:default;transform:none}
+.p10-hint{align-self:flex-end;height:64px;min-width:0;padding:0 30px;font-size:var(--fs-36)}
+.p10-hint-text{text-align:center;font-size:var(--fs-52)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  function formatTime(h) {
+    var m = h % 24;
+    return (m < 12 ? '오전 ' : '오후 ') + (m % 12 || 12) + '시';
+  }
+  var DATA = [15, 15, 12, 20, 25, 30, 20, 15, 14].map(function (v, i) { return { label: formatTime(i * 3), value: v }; });
+  var RESULT = {
+    bar: { name: '막대 그래프', text: '기온표를 막대그래프로 시각화했어요. 막대의 높이를 비교하면 오후 3시의 기온이 30℃로 가장 높고, 오전 6시의 기온이 12℃로 가장 낮다는 것을 확인할 수 있어요.' },
+    line: { name: '꺾은선 그래프', text: '요청하신 기온표 이미지를 분석하여 꺾은선그래프로 시각화했습니다. 낮 동안 기온이 올라갔다가 저녁에 내려가는 패턴을 확인할 수 있습니다.' }
+  };
+  var SAY_CARDS = '프롬프트 카드 중 노란색, 빨간색, 파란색 카드를 각각 하나씩 골라 문장을 만들고, 전송 버튼을 눌러봐요.';
+  var SAY_DOWNLOAD = '완성된 그래프를 핸드폰에 저장해 볼까요? 그래프를 꾹 눌러 저장을 하거나, 그래프 아래에 있는 다운로드 버튼을 눌러보세요.';
+  var ORDER = ['y', 'r', 'b'];
+  var panel = null;
+  var picked = [];
+  var kind = '';
+  var done = false;
+  var hintPop = null;
+  var hintTimer = null;
+
+  function build(c) {
+    if (panel) panel.remove();
+    if (hintPop) hintPop.remove();
+    picked = [];
+    kind = '';
+    panel = document.createElement('div');
+    panel.className = 'p10-cards is-off';
+    panel.innerHTML = '<h3>프롬프트 카드</h3>' +
+      '<div class="p10-row"><button type="button" class="p10-card y" data-color="y">첨부한 기온표 이미지를</button></div>' +
+      '<div class="p10-row"><button type="button" class="p10-card r" data-color="r" data-kind="line">꺾은선 그래프로</button><button type="button" class="p10-card r" data-color="r" data-kind="bar">막대 그래프로</button></div>' +
+      '<div class="p10-row"><button type="button" class="p10-card b" data-color="b">시각화해 줘<br>(그려줘).</button><button type="button" class="p10-card b" data-color="b" data-wrong="1">읽어줘.</button></div>' +
+      '<button type="button" class="card-btn is-popup p10-hint">힌트</button>';
+    c.main.appendChild(panel);
+    hintPop = document.createElement('div');
+    hintPop.className = 'avatar-popup is-off';
+    hintPop.innerHTML = '<div class="avatar-popup-panel"><div class="avatar-popup-avatar"><img src="' + c.core.legacy + 'img/common/avatar_quiz.png" alt=""></div><div class="avatar-popup-body"><p class="avatar-popup-text p10-hint-text">첨부한 기온표 이미지를 막대 그래프로 시각화해 줘(그려줘).</p></div></div>';
+    c.main.appendChild(hintPop);
+    var btns = Array.prototype.slice.call(panel.querySelectorAll('.p10-card'));
+    function sync() { btns.forEach(function (b) { b.disabled = b.dataset.color !== ORDER[picked.length]; }); }
+    sync();
+    function pick(b, quiet) {
+      if (b.disabled) return;
+      if (b.dataset.wrong) {
+        c.warn('‘그려줘’라고 입력해야 해요.', { big: true, ms: 3000 });
+        return;
+      }
+      if (!quiet) c.core.playClick();
+      b.classList.add('is-on');
+      picked.push({ color: b.dataset.color, text: b.textContent });
+      if (b.dataset.kind) kind = b.dataset.kind;
+      showInput(c);
+      sync();
+      if (picked.length === ORDER.length && !quiet) armSend(c);
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { pick(b, false); }); });
+    panel._replay = function () {
+      ['.p10-card.y', '.p10-card.r[data-kind="bar"]', '.p10-card.b:not([data-wrong])'].forEach(function (q) { pick(panel.querySelector(q), true); });
+    };
+    panel.querySelector('.p10-hint').addEventListener('click', function () {
+      c.core.playClick();
+      hintPop.classList.remove('is-off');
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(function () { hintPop.classList.add('is-off'); }, 3000);
+    });
+  }
+  function armSend(c) {
+    var voice = c.app.refs.chat.voice;
+    voice.dataset.hit = 'send';
+    c.hitPad(voice, 'send');
+    c.arm('send');
+  }
+  function showInput(c) {
+    c.app.refs.chat.input.innerHTML = picked.map(function (p) { return '<b class="pt-' + p.color + '">' + p.text + '</b>'; }).join(' ');
+  }
+
+  function result(c, step) {
+    var chat = c.app.refs.chat;
+    var log = chat.log;
+    var alive = c.alive();
+    done = false;
+    panel.classList.add('is-off');
+    var k = kind || 'bar';
+    var r = RESULT[k];
+    log.insertAdjacentHTML('beforeend', '<div class="gpt-me">' + c.app.attachHtml('table') + picked.map(function (p) { return p.text; }).join(' ') + '</div>');
+    chat.input.textContent = '';
+    var wait = document.createElement('span');
+    wait.className = 'gpt-dot';
+    log.appendChild(wait);
+    c.say('이미지 분석 중 …', '', '');
+    var svg = c.core.chartSvg(DATA, { type: k, width: 900, height: 560, title: '하루 기온 변화', unit: '기온(℃)', xTitle: '시간', fs: 18 });
+    c.later(function () {
+      wait.remove();
+      var ans = document.createElement('div');
+      ans.className = 'gpt-ai';
+      var txt = document.createElement('p');
+      txt.style.margin = '0 0 8px';
+      ans.appendChild(txt);
+      log.appendChild(ans);
+      var I = c.core.icon;
+      var rest = '<div class="ans-chart">' + svg + '</div><div class="gpt-tools">' +
+        ['copy', 'speakerWave', 'thumb', 'thumbDown'].map(function (n) { return '<span class="ans-tool">' + I(n) + '</span>'; }).join('') +
+        '<button type="button" class="ans-tool is-hit" data-hit="download" aria-label="그래프 저장">' + I('shareUp') + '</button><span class="ans-tool">' + I('dotsH') + '</span></div>';
+      function showRest() {
+        if (!alive()) return;
+        ans.insertAdjacentHTML('beforeend', rest);
+        chat.voice.className = 'gpt-voice';
+        chat.voice.innerHTML = c.app.bars;
+        log.scrollTop = log.scrollHeight;
+        c.say('숫자로 된 기온표가 ' + r.name + '로 바뀌었어요! 기온의 변화를 한눈에 볼 수 있네요.', 'smile_present', 'medium long');
+        c.later(function () { download(c, ans); }, 5000);
+      }
+      if (c.core.editMode) { txt.textContent = r.text; showRest(); return; }
+      c.core.typeText(txt, r.text, { speed: 20, onTick: function () { log.scrollTop = log.scrollHeight; }, onDone: showRest });
+    }, 2400);
+  }
+
+  function download(c, ans) {
+    var phone = c.frame.querySelector('.phone-screen');
+    var chart = ans.querySelector('.ans-chart');
+    var btn = ans.querySelector('[data-hit="download"]');
+    var timer = null;
+    var menu = null;
+    c.say(SAY_DOWNLOAD, 'wink_present', 'medium long large');
+    c.hitPad(btn, 'download');
+    c.finger('download', true);
+    function save() {
+      if (done) return;
+      done = true;
+      c.core.clearFingers();
+      c.core.playClick();
+      c.say('다운로드 완료!', 'smile_point', '');
+      var alive = c.alive();
+      setTimeout(function () { if (alive()) c.finish(); }, 1200);
+    }
+    function open() {
+      if (done || menu) return;
+      chart.classList.remove('is-press');
+      var I = c.core.icon;
+      menu = document.createElement('div');
+      menu.className = 'ans-ctx';
+      menu.innerHTML = '<ul>' + [['복사', 'copy'], ['저장', 'download'], ['공유', 'share'], ['좋아요', 'thumb'], ['별로예요', 'thumbDown']].map(function (m) {
+        return '<li data-act="' + m[1] + '"' + (m[1] === 'download' ? ' data-hit="save"' : '') + '>' + I(m[1]) + m[0] + '</li>';
+      }).join('') + '</ul>';
+      phone.appendChild(menu);
+      var item = menu.querySelector('[data-hit="save"]');
+      c.hitPad(item, 'save');
+      c.finger('save', true);
+      menu.addEventListener('click', function (e) {
+        var li = e.target.closest('li');
+        menu.remove();
+        menu = null;
+        c.core.clearFingers();
+        if (li && li.dataset.act === 'download') save();
+      });
+    }
+    chart.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    chart.addEventListener('pointerdown', function () { chart.classList.add('is-press'); timer = setTimeout(open, 700); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) {
+      chart.addEventListener(t, function () { chart.classList.remove('is-press'); clearTimeout(timer); });
+    });
+    btn.addEventListener('click', function () { save(); });
+  }
+
+  window.PAGE = {
+    type: 'steps',
+    subject: 'gwa',
+    title: 'AI에게 부탁해! 데이터 시각화',
+    next: '../gwa/02/page11.html',
+    phone: {
+      app: 'chatgpt',
+      dark: true,
+      homeGpt: true,
+      chat: {
+        texts: {},
+        attach: { table: { kind: 'table', head: ['시간', '기온(℃)'], rows: DATA.map(function (d) { return [d.label, d.value]; }) } },
+        gallery: [
+          { emoji: '🏖️', aria: '바다 사진' },
+          { attach: 'table', hit: 'table', aria: '하루 기온표' },
+          { emoji: '🐶', aria: '강아지 사진' },
+          { emoji: '🍰', aria: '케이크 사진' }
+        ]
+      }
+    },
+    finger: { beside: false },
+    finish: {
+      pages: [
+        { title: '다운로드 완료!', text: '다운로드 버튼을 누르니 AI가 만든 멋진 그래프가 핸드폰에 png 그림 파일로 안전하게 저장되었네요.', btn: '→' },
+        { text: '이미지 첨부부터 프롬프트 전송, 파일 다운로드까지! AI를 활용하니, 복잡한 데이터 시각화 자료를 순식간에 만들고 저장이 가능해요.', btn: '→' },
+        { text: '이제 퀴즈를 풀며 배운 내용을 확인해볼까요?', btn: '확인' }
+      ]
+    },
+    state: {},
+    steps: [
+      { say: '기온표 이미지를 ChatGPT에 첨부하고, 원하는 그래프를 만들어 달라고 부탁해 보세요!', pose: 'smile_present', size: 'medium long', screen: 'home', hit: 'app', first: true },
+      { say: '아래의 + 버튼을 클릭해보세요.', pose: 'wink_point4', screen: 'chat', chat: { sugg: true }, hit: 'plus' },
+      { say: '‘사진’ 버튼을 눌러, 하루 기온표 파일을 선택해주세요.', pose: 'wink_point3', screen: 'chat', chat: { sugg: true, menu: true }, hit: 'photo' },
+      { say: '‘사진’ 버튼을 눌러, 하루 기온표 파일을 선택해주세요.', pose: 'wink_present', screen: 'chat', chat: { sugg: true, sheet: 'gallery' }, hit: 'table' },
+      { say: '기온표 이미지가 ChatGPT 입력창에 업로드되었어요. 이제 표데이터를 그림으로 그려 달라고 명령을 입력해 볼까요?', pose: 'smile_point', size: 'medium long', screen: 'chat', chat: { file: 'table', voice: 'send' } },
+      { say: '이미지 분석 중 …', pose: '', screen: 'chat', chat: { voice: 'stop' }, run: true }
+    ],
+    fg: { app: [15, -37], plus: [20, -20], photo: [-60, -30], table: [0, -20], send: [20, -20], download: [20, -10], save: [-120, -30] },
+    hot: { app: [0, 0, 0, 0], plus: [-8, -8, 16, 16, 30], photo: [0, 0, 0, 0], table: [0, 0, 0, 0], send: [-2, -2, 4, 4], download: [-10, -10, 20, 20, 10], save: [0, 0, 0, 0] },
+    hooks: {
+      init: function (c) {
+        Array.prototype.forEach.call(c.app.refs.chat.gallery.querySelectorAll('[data-wrong]'), function (b) {
+          b.addEventListener('click', function () {
+            if (c.index === 3) c.warn('하루 기온표 파일을 선택해주세요.', { big: true, ms: 3000 });
+          });
+        });
+      },
+      onEnter: function (step, c) {
+        var i = c.index;
+        if (i < 4) {
+          if (panel) { panel.remove(); panel = null; }
+          if (hintPop) { hintPop.remove(); hintPop = null; }
+          return;
+        }
+        if (i === 4) {
+          build(c);
+          c.later(function () {
+            c.say(SAY_CARDS, 'wink_present', 'medium long');
+            panel.classList.remove('is-off');
+          }, 3000);
+          if (c.core.editMode) { panel._replay(); armSend(c); }
+        }
+        if (i === 5) {
+          if (!panel || picked.length < 3) { build(c); panel._replay(); }
+          showInput(c);
+          result(c, step);
+        }
+      }
+    }
+  };
+})();
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/parts/kbd-cj.js"></script>
+<script src="../resources/js/parts/chart.js"></script>
+<script src="../resources/js/apps/chatgpt.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

@@ -1,115 +1,126 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>차례대로 맞추는 몸속 퍼즐 게임</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p03-gauge{left:62px;top:36px;width:757px;z-index:5}
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>차례대로 맞추는 몸속 퍼즐 게임</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/gauge.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/step-flow.css">
+<style>
+.stage>main{background:#bfe0f7 url('../../gwa/09/img/p02_bg_full.jpg') center top / cover no-repeat}
+.p03-gauge{left:62px;top:36px;width:757px;z-index:5}
+.p03-panel{position:absolute;inset:0;overflow:hidden}
+.p03-body{position:absolute;inset:0}
+.p03-zone{position:absolute;box-sizing:border-box;border:dashed 5px var(--c-purple);border-radius:22px;background:rgba(72,21,156,.12);transition:all .4s;display:flex;align-items:center;justify-content:center;font-family:var(--ff-title);font-size:var(--fs-36);color:rgba(72,21,156,.45)}
+.p03-zone[data-key="mouth"]{left:888px;top:288px;width:82px;height:56px}
+.p03-zone[data-key="stomach"]{left:938px;top:452px;width:88px;height:82px}
+.p03-zone[data-key="intestine"]{left:888px;top:536px;width:150px;height:136px}
+.p03-zone.is-done{border-color:var(--c-ok);border-style:solid;background:rgba(47,191,113,.3);color:#1f9d5a;box-shadow:0 0 30px 8px rgba(47,191,113,.65)}
+.p03-svg{position:absolute;left:0;top:0;width:1920px;height:960px;pointer-events:none}
+.p03-svg path{fill:none;stroke:var(--c-ok);stroke-width:12;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(47,191,113,.9));stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s ease}
+.p03-food{position:absolute;left:884px;top:-10px;width:90px;height:90px;box-sizing:border-box;padding:10px;border-radius:50%;background:rgba(255,255,255,.95);border:4px solid var(--c-ok);box-shadow:0 6px 18px rgba(47,191,113,.45);display:flex;align-items:center;justify-content:center;font-size:var(--fs-56);line-height:1;transition:left 1s ease,top 1.2s ease,opacity .5s;z-index:3}
+.p03-food img{width:100%;height:100%;object-fit:contain}
+.p03-flow{position:absolute;left:1487px;top:117px;width:330px;height:554px;box-sizing:border-box;border-radius:30px;background:rgba(255,255,255,.65);border:solid 4px rgba(255,255,255,.9)}
+.p03-chip{position:absolute;left:45px;width:240px;height:110px;box-sizing:border-box;padding-top:6px;display:flex;align-items:center;justify-content:center;border:solid 5px var(--c-purple);border-radius:26px;background:var(--c-white);font-family:var(--ff-title);font-size:var(--fs-56);color:var(--c-ink);opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s}
+.p03-chip.is-on{opacity:1;transform:none}
+.p03-arrow{position:absolute;left:145px;width:0;height:0;border-style:solid;border-width:30px 20px 0 20px;border-color:var(--c-purple) transparent transparent transparent;opacity:0;transition:opacity .5s}
+.p03-arrow.is-on{opacity:1}
+.p03-icon{position:absolute;left:40px;top:710px;width:236px;height:236px;box-sizing:border-box;border-radius:50%;border:solid 6px var(--c-purple);background:var(--c-purple) url('../../gwa/09/img/p02_aro_face.png') center bottom / contain no-repeat;box-shadow:0 12px 0 0 rgba(72,21,156,.18);z-index:1}
+.p03-order{position:absolute;left:175px;top:755px;width:1210px;height:156px;box-sizing:border-box;padding:0 40px 0 120px;display:flex;align-items:center;margin:0;background:var(--c-white);border:solid 6px var(--c-purple);border-radius:78px;box-shadow:0 12px 0 0 rgba(72,21,156,.18);font-family:var(--ff-title);font-size:var(--fs-48);line-height:1.15;color:var(--c-purple);letter-spacing:-0.05em;word-break:keep-all;text-align:left}
+</style>
+</head><body><div id="app"></div>
+<script>window.PAGE = { type: 'custom', subject: 'gwa', title: '차례대로 맞추는 몸속 퍼즐 게임', next: 'page04.html' };</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script src="../../resources/js/parts/gauge.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var gaugeEl = core.el('div', 'gauge p03-gauge');
+  gaugeEl.appendChild(core.el('div', 'gauge-fill'));
+  main.appendChild(gaugeEl);
+  core.gauge(gaugeEl, 100);
 
-        main.bg-default{background:#bfe0f7 url('img/p02_bg_full.jpg') center top / cover no-repeat}
-        .p03-panel{position:absolute;inset:0;overflow:hidden}
-        .p03-body{position:absolute;inset:0}
-        .p03-zone{position:absolute;box-sizing:border-box;border:dashed 5px var(--c-purple);border-radius:22px;background:rgba(72,21,156,.12);transition:all .4s;
-          display:flex;align-items:center;justify-content:center;font-family:'Cafe24 Ssurround';font-size:36px;color:rgba(72,21,156,.45)}
-        .p03-zone[data-key="mouth"]{left:888px;top:288px;width:82px;height:56px}
-        .p03-zone[data-key="stomach"]{left:938px;top:452px;width:88px;height:82px}
-        .p03-zone[data-key="intestine"]{left:888px;top:536px;width:150px;height:136px}
-        .p03-zone.is-done{border-color:#2fbf71;border-style:solid;background:rgba(47,191,113,.3);color:#1f9d5a;box-shadow:0 0 30px 8px rgba(47,191,113,.65)}
-        .p03-svg{position:absolute;left:0;top:0;width:1920px;height:960px;pointer-events:none}
-        .p03-svg path{fill:none;stroke:#2fbf71;stroke-width:12;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px rgba(47,191,113,.9));stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s ease}
-        .p03-food{position:absolute;left:884px;top:-10px;width:90px;height:90px;box-sizing:border-box;padding:10px;border-radius:50%;background:rgba(255,255,255,.95);border:4px solid #2fbf71;box-shadow:0 6px 18px rgba(47,191,113,.45);display:flex;align-items:center;justify-content:center;font-size:56px;line-height:1;transition:left 1s ease,top 1.2s ease,opacity .5s;z-index:3}
-        .p03-food img{width:100%;height:100%;object-fit:contain}
+  var panel = core.el('div', 'p03-panel');
+  var body = core.el('div', 'p03-body');
+  var mouth = core.el('div', 'p03-zone'); mouth.dataset.key = 'mouth';
+  var stomach = core.el('div', 'p03-zone'); stomach.dataset.key = 'stomach';
+  var intestine = core.el('div', 'p03-zone'); intestine.dataset.key = 'intestine';
+  body.appendChild(mouth);
+  body.appendChild(stomach);
+  body.appendChild(intestine);
 
-        .p03-flow{position:absolute;left:1487px;top:117px;width:330px;height:554px;box-sizing:border-box;border-radius:30px;background:rgba(255,255,255,.65);border:solid 4px rgba(255,255,255,.9)}
-        .p03-chip{position:absolute;left:45px;width:240px;height:110px;box-sizing:border-box;padding-top:6px;display:flex;align-items:center;justify-content:center;border:solid 5px var(--c-purple);border-radius:26px;background:var(--c-white);
-          font-family:'Cafe24 Ssurround';font-size:54px;color:var(--c-ink);opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s}
-        .p03-chip.is-on{opacity:1;transform:none}
-        .p03-arrow{position:absolute;left:145px;width:0;height:0;border-style:solid;border-width:30px 20px 0 20px;border-color:var(--c-purple) transparent transparent transparent;opacity:0;transition:opacity .5s}
-        .p03-arrow.is-on{opacity:1}
+  var ns = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'p03-svg');
+  svg.setAttribute('viewBox', '0 0 1920 960');
+  var path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M929 316 L982 493 L963 604');
+  path.setAttribute('pathLength', '1');
+  svg.appendChild(path);
+  body.appendChild(svg);
 
-        .p03-icon{position:absolute;left:40px;top:710px;width:236px;height:236px;box-sizing:border-box;border-radius:50%;border:solid 6px var(--c-purple);background:var(--c-purple) url('img/p02_aro_face.png') center bottom / contain no-repeat;box-shadow:0 12px 0 0 rgba(72,21,156,.18);z-index:1}
-        .p03-order{position:absolute;left:175px;top:755px;width:1210px;height:156px;box-sizing:border-box;padding:0 40px 0 120px;display:flex;align-items:center;margin:0;
-          background:var(--c-white);border:solid 6px var(--c-purple);border-radius:78px;box-shadow:0 12px 0 0 rgba(72,21,156,.18);
-          font-family:'Cafe24 Ssurround';font-size:46px;line-height:1.15;color:var(--c-purple);letter-spacing:-0.05em;word-break:keep-all;text-align:left}
-    </style>
-</head>
-<body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-          <div class="gauge p03-gauge"><div class="gauge-fill" style="width:100%"></div></div>
+  var food = core.el('div', 'p03-food');
+  var fImg = core.el('img');
+  fImg.src = core.src('img/p03_food.png');
+  fImg.alt = '';
+  fImg.onerror = function () { fImg.replaceWith(document.createTextNode('🍎')); };
+  food.appendChild(fImg);
+  body.appendChild(food);
+  panel.appendChild(body);
 
-          <div class="p03-panel">
-            <div class="p03-body">
-              <div class="p03-zone" data-key="mouth" id="p03Mouth"></div>
-              <div class="p03-zone" data-key="stomach" id="p03Stomach"></div>
-              <div class="p03-zone" data-key="intestine" id="p03Intestine"></div>
-              <svg class="p03-svg" viewBox="0 0 1920 960"><path id="p03Path" d="M929 316 L982 493 L963 604" pathLength="1"/></svg>
-              <div class="p03-food" id="p03Food"><img src="img/p03_food.png" alt="" onerror="this.replaceWith(document.createTextNode('🍎'))"></div>
-            </div>
-            <div class="p03-flow">
-              <div class="p03-chip" id="p03C1" style="top:30px">입</div><div class="p03-arrow" id="p03A1" style="top:154px"></div>
-              <div class="p03-chip" id="p03C2" style="top:222px">위</div><div class="p03-arrow" id="p03A2" style="top:346px"></div>
-              <div class="p03-chip" id="p03C3" style="top:414px">장</div>
-            </div>
-          </div>
+  var flowBox = core.el('div', 'p03-flow');
+  var c1 = core.el('div', 'p03-chip', '입'); c1.style.top = '30px';
+  var a1 = core.el('div', 'p03-arrow'); a1.style.top = '154px';
+  var c2 = core.el('div', 'p03-chip', '위'); c2.style.top = '222px';
+  var a2 = core.el('div', 'p03-arrow'); a2.style.top = '346px';
+  var c3 = core.el('div', 'p03-chip', '장'); c3.style.top = '414px';
+  [c1, a1, c2, a2, c3].forEach(function (n) { flowBox.appendChild(n); });
+  panel.appendChild(flowBox);
+  main.appendChild(panel);
 
-          <div class="p03-icon"></div>
-          <p class="p03-order" id="p03Ask">음식물은 입, 위, 장의 정해진 순서에 따라 이동하며 소화되는구나!</p>
+  main.appendChild(core.el('div', 'p03-icon'));
+  main.appendChild(core.el('p', 'p03-order', '음식물은 입, 위, 장의 정해진 순서에 따라 이동하며 소화되는구나!'));
 
-          <div class="avatar-modal p03-modal is-off" id="p03Modal">
-            <div class="avatar-card">
-              <img class="avatar-card-avatar" src="../../resources/img/common/avatar_finish.png" alt="">
-              <div class="avatar-card-body">
-                <div class="step-flow">
-                  <div class="step-panel is-title">
-                    <p class="avatar-card-title">몸속 퍼즐 완료!</p>
-                    <p class="avatar-card-text">음식이 [입] <span style="font-family:Pretendard">→</span> [위] <span style="font-family:Pretendard">→</span> [장] 으로 이동하는 소화과정 퍼즐을 완성했어요.</p>
-                    <a href="page04.html" class="avatar-card-btn card-btn is-popup is-arrow js-nav-effect js-sfx" data-sound="sound/click.mp3">→</a>
-                  </div>
-                  <div class="step-panel">
-                    <p class="avatar-card-text">음식이 정해진 순서대로 이동하는 것처럼, 컴퓨터도 입력된 명령을 차례차례 실행해.</p>
-                    <a href="page04.html" class="avatar-card-btn card-btn is-popup is-arrow js-nav-effect js-sfx" data-sound="sound/click.mp3">→</a>
-                  </div>
-                  <div class="step-panel">
-                    <p class="avatar-card-text">이것을 컴퓨터 용어로 ‘순차’라고 해. 컴퓨터는 어떻게 순서대로 일하는지 조금 더 자세히 알아보자!</p>
-                    <a href="page04.html" class="avatar-card-btn card-btn is-popup js-nav-effect js-sfx" data-sound="sound/click.mp3">다음</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+  var modal = core.el('div', 'avatar-modal p03-modal is-off');
+  var card = core.el('div', 'avatar-card');
+  var av = core.el('img', 'avatar-card-avatar');
+  av.src = core.legacy + 'img/common/avatar_finish.png';
+  av.alt = '';
+  card.appendChild(av);
+  var cardBody = core.el('div', 'avatar-card-body');
+  var stepFlow = core.el('div', 'step-flow');
+  [
+    { title: '몸속 퍼즐 완료!', html: '음식이 [입] <span style="font-family:Pretendard">→</span> [위] <span style="font-family:Pretendard">→</span> [장] 으로 이동하는 소화과정 퍼즐을 완성했어요.', btn: '→', arrow: true },
+    { html: '음식이 정해진 순서대로 이동하는 것처럼, 컴퓨터도 입력된 명령을 차례차례 실행해.', btn: '→', arrow: true },
+    { html: '이것을 컴퓨터 용어로 ‘순차’라고 해. 컴퓨터는 어떻게 순서대로 일하는지 조금 더 자세히 알아보자!', btn: '다음', arrow: false }
+  ].forEach(function (s) {
+    var sp = core.el('div', 'step-panel' + (s.title ? ' is-title' : ''));
+    if (s.title) sp.appendChild(core.el('p', 'avatar-card-title', s.title));
+    var tx = core.el('p', 'avatar-card-text');
+    tx.innerHTML = s.html;
+    sp.appendChild(tx);
+    var a = core.el('a', 'avatar-card-btn card-btn is-popup' + (s.arrow ? ' is-arrow' : '') + ' js-nav-effect js-sfx', s.btn);
+    a.href = 'page04.html';
+    a.dataset.sound = 'sound/click.mp3';
+    sp.appendChild(a);
+    stepFlow.appendChild(sp);
+  });
+  cardBody.appendChild(stepFlow);
+  card.appendChild(cardBody);
+  modal.appendChild(card);
+  main.appendChild(modal);
+  core.stepFlow(stepFlow);
 
-  <script src="../../resources/js/header.js" data-title="차례대로 맞추는 몸속 퍼즐 게임" data-next="page04.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const food = $('p03Food');
-    const path = $('p03Path');
-    const at = (ms, fn) => setTimeout(fn, ms);
-    const go = (cx, cy) => { food.style.left = (cx - 45) + 'px'; food.style.top = (cy - 45) + 'px'; };
-
-    at(600, () => go(929, 316));
-    at(1700, () => $('p03Mouth').classList.add('is-done'));
-    at(2000, () => { path.style.strokeDashoffset = '0.38'; go(982, 493); });
-    at(3400, () => $('p03Stomach').classList.add('is-done'));
-    at(4400, () => { path.style.strokeDashoffset = '0'; go(963, 604); });
-    at(5800, () => { $('p03Intestine').classList.add('is-done'); food.style.opacity = '0'; });
-    at(8300, () => { $('p03C1').classList.add('is-on'); });
-    at(9100, () => { $('p03A1').classList.add('is-on'); $('p03C2').classList.add('is-on'); });
-    at(9900, () => { $('p03A2').classList.add('is-on'); $('p03C3').classList.add('is-on'); });
-    at(11500, () => { $('p03Modal').classList.remove('is-off'); });
-  })();
-  </script>
-</body>
-</html>
+  function goPos(cx, cy) { food.style.left = (cx - 45) + 'px'; food.style.top = (cy - 45) + 'px'; }
+  setTimeout(function () { goPos(929, 316); }, 600);
+  setTimeout(function () { mouth.classList.add('is-done'); }, 1700);
+  setTimeout(function () { path.style.strokeDashoffset = '0.38'; goPos(982, 493); }, 2000);
+  setTimeout(function () { stomach.classList.add('is-done'); }, 3400);
+  setTimeout(function () { path.style.strokeDashoffset = '0'; goPos(963, 604); }, 4400);
+  setTimeout(function () { intestine.classList.add('is-done'); food.style.opacity = '0'; }, 5800);
+  setTimeout(function () { c1.classList.add('is-on'); }, 8300);
+  setTimeout(function () { a1.classList.add('is-on'); c2.classList.add('is-on'); }, 9100);
+  setTimeout(function () { a2.classList.add('is-on'); c3.classList.add('is-on'); }, 9900);
+  setTimeout(function () { modal.classList.remove('is-off'); }, 11500);
+};
+</script>
+</body></html>

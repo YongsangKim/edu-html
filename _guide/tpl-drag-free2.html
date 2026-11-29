@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>끌어 놓기 그림 옆 칸 견본</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../resources/css/templates/drag.css">
+<style>
+.s7-tabs{position:absolute;left:82px;top:33px;display:flex;gap:1px;z-index:5}
+.s7-tab{width:386px;height:88px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:solid 5px var(--c-ink);border-bottom:0;border-radius:30px 30px 0 0;background:var(--c-sky);font-family:var(--ff-title);font-size:var(--fs-52);color:var(--c-white)}
+.s7-tab.is-active{background:var(--c-navy)}
+.s7-scene{position:absolute;left:70px;top:121px;width:1188px;height:388px;box-sizing:border-box;border:solid 6px var(--c-ink);border-radius:20px;overflow:hidden;background:var(--c-white)}
+.s7-scene img{display:block;width:100%;height:100%;object-fit:cover}
+.drag-board.is-free .drag-slot.s7-zone{border:solid 8px var(--c-primary);border-radius:20px;background:var(--c-white)}
+.drag-board.is-free .drag-slot.s7-zone[data-filled]{border-color:var(--c-primary)}
+.s7-zone::before{content:'';position:absolute;right:2px;top:2px;z-index:6;width:69px;height:65px;background:url('../resources/img/common/icon_star.png') 0 0 / contain no-repeat}
+.s7-zone[data-filled]::before{background-image:url('../resources/img/common/icon_star_on.png')}
+.s7-zone .drag-hint{font-size:var(--fs-60);text-align:center;white-space:normal;color:var(--c-primary)}
+.drag-board.is-free .drag-tray .drag-card.is-pic{padding:0;border:0;border-radius:15px;background:var(--c-white)}
+.drag-tray .drag-card.is-pic img{border:solid 4px var(--c-white);border-radius:15px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var P = '../sa/07/img/';
+var TABS = ['학교 가는 길', '학교 주변', '집 가는 길'];
+var SET = [
+  [['guard', 1], ['park', 0], ['pharmacist', 0], ['bus', 1]],
+  [['stationery', 1], ['librarian', 0], ['clerk', 1], ['exercise', 0]],
+  [['bus', 0], ['exercise', 1], ['park', 1], ['stationery', 0]]
+];
+var cards = [];
+var rounds = SET.map(function (set, r) {
+  var ok = [];
+  var ids = set.map(function (c) {
+    var id = 'r' + r + '_' + c[0];
+    cards.push({ id: id, img: P + 'p02_card_' + c[0] + '.png' });
+    if (c[1]) ok.push(id);
+    return id;
+  });
+  var hint = '이곳에<br>이웃카드를<br>놓아주세요';
+  return {
+    cards: ids,
+    slots: [
+      { id: 'a' + r, accept: ok, x: 1388, y: 40, w: 410, h: 410, cls: 's7-zone', hint: hint },
+      { id: 'b' + r, accept: ok, x: 1388, y: 507, w: 410, h: 410, cls: 's7-zone', hint: hint }
+    ]
+  };
+});
+window.PAGE = {
+  type: 'drag',
+  subject: 'sa',
+  title: '하루 속 이웃 찾기 미션!',
+  layout: 'free',
+  shuffle: true,
+  rightSound: 'correct',
+  card: { w: 259, h: 259 },
+  tray: { x: 73, y: 572, w: 1180, h: 336 },
+  trayLabel: '이웃카드',
+  trayLabelStyle: 'pill',
+  trayGap: 30,
+  cards: cards,
+  rounds: rounds,
+  wrongPopup: { text: '이 장면에서 만날 수 있는 이웃을<br>다시 찾아볼까요?' },
+  onRound: function (i, board) {
+    var scene = document.createElement('div');
+    scene.className = 's7-scene';
+    var pic = document.createElement('img');
+    pic.alt = '';
+    pic.src = P + 'p02_scene_' + (i + 1) + '.jpg';
+    scene.appendChild(pic);
+    var tabs = document.createElement('div');
+    tabs.className = 's7-tabs';
+    TABS.forEach(function (t, k) {
+      var tab = document.createElement('p');
+      tab.className = 's7-tab' + (k === i ? ' is-active' : '');
+      tab.style.margin = '0';
+      tab.textContent = t;
+      tabs.appendChild(tab);
+    });
+    board.insertBefore(scene, board.firstChild);
+    board.appendChild(tabs);
+  },
+  finish: {
+    avatar: 'correct',
+    title: '좋아요!',
+    texts: ['나의 하루 속에서 만날 수 있는 이웃을 찾았어요.']
+  },
+  next: 'tokens.html'
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/templates/drag.js"></script>
+</body>
+</html>

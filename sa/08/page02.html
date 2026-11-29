@@ -1,147 +1,140 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>인기 여행지 카드 짝 맞추기</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p02-stamps{position:absolute;left:18px;top:685px;width:592px;height:243px;box-sizing:border-box;padding:0;display:flex;align-items:center;justify-content:center;gap:10px;background:#023b95;border:solid 7px #91b9e7;border-radius:122px;z-index:8}
-        .p02-stamps b{position:absolute;left:190px;top:-36px;height:64px;padding:0 32px;box-sizing:border-box;display:flex;align-items:center;border:solid 4px #91b9e7;border-radius:32px;background:#789ce0;font:normal 40px 'Cafe24 Ssurround';letter-spacing:-0.04em;color:var(--c-white)}
-        .p02-stamp{flex:none;width:170px;height:170px;background: url('img/p02_stamp_off.png') center / contain no-repeat}
-        .p02-stamp.is-on{background:url('img/p02_stamp.png') center / contain no-repeat;animation:p02-stamp .4s ease}
-        @keyframes p02-stamp{0%{transform:scale(2);opacity:0}100%{transform:none;opacity:1}}
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인기 여행지 카드 짝 맞추기</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/ribbon.css">
+<style>
+.p02-stamps{position:absolute;left:18px;top:685px;width:592px;height:243px;box-sizing:border-box;padding:0;display:flex;align-items:center;justify-content:center;gap:10px;background:#023b95;border:solid 7px var(--c-sky);border-radius:122px;z-index:8}
+.p02-stamps b{position:absolute;left:190px;top:-36px;height:64px;padding:0 32px;box-sizing:border-box;display:flex;align-items:center;border:solid 4px var(--c-sky);border-radius:32px;background:#789ce0;font:normal var(--fs-5) var(--ff-title);letter-spacing:-0.04em;color:var(--c-white)}
+.p02-stamp{flex:none;width:170px;height:170px;background:url('../../sa/08/img/p02_stamp_off.png') center / contain no-repeat}
+.p02-stamp.is-on{background:url('../../sa/08/img/p02_stamp.png') center / contain no-repeat;animation:p02-stamp .4s ease}
+@keyframes p02-stamp{0%{transform:scale(2);opacity:0}100%{transform:none;opacity:1}}
 
-        .p02-bubble{position:absolute;left:30px;top:30px;width:560px;min-height:220px;margin:0;box-sizing:border-box;padding:26px;display:flex;align-items:center;justify-content:center;text-align:center;
-          background:var(--c-cream);border:solid 5px var(--c-purple);border-radius:30px;box-shadow:-7px 10px 6px 2px rgba(92,61,240,.17);
-          font-family:'Cafe24 Ssurround';font-size:36px;line-height:1.3;color:var(--c-purple);letter-spacing:-0.05em;word-break:keep-all;z-index:2}
-        .p02-bubble:before{content:'';position:absolute;left:220px;bottom:-58px;width:100px;height:70px;background:url('../../resources/img/common/p_guide_tail.png') 0 0 / contain no-repeat}
-        .p02-character{left:50px;top:270px}
+.p02-bubble{position:absolute;left:30px;top:30px;width:560px;min-height:220px;margin:0;box-sizing:border-box;padding:26px;display:flex;align-items:center;justify-content:center;text-align:center;background:#fffbf6;border:solid 5px var(--c-purple);border-radius:30px;box-shadow:-7px 10px 6px 2px rgba(92,61,240,.17);font-family:var(--ff-title);font-size:var(--fs-36);line-height:var(--lh-body);color:var(--c-purple);letter-spacing:-0.05em;word-break:keep-all;z-index:2}
+.p02-bubble:before{content:'';position:absolute;left:220px;bottom:-58px;width:100px;height:70px;background:url('../../resources/img/common/p_guide_tail.png') 0 0 / contain no-repeat}
+.p02-character{position:absolute;left:50px;top:270px;pointer-events:none}
+.p02-character img{display:block;max-width:none}
 
-        .p02-board{position:absolute;left:610px;top:42px;width:1282px;height:888px;box-sizing:border-box;padding-top:70px;background:#266cc8;border:solid 5px #91b9e7;border-radius:14px;box-shadow:14px 14px 0 0 rgba(140,170,220,.5);display:grid;gap:23px 20px;justify-content:center;align-content:center}
-        .p02-board-title{position:absolute;left:1070px;top:32px;--rb-w:355px;z-index:2}
-        .p02-card{position:relative;width:292px;height:350px;padding:0;border:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .5s ease}
-        .p02-card.is-back{transform:rotateY(180deg)}
-        .p02-card.is-done{cursor:default}
-        .p02-face{position:absolute;inset:0;box-sizing:border-box;border-radius:18px;backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;box-shadow:6px 6px 0 rgba(0,0,60,.28)}
-        .p02-front{background:var(--c-white);border:solid 5px var(--c-white)}
-        .p02-front i{flex:1 1 auto;border-radius:12px 12px 0 0;background:var(--c-mist) center / cover no-repeat}
-        .p02-front span{flex:0 0 70px;display:flex;align-items:center;justify-content:center;padding:2px 6px 0;font-family:'Cafe24 Ssurround';font-size:38px;line-height:1.1;color:var(--c-ink);text-align:center;letter-spacing:-0.06em}
-        .p02-back{transform:rotateY(180deg);background:var(--c-purple) repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 20px,transparent 20px 40px);align-items:center;justify-content:center;font-size:110px;background-image:url('img/p02_card_back.png');background-size:cover;border:solid 5px #053c85}
-        .p02-card.is-done .p02-front{border-color:var(--c-yellow);box-shadow:0 0 0 5px var(--c-yellow),6px 6px 0 rgba(0,0,60,.28)}
-        .p02-board.is-locked{pointer-events:none}
-    </style>
-</head>
-<body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-          <div class="p02-stamps"><b>여행 도장</b><span class="p02-stamp"></span><span class="p02-stamp"></span><span class="p02-stamp"></span></div>
-          <p class="p02-bubble" id="p02Bubble"></p>
-          <div class="char-box p02-character"><img src="img/p02_character_1.png" onerror="this.onerror=null;this.src='../img/character/sa_main.png'" alt="메인 캐릭터"></div>
-          <p class="ribbon is-tag p02-board-title">여행지 카드</p>
-          <div class="p02-board" id="p02Board"></div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+.p02-board{position:absolute;left:610px;top:42px;width:1282px;height:888px;box-sizing:border-box;padding-top:70px;background:var(--c-primary);border:solid 5px var(--c-sky);border-radius:14px;box-shadow:14px 14px 0 0 rgba(140,170,220,.5);display:grid;gap:23px 20px;justify-content:center;align-content:center}
+.p02-board-title{position:absolute;left:1070px;top:32px;--rb-w:355px;z-index:2}
+.p02-card{position:relative;width:292px;height:350px;padding:0;border:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .5s ease}
+.p02-card.is-back{transform:rotateY(180deg)}
+.p02-card.is-done{cursor:default}
+.p02-face{position:absolute;inset:0;box-sizing:border-box;border-radius:18px;backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column;box-shadow:6px 6px 0 rgba(0,0,60,.28)}
+.p02-front{background:var(--c-white);border:solid 5px var(--c-white)}
+.p02-front i{flex:1 1 auto;border-radius:12px 12px 0 0;background:var(--c-bg-soft) center / cover no-repeat}
+.p02-front span{flex:0 0 70px;display:flex;align-items:center;justify-content:center;padding:2px 6px 0;font-family:var(--ff-title);font-size:var(--fs-40);line-height:1.1;color:var(--c-ink);text-align:center;letter-spacing:-0.06em}
+.p02-back{transform:rotateY(180deg);background:var(--c-purple) url('../../sa/08/img/p02_card_back.png') center / cover no-repeat;align-items:center;justify-content:center;font-size:110px;border:solid 5px var(--c-priv-navy)}
+.p02-card.is-done .p02-front{border-color:var(--c-yellow);box-shadow:0 0 0 5px var(--c-yellow),6px 6px 0 rgba(0,0,60,.28)}
+.p02-board.is-locked{pointer-events:none}
+</style>
+</head><body><div id="app"></div>
+<script>window.PAGE = { type: 'custom', subject: 'sa', title: '인기 여행지 카드 짝 맞추기', next: 'page03.html' };</script>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  main.innerHTML =
+    '<div class="p02-stamps"><b>여행 도장</b><span class="p02-stamp"></span><span class="p02-stamp"></span><span class="p02-stamp"></span></div>' +
+    '<p class="p02-bubble" id="p02Bubble"></p>' +
+    '<div class="p02-character"><img id="p02CharImg" alt="메인 캐릭터"></div>' +
+    '<p class="ribbon is-tag p02-board-title">여행지 카드</p>' +
+    '<div class="p02-board" id="p02Board"></div>';
 
-  <script src="../../resources/js/header.js" data-title="인기 여행지 카드 짝 맞추기" data-next="page03.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const PAIRS = [
-      { key: 'jeju', place: '제주 성산 일출봉', reason: '자연환경 관람', feedback: '일출과 바다 풍경을<br>보고 즐길 수 있어요.' },
-      { key: 'gyeongju', place: '경주 불국사', reason: '문화 유산 관람', feedback: '우리나라의 역사와 문화 유산을<br>직접 보고 경험할 수 있어요.' },
-      { key: 'andong', place: '안동 국제<br>탈춤 페스티벌', reason: '문화 공연<br>축제 관람', feedback: '문화 공연을 직접 보고<br>즐길 수 있어요.' },
-      { key: 'hoengseong', place: '횡성 한우 축제', reason: '지역 음식 체험', feedback: '지역의 유명한 음식을<br>직접 먹어볼 수 있어요.' }
-    ];
-    const ASK = '여행 지역과, 그곳으로 여행을 많이 가는 이유가 담긴 카드를 알맞게 짝지어봐요!';
-    const ROUNDS = [2, 3, 4];
-    const COLS = { 4: 2, 6: 3, 8: 4 };
+  var charImg = document.getElementById('p02CharImg');
+  charImg.onerror = function () { charImg.onerror = null; charImg.src = core.characterUrl('sa', 'main'); };
+  charImg.src = core.src('img/p02_character_1.png');
 
-    const board = $('p02Board');
-    const bubble = $('p02Bubble');
-    const stamps = Array.from(document.querySelectorAll('.p02-stamp'));
-    const playFlip = makeSfx('sound/click.mp3');
+  var PAIRS = [
+    { key: 'jeju', place: '제주 성산 일출봉', reason: '자연환경 관람', feedback: '일출과 바다 풍경을<br>보고 즐길 수 있어요.' },
+    { key: 'gyeongju', place: '경주 불국사', reason: '문화 유산 관람', feedback: '우리나라의 역사와 문화 유산을<br>직접 보고 경험할 수 있어요.' },
+    { key: 'andong', place: '안동 국제<br>탈춤 페스티벌', reason: '문화 공연<br>축제 관람', feedback: '문화 공연을 직접 보고<br>즐길 수 있어요.' },
+    { key: 'hoengseong', place: '횡성 한우 축제', reason: '지역 음식 체험', feedback: '지역의 유명한 음식을<br>직접 먹어볼 수 있어요.' }
+  ];
+  var ASK = '여행 지역과, 그곳으로 여행을 많이 가는 이유가 담긴 카드를 알맞게 짝지어봐요!';
+  var ROUNDS = [2, 3, 4];
+  var COLS = { 4: 2, 6: 3, 8: 4 };
 
-    let round = 0;
-    let open = [];
-    let matched = 0;
+  var board = document.getElementById('p02Board');
+  var bubble = document.getElementById('p02Bubble');
+  var stamps = Array.from(main.querySelectorAll('.p02-stamp'));
+  var playFlip = core.sfx('sound/click.mp3');
 
-    function start() {
-      const pairs = PAIRS.slice(0, ROUNDS[round]);
-      const cards = shuffleArray(pairs.flatMap((p) => [
-        { key: p.key, kind: 'place', text: p.place },
-        { key: p.key, kind: 'reason', text: p.reason }
-      ]));
-      board.style.gridTemplateColumns = 'repeat(' + COLS[cards.length] + ', 292px)';
-      board.innerHTML = '';
-      bubble.innerHTML = ASK;
+  var round = 0;
+  var open = [];
+  var matched = 0;
+
+  function start() {
+    var pairs = PAIRS.slice(0, ROUNDS[round]);
+    var raw = [];
+    pairs.forEach(function (p) {
+      raw.push({ key: p.key, kind: 'place', text: p.place });
+      raw.push({ key: p.key, kind: 'reason', text: p.reason });
+    });
+    var cards = core.shuffle(raw);
+    board.style.gridTemplateColumns = 'repeat(' + COLS[cards.length] + ', 292px)';
+    board.innerHTML = '';
+    bubble.innerHTML = ASK;
+    open = [];
+    matched = 0;
+    cards.forEach(function (c) {
+      var el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'p02-card';
+      el.dataset.key = c.key;
+      el.innerHTML = '<span class="p02-face p02-front' + (c.kind === 'reason' ? ' is-reason' : '') + '">' +
+        '<i style="background-image:url(\'' + core.src('img/p02_card_' + c.key + '_' + c.kind + '.png') + '\')"></i><span>' + c.text + '</span></span>' +
+        '<span class="p02-face p02-back"></span>';
+      el.addEventListener('click', function () { flip(el); });
+      board.appendChild(el);
+    });
+    board.classList.add('is-locked');
+    setTimeout(function () {
+      board.querySelectorAll('.p02-card').forEach(function (c) { c.classList.add('is-back'); });
+      board.classList.remove('is-locked');
+    }, 3000);
+  }
+
+  function flip(el) {
+    if (!el.classList.contains('is-back') || open.length === 2) return;
+    playFlip();
+    el.classList.remove('is-back');
+    open.push(el);
+    if (open.length < 2) return;
+    var a = open[0], b = open[1];
+    if (a.dataset.key === b.dataset.key) {
+      core.playCorrect();
+      a.classList.add('is-done');
+      b.classList.add('is-done');
       open = [];
-      matched = 0;
-      cards.forEach((c) => {
-        const el = document.createElement('button');
-        el.className = 'p02-card';
-        el.dataset.key = c.key;
-        el.innerHTML = '<span class="p02-face p02-front' + (c.kind === 'reason' ? ' is-reason' : '') + '">' +
-          '<i style="background-image:url(\'img/p02_card_' + c.key + '_' + c.kind + '.png\')"></i><span>' + c.text + '</span></span>' +
-          '<span class="p02-face p02-back"></span>';
-        el.addEventListener('click', () => flip(el));
-        board.appendChild(el);
-      });
-      board.classList.add('is-locked');
-      setTimeout(() => {
-        board.querySelectorAll('.p02-card').forEach((c) => c.classList.add('is-back'));
-        board.classList.remove('is-locked');
-      }, 3000);
+      matched += 1;
+      bubble.innerHTML = PAIRS.find(function (p) { return p.key === a.dataset.key; }).feedback;
+      if (matched === ROUNDS[round]) finishRound();
+      return;
     }
+    core.playWrong();
+    board.classList.add('is-locked');
+    setTimeout(function () {
+      a.classList.add('is-back');
+      b.classList.add('is-back');
+      open = [];
+      board.classList.remove('is-locked');
+    }, 900);
+  }
 
-    function flip(el) {
-      if (!el.classList.contains('is-back') || open.length === 2) return;
-      playFlip();
-      el.classList.remove('is-back');
-      open.push(el);
-      if (open.length < 2) return;
-      const [a, b] = open;
-      if (a.dataset.key === b.dataset.key) {
-        playCorrect();
-        a.classList.add('is-done');
-        b.classList.add('is-done');
-        open = [];
-        matched += 1;
-        bubble.innerHTML = PAIRS.find((p) => p.key === a.dataset.key).feedback;
-        if (matched === ROUNDS[round]) finishRound();
+  function finishRound() {
+    stamps[round].classList.add('is-on');
+    setTimeout(function () {
+      if (round === ROUNDS.length - 1) {
+        core.go('page03.html', { silent: true });
         return;
       }
-      playWrong();
-      board.classList.add('is-locked');
-      setTimeout(() => {
-        a.classList.add('is-back');
-        b.classList.add('is-back');
-        open = [];
-        board.classList.remove('is-locked');
-      }, 900);
-    }
+      round += 1;
+      start();
+    }, 3000);
+  }
 
-    function finishRound() {
-      stamps[round].classList.add('is-on');
-      setTimeout(() => {
-        if (round === ROUNDS.length - 1) {
-          navigateTo('page03.html');
-          return;
-        }
-        round += 1;
-        start();
-      }, 3000);
-    }
-
-    start();
-  })();
-  </script>
-</body>
-</html>
+  start();
+};
+</script>
+</body></html>

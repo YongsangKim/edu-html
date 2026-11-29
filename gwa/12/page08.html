@@ -1,452 +1,280 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Canva로 완성하는 달리기 순서도</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p08-ph{position:absolute;left:735px;top:20px;--pulse-w:6px}
-        .p08 .app-home,.p08 .cv-sheet,.p08-body{display:none}
-        .p08 .cv[data-screen="home"] .app-home{display:block}
-        .p08 .cv[data-screen="elements"] .cv-sheet{display:block}
-        .p08 .cv[data-screen="edit"] .p08-body,.p08 .cv[data-screen="elements"] .p08-body{display:block}
-        .cv[data-screen="home"] .cv-top,.cv[data-screen="home"] .cv-tabs{display:none}
-        .cv[data-screen="home"]>.phone-screen>.phone-status{color:#111}
-        .cv[data-screen="home"]>.phone-screen>.phone-status em{background:#333;color:#fff}
-        .cv[data-screen="home"]>.phone-screen>.phone-nav{display:none}
-        .p08 .cv.has-nav .cv-sheet{top:60px}
-
-        .p08-body{position:absolute;left:0;right:0;top:104px;bottom:145px;background:#b0bfd3}
-        .p08-page{position:absolute;left:0;top:40px;width:538px;height:700px;background:#fff}
-        .p08-dots{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;padding:8px 14px;border-radius:20px;background:#e9ebf3}
-        .p08-dots i{width:30px;height:12px;border-radius:6px;background:#a9acb5}
-        .p08-dots i+i{width:12px;background:#d4d6dc}
-        .p08-svg{display:block}
-        .p08-zone{position:absolute;pointer-events:none;box-sizing:border-box}
-        .p08-n.hl{filter:url(#p08gl)}
-        .p08-n.hl .sh{stroke:#ffcc00;stroke-width:10}
-        .p08-n.hl .ln{stroke-width:9}
-        .p08-n.p08-pop{transform-box:fill-box;transform-origin:center;animation:p08-pop .45s ease-out}
-        @keyframes p08-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
-        .p08-n.p08-blink .sh{animation:p08-bl 1s ease-in-out infinite}
-        @keyframes p08-bl{50%{stroke:#ff2fc2;stroke-width:9}}
-        .p08-blinkg{animation:p08-fd 1s ease-in-out infinite}
-        @keyframes p08-fd{50%{opacity:.35}}
-
-        .p08-cats{position:absolute;left:16px;top:150px;width:calc(100% - 32px)}
-        .p08-cats>div{padding:6px 0 4px;border-radius:16px}
-        .p08-cats>div[data-hit]{cursor:pointer}
-
-        .p08-rp{position:absolute;left:1300px;top:60px;width:560px;height:840px;box-sizing:border-box;border:4px solid var(--c-ink);border-radius:16px;background:#1060c8;padding:30px}
-        .p08-rp-in{position:relative;width:100%;height:100%;border-radius:20px;background:var(--c-white)}
-        .p08-head{position:absolute;left:22px;top:16px;margin:0;display:flex;align-items:center;gap:8px;font-family:'Pretendard';font-size:24px;color:#6b6d7c}
-        .p08-head svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-        .p08-list{position:absolute;left:0;right:0;top:64px;display:flex;flex-direction:column;align-items:center;gap:24px}
-        .p08-it{position:relative;width:240px;box-sizing:border-box;padding:6px;border-radius:16px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-        .p08-it svg{display:block;width:100%;height:auto;pointer-events:none}
-        .p08-it.is-text{position:absolute;left:80px;top:340px;width:340px;height:100px;padding:0;display:flex;align-items:center;justify-content:center;border:solid 4px var(--c-ink);background:var(--c-white);font-family:'Cafe24 Ssurround';font-size:44px;color:var(--c-ink);letter-spacing:-0.04em}
-        .p08-ghost{position:absolute;z-index:60;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
-        .p08-ghost.is-text{position:absolute}
-
-        .p08-track{position:absolute;left:36px;top:120px;width:420px;height:530px;box-sizing:border-box;border:solid 64px #f77e3c;border-radius:210px;box-shadow:inset 0 0 0 4px #fff,0 0 0 4px #fff}
-        .p08-track:after{content:'';position:absolute;inset:-34px;border:dashed 4px #fff;border-radius:180px}
-        .p08-runner{position:absolute;left:0;top:0;width:120px;height:150px;display:flex;align-items:center;justify-content:center;pointer-events:none}
-        .p08-runner img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.2))}
-
-        .p08-tags{position:absolute;left:0;right:0;top:120px;display:flex;flex-direction:column;align-items:center;gap:80px}
-        .p08-tag{margin:0;width:300px;height:120px;display:flex;align-items:center;justify-content:center;padding-top:6px;box-sizing:border-box;border:solid 6px var(--c-ink);border-radius:60px;font-family:'Cafe24 Ssurround';font-size:64px;color:var(--c-ink);opacity:.25;transition:opacity .3s}
-        .p08-tag.is-on{opacity:1;background:#ffe96b}
-        .p08-tag.p08-pop{animation:p08-tp .4s ease-out}
-        @keyframes p08-tp{0%{transform:scale(.7)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
-
-        .p08-hide{display:none!important}
-        .guide-set#p08Set{top:40px}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canva로 완성하는 달리기 순서도</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/character.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../../resources/css/parts/kbd-db.css">
+<link rel="stylesheet" href="../../resources/css/apps/canva.css">
+<link rel="stylesheet" href="../../resources/css/templates/steps.css">
+<style>
+.phone-frame{--pulse-w:6px}
+.guide-set{top:40px}
+.p08-svg{display:block}
+.p08-zone{position:absolute;pointer-events:none;box-sizing:border-box}
+.p08-zone.is-over{outline:8px solid var(--c-yellow);outline-offset:-8px}
+.p08-n .sh{stroke:var(--c-ink);stroke-width:5}
+.p08-n.hl{filter:url(#p08gl)}
+.p08-n.hl .sh{stroke:var(--c-card-yellow-1);stroke-width:10}
+.p08-n.hl .ln{stroke-width:9}
+.p08-n.p08-pop{transform-box:fill-box;transform-origin:center;animation:p08-pop .45s ease-out}
+@keyframes p08-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.p08-n.p08-blink .sh{animation:p08-bl 1s ease-in-out infinite}
+@keyframes p08-bl{50%{stroke:var(--c-pick-on);stroke-width:9}}
+.p08-blinkg{animation:p08-fd 1s ease-in-out infinite}
+@keyframes p08-fd{50%{opacity:.35}}
+.fc-oval{fill:var(--c-ok)}
+.fc-box{fill:var(--c-fc-box)}
+.fc-dia{fill:var(--c-yellow);stroke-linejoin:round}
+.fc-ln{stroke:var(--c-ink);stroke-width:6;fill:none}
+.fc-ah{fill:var(--c-ink)}
+.fc-t{font-family:var(--ff-title);fill:var(--c-ink);stroke:none;letter-spacing:-1px;text-anchor:middle;dominant-baseline:middle}
+.fc-t.is-w{fill:var(--c-white)}
+.fc-ghost{fill:var(--c-yellow);fill-opacity:.28;stroke:var(--c-line);stroke-width:4;stroke-dasharray:12 8;stroke-linejoin:round}
+.fc-dash{fill:none;stroke:var(--c-gray-4);stroke-width:6;stroke-dasharray:12 8}
+.fc-dash-h{fill:var(--c-gray-4)}
+.p08-rp{position:absolute;left:1300px;top:60px;width:560px;height:840px;box-sizing:border-box;border:4px solid var(--c-ink);border-radius:16px;background:var(--c-btn-line);padding:30px}
+.p08-rp-in{position:relative;width:100%;height:100%;border-radius:20px;background:var(--c-white)}
+.p08-head{position:absolute;left:22px;top:16px;margin:0;display:flex;align-items:center;gap:8px;font-family:var(--ff-body);font-size:24px;color:var(--c-cv-mute)}
+.p08-head svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.p08-list{position:absolute;left:0;right:0;top:64px;display:flex;flex-direction:column;align-items:center;gap:24px}
+.p08-it{position:relative;width:240px;box-sizing:border-box;padding:6px;border-radius:16px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.p08-it svg{display:block;width:100%;height:auto;pointer-events:none}
+.p08-it.is-text{position:absolute;left:80px;top:340px;width:340px;height:100px;padding:0;display:flex;align-items:center;justify-content:center;border:solid 4px var(--c-ink);background:var(--c-white);font-family:var(--ff-title);font-size:var(--fs-44);color:var(--c-ink);letter-spacing:-0.04em}
+.p08-it.is-dragging{z-index:60;cursor:grabbing;filter:drop-shadow(0 8px 10px color-mix(in srgb,var(--c-black) 30%,transparent))}
+.p08-track{position:absolute;left:36px;top:120px;width:420px;height:530px;box-sizing:border-box;border:solid 64px var(--c-fc-track);border-radius:210px;box-shadow:inset 0 0 0 4px var(--c-white),0 0 0 4px var(--c-white)}
+.p08-track:after{content:'';position:absolute;inset:-34px;border:dashed 4px var(--c-white);border-radius:180px}
+.p08-runner{position:absolute;left:0;top:0;width:120px;height:150px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.p08-runner img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--c-black) 20%,transparent))}
+.p08-tags{position:absolute;left:0;right:0;top:120px;display:flex;flex-direction:column;align-items:center;gap:80px}
+.p08-tag{margin:0;width:300px;height:120px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:solid 6px var(--c-ink);border-radius:60px;font-family:var(--ff-title);font-size:var(--fs-60);color:var(--c-ink);opacity:.25;transition:opacity .3s}
+.p08-tag.is-on{opacity:1;background:var(--c-gauge-5)}
+.p08-tag.p08-pop{animation:p08-tp .4s ease-out}
+@keyframes p08-tp{0%{transform:scale(.7)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default p08">
-          <div class="guide-set is-main" id="p08Set">
-            <p class="guide-bubble is-center" id="p08Bubble"></p>
-            <div class="guide-character"><img id="p08Char" src="../img/character/gwa_smile_present.png" alt="메인 캐릭터"></div>
-          </div>
-
-          <div class="phone-frame has-cam cv has-nav is-edited p08-ph" id="p08Phone" data-screen="home">
-            <div class="phone-screen">
-              <div class="phone-status"><span>11:56</span><span class="sys"><i data-ic="mute"></i><i data-ic="wifi"></i><i data-ic="sig"></i><em>100</em></span></div>
-
-              <div class="app-home is-purple">
-                <button type="button" class="app-icon" id="p08Icon" data-hit="canva"><i><img src="../../resources/img/app/logo_canva.png" alt=""></i>Canva</button>
-                <div class="phone-nav"><i></i><b></b><u></u></div>
-              </div>
-
-              <div class="cv-top">
-                <i data-ic="home"></i>
-                <i data-ic="undo" class="cv-undo"></i>
-                <i data-ic="redo" class="cv-undo is-dim"></i>
-                <span class="is-gap"></span>
-                <i data-ic="dotsH"></i>
-                <i data-ic="crownPro" style="color:#e3d8ff"></i>
-                <i data-ic="download"></i>
-                <i data-ic="out"></i>
-              </div>
-
-              <div class="p08-body">
-                <div class="p08-page" id="p08Page"></div>
-                <div class="p08-dots"><i></i><i></i></div>
-              </div>
-
-              <div class="cv-sheet">
-                <div class="cv-search"><i data-ic="plus"></i><span class="cv-search-text">요소를 검색하세요</span><i data-ic="mic"></i></div>
-                <p class="cv-h" style="top:118px">카테고리 둘러보기</p>
-                <div class="cv-cats p08-cats">
-                  <div><i style="background:linear-gradient(135deg,#ffc83d,#f59a23)">▤</i>스티커 메모</div>
-                  <div id="p08Shape" data-hit="shape"><i style="background:linear-gradient(135deg,#31c6c0,#1a98a8)">◆</i>도형</div>
-                  <div><i style="background:linear-gradient(135deg,#ff9f45,#f06a2a)">✿</i>그래픽</div>
-                  <div><i style="background:linear-gradient(135deg,#5ccf7a,#2f9e55)">☺</i>애니메이션</div>
-                  <div><i style="background:linear-gradient(135deg,#c06cf5,#7b4ae6)">◆</i>3D</div>
-                  <div><i style="background:linear-gradient(135deg,#6fd59a,#3aa86b)">☑</i>폼</div>
-                  <div><i style="background:linear-gradient(135deg,#6aa8ff,#3c6fe0)">▣</i>사진</div>
-                  <div><i style="background:linear-gradient(135deg,#e46cf0,#a33de0)">▶</i>동영상</div>
-                  <div><i style="background:linear-gradient(135deg,#6aa8ff,#4a78e8)">▦</i>시트</div>
-                  <div><i style="background:linear-gradient(135deg,#ff9f45,#ee5a1c)">▦</i>표</div>
-                  <div><i style="background:linear-gradient(135deg,#5ed0d0,#3a9fc0)">▲</i>차트</div>
-                  <div><i style="background:linear-gradient(135deg,#6fd59a,#3aa86b)">☁</i>프레임</div>
-                </div>
-              </div>
-
-              <nav class="cv-tabs">
-                <button type="button" class="cv-tab" data-icon="template"><i></i>추천 템플릿</button>
-                <button type="button" class="cv-tab" id="p08Tab" data-tab="elements" data-hit="elements" data-icon="elements"><i></i>요소</button>
-                <button type="button" class="cv-tab" data-icon="text"><i></i>텍스트</button>
-                <button type="button" class="cv-tab" data-icon="gallery"><i></i>갤러리</button>
-                <button type="button" class="cv-tab" data-icon="brand"><i></i>브랜드 센터</button>
-                <button type="button" class="cv-tab" data-icon="upload"><i></i>업로드</button>
-              </nav>
-              <div class="phone-nav"></div>
-            </div>
-          </div>
-
-          <div class="p08-rp"><div class="p08-rp-in" id="p08Panel"></div></div>
-
-          <div class="avatar-modal is-off" id="p08Fin">
-            <div class="avatar-card">
-              <img class="avatar-card-avatar" src="../../resources/img/common/avatar_finish.png" alt="">
-              <div class="avatar-card-body"><p class="avatar-card-text">이제 퀴즈를 풀며 배운 내용을 확인해볼까요?</p></div>
-              <a href="page09.html" class="avatar-card-btn card-btn is-popup js-nav-effect js-sfx" data-sound="sound/click.mp3">다음</a>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="Canva로 완성하는 달리기 순서도" data-next="page09.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script src="../../resources/js/box-edit.js"></script>
-  <script>
-  (function () {
-    const INK = '#1b1640';
-    const GRAY = '#ccc';
-    const FONT = "font-family:'Cafe24 Ssurround'";
-    const WRONG_DIA = '모양이 달라요. 흐리게 보이는 그림이랑 같은 걸 골라 봐요.';
-    const WRONG_LOOP = '숨이 안 차면 달리기를 계속 할 수 있어요. 위로 되돌아가는 화살표로 반복할 수 있게 해주세요.';
-
-    const STEPS = [
-      { pose: 'main', bubble: '달리기를 열심히 하다 숨이 차고 힘들어서 다시 걸어 본 적이 있죠?', next: true, screen: 'home' },
-      { pose: 'smile_point', bubble: '오늘은 그 경험을 생각하며 캔바를 이용해서 달리기 순서도를 완성해 <br>볼 거예요.', next: true, screen: 'home' },
-      { pose: 'wink_point2', bubble: 'Canva를 클릭하세요.', screen: 'home', hit: 'canva' },
-      { pose: 'wink_present', bubble: '달리기를 할 때 숨이 안 차면 계속 달릴 수 있고, 숨이 차면 힘들어서 걷는<br>순서도예요.', next: true, screen: 'edit' },
-      { pose: 'smile_present', bubble: '거의 다 그려져 있는데 가운데가 비었어요. 함께<br>완성해볼까요?', next: true, screen: 'edit' },
-      { pose: 'wink_point4', bubble: '아래의 [요소] 버튼을 클릭하세요.', screen: 'edit', hit: 'elements' },
-      { pose: 'wink_point', bubble: '[도형] 을 클릭하세요.', screen: 'elements', hit: 'shape' },
-      { pose: 'wink_point2', bubble: '[마름모] 를 달리기와 걷기 사이에 끌어 놓아요.', screen: 'edit', panel: 'shapes', hit: 'dia', slot: 'dia', wrong: WRONG_DIA },
-      { pose: 'main', bubble: '새로 놓은 모양에 글자를 끌어 놓아요. 글자를 도형에 직접 쓸 수 도 있어요!', screen: 'edit', panel: 'text', hit: 'text', slot: 'text' },
-      { pose: 'wink_present', bubble: '회색 점선에 되돌아가는 화살표를 끌어 놓아 길을 이어요.', screen: 'edit', panel: 'shapes', hit: 'loop', slot: 'loop', wrong: WRONG_LOOP },
-      { pose: 'smile_present', bubble: '완성한 순서도 대로 실행 한 모습을 확인해보세요.', screen: 'edit', panel: 'run', next: 'late' },
-      { pose: 'smile_point', bubble: '순서도 한 장에 지금까지 배운 내용이 모두 들어있죠? 따로 배웠지만 코딩을 하다 보면 순차, 반복, 조건을 자주 볼 수<br>있답니다.', screen: 'edit', panel: 'tags', next: 'late' }
-    ];
-    const FG = { canva: [0, 0], elements: [0, 0], shape: [0, 0], dia: [0, 0], text: [0, 0], loop: [0, 0] };
-    const HOT = { canva: [0, 0, 0, 0], elements: [0, 0, 0, 0], shape: [0, 0, 0, 0], dia: [0, 0, 0, 0], text: [0, 0, 0, 0], loop: [0, 0, 0, 0] };
-
-    const bubble = $('p08Bubble');
-    const say = initGuideSay({ bubble: bubble, img: $('p08Char'), set: $('p08Set'), keep: true });
-    const phone = $('p08Phone');
-    const page = $('p08Page');
-    const panel = $('p08Panel');
-    let index = 0;
-    let tok = 0;
-    let pop = null;
-    let drag = null;
-
-    const later = (fn, ms, my) => setTimeout(() => { if (my === tok) fn(); }, ms);
-
-    function flow(st, pop) {
-      const T = (x, y, s, fs, c) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="middle" style="' + FONT + ';font-size:' + (fs || 34) + 'px;fill:' + (c || INK) + ';letter-spacing:-1px;stroke:none">' + s + '</text>';
-      const g = (id, inner, extra) => '<g class="p08-n' + (extra ? ' ' + extra : '') + (pop === id ? ' p08-pop' : '') + '" data-id="' + id + '">' + inner + '</g>';
-      const oval = (y, s) => '<rect class="sh" x="160" y="' + y + '" width="180" height="64" rx="32" fill="#6dd36f" stroke="' + INK + '" stroke-width="5"/>' + T(250, y + 35, s);
-      const box = (y, s) => '<rect class="sh" x="130" y="' + y + '" width="240" height="64" rx="10" fill="#4a83c6" stroke="' + INK + '" stroke-width="5"/>' + T(250, y + 35, s, 34, '#fff');
-      const arrow = (y1, y2) => '<line class="ln" x1="250" y1="' + y1 + '" x2="250" y2="' + (y2 - 12) + '" stroke="' + INK + '" stroke-width="6"/><polygon points="238,' + (y2 - 14) + ' 262,' + (y2 - 14) + ' 250,' + y2 + '" fill="' + INK + '"/>';
-      const DIA = '250,250 390,325 250,400 110,325';
-      let s = '<svg class="p08-svg" width="538" height="700" viewBox="0 0 538 700"><defs><filter id="p08gl" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#ffd400" flood-opacity="1"/></filter></defs>';
-      s += g('start', oval(24, '시작')) + g('a1', arrow(88, 126));
-      s += g('run', box(126, '달리기'), st.slot === 'loop' ? 'p08-blink' : '') + g('a2', arrow(190, 246));
-      if (st.slot === 'dia') s += '<polygon points="' + DIA + '" fill="#ffd34d" fill-opacity=".28" stroke="' + GRAY + '" stroke-width="4" stroke-dasharray="12 8" stroke-linejoin="round"/>';
-      if (st.dia) s += g('dia', '<polygon class="sh" points="' + DIA + '" fill="#ffd34d" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' + (st.text ? T(250, 305, '숨이', 30) + T(250, 345, '차나요?', 30) : ''));
-      s += g('a3', arrow(404, 460) + T(278, 432, '예', 28));
-      s += g('walk', box(460, '걷기')) + g('a4', arrow(524, 580)) + g('end', oval(580, '끝'));
-      if (st.slot === 'loop') s += '<g class="p08-blinkg"><polyline points="390,325 465,325 465,158 384,158" fill="none" stroke="#9aa0b3" stroke-width="6" stroke-dasharray="12 8"/><polygon points="384,146 384,170 370,158" fill="#9aa0b3"/></g>';
-      if (st.loop) s += g('loop', '<polyline class="ln" points="390,325 465,325 465,158 384,158" fill="none" stroke="' + INK + '" stroke-width="6"/><polygon points="384,146 384,170 370,158" fill="' + INK + '"/>' + T(430, 350, '아니오', 24));
-      s += '</svg>';
-      const Z = { dia: 'left:100px;top:244px;width:300px;height:166px', text: 'left:100px;top:244px;width:300px;height:166px', loop: 'left:365px;top:140px;width:115px;height:195px' };
-      if (st.slot) s += '<div class="p08-zone drop-zone" style="' + Z[st.slot] + '"></div>';
-      return s;
-    }
-
-    const ITEM_SVG = {
-      oval: '<svg viewBox="0 0 240 84"><rect x="4" y="4" width="232" height="76" rx="38" fill="#6dd36f"/></svg>',
-      rect: '<svg viewBox="0 0 240 84"><rect x="4" y="4" width="232" height="76" rx="10" fill="#4a83c6"/></svg>',
-      dia: '<svg viewBox="0 0 240 120"><polygon points="120,4 236,60 120,116 4,60" fill="#ffd34d" stroke-linejoin="round"/></svg>',
-      loop: '<svg viewBox="0 0 240 110"><polyline points="34,92 206,92 206,26 64,26" fill="none" stroke="#1b1640" stroke-width="6"/><polygon points="62,12 62,40 38,26" fill="#1b1640"/></svg>',
-      down: '<svg viewBox="0 0 240 110"><line x1="120" y1="6" x2="120" y2="78" stroke="#1b1640" stroke-width="6"/><polygon points="100,74 140,74 120,106" fill="#1b1640"/></svg>'
-    };
-
-    function panelHtml(s) {
-      if (s.panel === 'shapes') {
-        return '<p class="p08-head">' + ic('back') + '도형</p><div class="p08-list">' + ['oval', 'rect', 'dia', 'loop', 'down'].map((k) => '<div class="p08-it" data-k="' + k + '"' + (k === s.hit ? ' data-hit="' + k + '"' : '') + '>' + ITEM_SVG[k] + '</div>').join('') + '</div>';
-      }
-      if (s.panel === 'text') return '<div class="p08-it is-text" data-k="text" data-hit="text">숨이 차나요?</div>';
-      if (s.panel === 'run') return '<div class="p08-track"></div><span class="p08-runner" id="p08Runner"><img id="p08RunnerImg" src="img/p08_runner_run.png" alt="달리는 사람"></span>';
-      if (s.panel === 'tags') return '<div class="p08-tags"><p class="p08-tag">순차</p><p class="p08-tag">반복</p><p class="p08-tag">조건</p></div>';
-      return '';
-    }
-
-    function setHl(ids) {
-      page.querySelectorAll('.p08-n').forEach((n) => n.classList.toggle('hl', ids.indexOf(n.dataset.id) >= 0));
-    }
-
-    function guide() {
-      clearFingers();
-      const s = STEPS[index];
-      if (!s.hit || s.next) return;
-      const t = document.querySelector('[data-hit="' + s.hit + '"]');
-      if (!t) return;
-      BoxEdit.padEl(t, s.hit, HOT);
-      pointFingerAt(t, BoxEdit.fgo(FG, s.hit, s.hit === 'canva' ? {} : { pulse: true }));
-    }
-
-    function cancelDrag() {
-      if (!drag) return;
-      drag.ghost.remove();
-      drag.el.style.opacity = '';
-      page.querySelectorAll('.p08-zone').forEach((z) => z.classList.remove('is-over'));
-      drag = null;
-    }
-
-    function nearZone(ghost, sc) {
-      const z = page.querySelector('.p08-zone');
-      if (!z) return null;
-      const zr = z.getBoundingClientRect();
-      const g = ghost.getBoundingClientRect();
-      const cx = g.left + g.width / 2, cy = g.top + g.height / 2, pad = 40 * sc;
-      return cx > zr.left - pad && cx < zr.right + pad && cy > zr.top - pad && cy < zr.bottom + pad ? z : null;
-    }
-
-    function bindDrag(el) {
-      el.addEventListener('pointerdown', (e) => {
-        if (BoxEdit.on || drag || e.button > 0) return;
-        e.preventDefault();
-        const main = document.querySelector('main');
-        const mr = main.getBoundingClientRect();
-        const sc = mr.width / 1920;
-        const r = el.getBoundingClientRect();
-        const ghost = el.cloneNode(true);
-        ghost.classList.remove('hit-pulse');
-        ghost.removeAttribute('data-hit');
-        ghost.classList.add('p08-ghost');
-        ghost.querySelectorAll('hit-pad').forEach((p) => p.remove());
-        const L = (r.left - mr.left) / sc, T = (r.top - mr.top) / sc;
-        ghost.style.cssText = 'left:' + L + 'px;top:' + T + 'px;width:' + r.width / sc + 'px;height:' + r.height / sc + 'px';
-        main.appendChild(ghost);
-        el.style.opacity = '.35';
-        clearFingers();
-        el.setPointerCapture(e.pointerId);
-        drag = { el: el, ghost: ghost, sx: e.clientX, sy: e.clientY, L: L, T: T, sc: sc };
-      });
-      el.addEventListener('pointermove', (e) => {
-        if (!drag || drag.el !== el) return;
-        drag.ghost.style.left = drag.L + (e.clientX - drag.sx) / drag.sc + 'px';
-        drag.ghost.style.top = drag.T + (e.clientY - drag.sy) / drag.sc + 'px';
-        const z = page.querySelector('.p08-zone');
-        if (z) z.classList.toggle('is-over', !!nearZone(drag.ghost, drag.sc));
-      });
-      el.addEventListener('pointerup', () => {
-        if (!drag || drag.el !== el) return;
-        const s = STEPS[index];
-        const near = nearZone(drag.ghost, drag.sc);
-        const key = el.dataset.k;
-        cancelDrag();
-        if (near && key === s.hit) {
-          pop = s.slot === 'text' ? 'dia' : s.slot;
-          playDrag();
-          go();
-          return;
-        }
-        if (near && s.wrong) {
-          playWrong();
-          say(s.wrong, 'wink_present');
-        }
-        guide();
-      });
-      el.addEventListener('pointercancel', () => {
-        if (!drag || drag.el !== el) return;
-        cancelDrag();
-        guide();
-      });
-    }
-
-    function showNextBtn() {
-      const btn = bubble.querySelector('.card-btn');
-      if (btn) {
-        btn.style.opacity = '';
-        btn.style.visibility = '';
-        btn.style.pointerEvents = '';
-      }
-    }
-
-    function runSeq(my) {
-      const SEQ = ['start', 'a1', 'run', 'a2', 'dia', 'loop', 'run', 'a2', 'dia', 'loop', 'run', 'a2', 'dia', 'a3', 'walk', 'a4', 'end'];
-      const runner = $('p08Runner');
-      const runnerImg = $('p08RunnerImg');
-      const L = 220 + 2 * Math.PI * 178, ARC = Math.PI * 178;
-      let pos = 0, speed = 0, last = 0;
-      const place = () => {
-        const d = pos * L;
-        let x, y, a;
-        if (d < 110) { x = 68; y = 440 - d; }
-        else if (d < 110 + ARC) { a = Math.PI + (d - 110) / 178; x = 246 + 178 * Math.cos(a); y = 330 + 178 * Math.sin(a); }
-        else if (d < 220 + ARC) { x = 424; y = 330 + (d - 110 - ARC); }
-        else { a = (d - 220 - ARC) / 178; x = 246 + 178 * Math.cos(a); y = 440 + 178 * Math.sin(a); }
-        runner.style.left = (x - 60) + 'px';
-        runner.style.top = (y - 85) + 'px';
-        if (runnerImg) {
-          runnerImg.style.transform = (d >= 220 + ARC) ? 'scaleX(-1)' : 'scaleX(1)';
-        }
+<div id="app"></div>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+window.PAGE = (function () {
+  var WRONG_DIA = '모양이 달라요. 흐리게 보이는 그림이랑 같은 걸 골라 봐요.';
+  var WRONG_LOOP = '숨이 안 차면 달리기를 계속 할 수 있어요. 위로 되돌아가는 화살표로 반복할 수 있게 해주세요.';
+  return {
+    type: 'steps',
+    subject: 'gwa',
+    title: 'Canva로 완성하는 달리기 순서도',
+    next: 'page09.html',
+    phone: {
+      app: 'canva',
+      board: true,
+      home: true,
+      time: '11:56',
+      battery: '100',
+      frame: { x: 735, y: 20 },
+      cats: [
+        { glyph: '▤', label: '스티커 메모', a: '--c-card-yellow-1', b: '--c-card-orange-1' },
+        { glyph: '◆', label: '도형', a: '--cv-from', b: '--cv-ico-tpl', hit: 'shape' },
+        { glyph: '✿', label: '그래픽', a: '--c-card-orange-1', b: '--c-fc-track' },
+        { glyph: '☺', label: '애니메이션', a: '--c-ok', b: '--c-cv-cat6b' },
+        { glyph: '◆', label: '3D', a: '--c-orchid', b: '--c-cv-to' },
+        { glyph: '☑', label: '폼', a: '--c-card-tone-7', b: '--c-cv-cat6b' },
+        { glyph: '▣', label: '사진', a: '--c-card-blue-1', b: '--c-primary' },
+        { glyph: '▶', label: '동영상', a: '--c-orchid', b: '--c-card-purple-2' },
+        { glyph: '▦', label: '시트', a: '--c-card-blue-1', b: '--c-primary' },
+        { glyph: '▦', label: '표', a: '--c-card-orange-1', b: '--c-cv-table' },
+        { glyph: '▲', label: '차트', a: '--cv-from', b: '--cv-ico-tpl' },
+        { glyph: '☁', label: '프레임', a: '--c-card-tone-7', b: '--c-cv-cat6b' }
+      ]
+    },
+    finger: { beside: false },
+    state: {},
+    steps: [
+      { say: '달리기를 열심히 하다 숨이 차고 힘들어서 다시 걸어 본 적이 있죠?', pose: 'main', screen: 'phone', next: 'bubble' },
+      { say: '오늘은 그 경험을 생각하며 캔바를 이용해서 달리기 순서도를 완성해 볼 거예요.', size: 'wide', pose: 'smile_point', screen: 'phone', next: 'bubble' },
+      { say: 'Canva를 클릭하세요.', pose: 'wink_point2', screen: 'phone', hit: 'canva', first: true },
+      { say: '달리기를 할 때 숨이 안 차면 계속 달릴 수 있고, 숨이 차면 힘들어서 걷는 순서도예요.', size: 'wide', pose: 'wink_present', screen: 'edit', next: 'bubble' },
+      { say: '거의 다 그려져 있는데 가운데가 비었어요. 함께 완성해볼까요?', pose: 'smile_present', screen: 'edit', next: 'bubble' },
+      { say: '아래의 [요소] 버튼을 클릭하세요.', pose: 'wink_point4', screen: 'edit', hit: 'elements' },
+      { say: '[도형] 을 클릭하세요.', pose: 'wink_point', screen: 'elements', hit: 'shape' },
+      { say: '[마름모] 를 달리기와 걷기 사이에 끌어 놓아요.', pose: 'wink_point2', screen: 'edit', panel: 'shapes', drag: 'dia', slot: 'dia', wrong: WRONG_DIA },
+      { say: '새로 놓은 모양에 글자를 끌어 놓아요. 글자를 도형에 직접 쓸 수 도 있어요!', pose: 'main', screen: 'edit', panel: 'text', drag: 'text', slot: 'text' },
+      { say: '회색 점선에 되돌아가는 화살표를 끌어 놓아 길을 이어요.', pose: 'wink_present', screen: 'edit', panel: 'shapes', drag: 'loop', slot: 'loop', wrong: WRONG_LOOP },
+      { say: '완성한 순서도 대로 실행 한 모습을 확인해보세요.', pose: 'smile_present', screen: 'edit', panel: 'run', next: 'bubbleLate' },
+      { say: '순서도 한 장에 지금까지 배운 내용이 모두 들어있죠? 따로 배웠지만 코딩을 하다 보면 순차, 반복, 조건을 자주 볼 수 있답니다.', size: 'wide small', pose: 'smile_point', screen: 'edit', panel: 'tags', next: 'bubbleLate', finish: true }
+    ],
+    finish: { pages: [{ text: '이제 퀴즈를 풀며 배운 내용을 확인해볼까요?', btn: '다음' }] },
+    fg: { canva: [0, 0], elements: [0, 0], shape: [0, 0], dia: [0, 0], text: [0, 0], loop: [0, 0] },
+    hot: { canva: [0, 0, 0, 0], elements: [0, 0, 0, 0], shape: [0, 0, 0, 0], dia: [0, 0, 0, 0], text: [0, 0, 0, 0], loop: [0, 0, 0, 0] },
+    hooks: (function () {
+      var IMG = Core.src('img/');
+      var panel, rp, page, pop = null;
+      var ITEM = {
+        oval: '<svg viewBox="0 0 240 84"><rect class="fc-oval" x="4" y="4" width="232" height="76" rx="38"/></svg>',
+        rect: '<svg viewBox="0 0 240 84"><rect class="fc-box" x="4" y="4" width="232" height="76" rx="10"/></svg>',
+        dia: '<svg viewBox="0 0 240 120"><polygon class="fc-dia" points="120,4 236,60 120,116 4,60"/></svg>',
+        loop: '<svg viewBox="0 0 240 110"><polyline class="fc-ln" points="34,92 206,92 206,26 64,26"/><polygon class="fc-ah" points="62,12 62,40 38,26"/></svg>',
+        down: '<svg viewBox="0 0 240 110"><line class="fc-ln" x1="120" y1="6" x2="120" y2="78"/><polygon class="fc-ah" points="100,74 140,74 120,106"/></svg>'
       };
-      const frame = (ts) => {
-        if (my !== tok) return;
-        if (last) pos = (pos + speed * (ts - last) / 1000) % 1;
-        last = ts;
+      function flow(st, popId) {
+        var T = function (x, y, s, fs, w) { return '<text class="fc-t' + (w ? ' is-w' : '') + '" x="' + x + '" y="' + y + '" style="font-size:' + (fs || 34) + 'px">' + s + '</text>'; };
+        var g = function (id, inner, extra) { return '<g class="p08-n' + (extra ? ' ' + extra : '') + (popId === id ? ' p08-pop' : '') + '" data-id="' + id + '">' + inner + '</g>'; };
+        var oval = function (y, s) { return '<rect class="sh fc-oval" x="160" y="' + y + '" width="180" height="64" rx="32"/>' + T(250, y + 35, s); };
+        var box = function (y, s) { return '<rect class="sh fc-box" x="130" y="' + y + '" width="240" height="64" rx="10"/>' + T(250, y + 35, s, 34, true); };
+        var arrow = function (y1, y2) { return '<line class="ln fc-ln" x1="250" y1="' + y1 + '" x2="250" y2="' + (y2 - 12) + '"/><polygon class="fc-ah" points="238,' + (y2 - 14) + ' 262,' + (y2 - 14) + ' 250,' + y2 + '"/>'; };
+        var DIA = '250,250 390,325 250,400 110,325';
+        var s = '<svg class="p08-svg" width="538" height="700" viewBox="0 0 538 700"><defs><filter id="p08gl" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="8" style="flood-color:var(--c-yellow);flood-opacity:1"/></filter></defs>';
+        s += g('start', oval(24, '시작')) + g('a1', arrow(88, 126));
+        s += g('run', box(126, '달리기'), st.slot === 'loop' ? 'p08-blink' : '') + g('a2', arrow(190, 246));
+        if (st.slot === 'dia') s += '<polygon class="fc-ghost" points="' + DIA + '"/>';
+        if (st.dia) s += g('dia', '<polygon class="sh fc-dia" points="' + DIA + '"/>' + (st.text ? T(250, 305, '숨이', 30) + T(250, 345, '차나요?', 30) : ''));
+        s += g('a3', arrow(404, 460) + T(278, 432, '예', 28));
+        s += g('walk', box(460, '걷기')) + g('a4', arrow(524, 580)) + g('end', oval(580, '끝'));
+        if (st.slot === 'loop') s += '<g class="p08-blinkg"><polyline class="fc-dash" points="390,325 465,325 465,158 384,158"/><polygon class="fc-dash-h" points="384,146 384,170 370,158"/></g>';
+        if (st.loop) s += g('loop', '<polyline class="ln fc-ln" points="390,325 465,325 465,158 384,158"/><polygon class="fc-ah" points="384,146 384,170 370,158"/>' + T(430, 350, '아니오', 24));
+        s += '</svg>';
+        var Z = { dia: 'left:100px;top:244px;width:300px;height:166px', text: 'left:100px;top:244px;width:300px;height:166px', loop: 'left:365px;top:140px;width:115px;height:195px' };
+        if (st.slot) s += '<div class="p08-zone" style="' + Z[st.slot] + '"></div>';
+        return s;
+      }
+      function panelHtml(s, c) {
+        if (s.panel === 'shapes') {
+          return '<p class="p08-head">' + c.core.icon('back') + '도형</p><div class="p08-list">' + ['oval', 'rect', 'dia', 'loop', 'down'].map(function (k) { return '<div class="p08-it" data-k="' + k + '">' + ITEM[k] + '</div>'; }).join('') + '</div>';
+        }
+        if (s.panel === 'text') return '<div class="p08-it is-text" data-k="text">숨이 차나요?</div>';
+        if (s.panel === 'run') return '<div class="p08-track"></div><span class="p08-runner"><img src="' + IMG + 'p08_runner_run.png" alt=""></span>';
+        if (s.panel === 'tags') return '<div class="p08-tags"><p class="p08-tag">순차</p><p class="p08-tag">반복</p><p class="p08-tag">조건</p></div>';
+        return '';
+      }
+      function setHl(ids) {
+        Array.prototype.forEach.call(page.querySelectorAll('.p08-n'), function (n) { n.classList.toggle('hl', ids.indexOf(n.dataset.id) >= 0); });
+      }
+      function runSeq(c) {
+        var SEQ = ['start', 'a1', 'run', 'a2', 'dia', 'loop', 'run', 'a2', 'dia', 'loop', 'run', 'a2', 'dia', 'a3', 'walk', 'a4', 'end'];
+        var runner = panel.querySelector('.p08-runner');
+        var img = runner.querySelector('img');
+        var alive = c.alive();
+        var L = 220 + 2 * Math.PI * 178, ARC = Math.PI * 178;
+        var pos = 0, speed = 0, last = 0;
+        function place() {
+          var d = pos * L, x, y, a;
+          if (d < 110) { x = 68; y = 440 - d; }
+          else if (d < 110 + ARC) { a = Math.PI + (d - 110) / 178; x = 246 + 178 * Math.cos(a); y = 330 + 178 * Math.sin(a); }
+          else if (d < 220 + ARC) { x = 424; y = 330 + (d - 110 - ARC); }
+          else { a = (d - 220 - ARC) / 178; x = 246 + 178 * Math.cos(a); y = 440 + 178 * Math.sin(a); }
+          runner.style.left = (x - 60) + 'px';
+          runner.style.top = (y - 85) + 'px';
+          img.style.transform = d >= 220 + ARC ? 'scaleX(-1)' : 'scaleX(1)';
+        }
+        function frame(ts) {
+          if (!alive()) return;
+          if (last) pos = (pos + speed * (ts - last) / 1000) % 1;
+          last = ts;
+          place();
+          requestAnimationFrame(frame);
+        }
         place();
         requestAnimationFrame(frame);
-      };
-      place();
-      requestAnimationFrame(frame);
-      SEQ.forEach((id, i) => later(() => {
-        setHl([id]);
-        if (i === 2) speed = 0.28;
-        if (i === 12) { if (runnerImg) runnerImg.src = 'img/p08_runner_walk.png'; speed = 0.1; }
-        if (i === 14) { if (runnerImg) runnerImg.src = 'img/p08_runner_tired.png'; speed = 0.07; }
-        if (i === 16) speed = 0;
-      }, 500 + i * 800, my));
-      later(() => {
-        setHl([]);
-        showNextBtn();
-      }, 500 + SEQ.length * 800 + 500, my);
-    }
-
-    function tagSeq(my) {
-      const tags = Array.from(panel.querySelectorAll('.p08-tag'));
-      const PARTS = [[['start', 'a1', 'run', 'a2'], 0], [['dia', 'a3'], 2], [['loop'], 1]];
-      PARTS.forEach((p, i) => {
-        later(() => setHl(p[0]), 700 + i * 2000, my);
-        later(() => { tags[p[1]].classList.add('is-on', 'p08-pop'); sfx.upload(); }, 1200 + i * 2000, my);
-      });
-      later(() => {
-        setHl([]);
-        showNextBtn();
-      }, 700 + PARTS.length * 2000, my);
-    }
-
-    function render() {
-      const s = STEPS[index];
-      const my = ++tok;
-      const popNow = pop;
-      pop = null;
-      cancelAppLaunch();
-      cancelDrag();
-      clearFingers();
-      const withNext = !!s.next;
-      say(s.bubble, s.pose, undefined, undefined, withNext ? '다음' : undefined);
-      const nextBtn = bubble.querySelector('.card-btn');
-      if (nextBtn) {
-        if (s.next === 'late' && !BoxEdit.on) {
-          nextBtn.style.opacity = '0';
-          nextBtn.style.visibility = 'hidden';
-          nextBtn.style.pointerEvents = 'none';
-          nextBtn.style.transition = 'none';
-        } else {
-          nextBtn.style.opacity = '';
-          nextBtn.style.visibility = '';
-          nextBtn.style.pointerEvents = '';
-          nextBtn.style.transition = '';
+        SEQ.forEach(function (id, i) {
+          c.later(function () {
+            setHl([id]);
+            if (i === 2) speed = 0.28;
+            if (i === 12) { img.src = IMG + 'p08_runner_walk.png'; speed = 0.1; }
+            if (i === 14) { img.src = IMG + 'p08_runner_tired.png'; speed = 0.07; }
+            if (i === 16) speed = 0;
+          }, 500 + i * 800);
+        });
+        c.later(function () { setHl([]); c.reveal(); }, 500 + SEQ.length * 800 + 500);
+      }
+      function tagSeq(c) {
+        var tags = Array.prototype.slice.call(panel.querySelectorAll('.p08-tag'));
+        var PARTS = [[['start', 'a1', 'run', 'a2'], 0], [['dia', 'a3'], 2], [['loop'], 1]];
+        PARTS.forEach(function (p, i) {
+          c.later(function () { setHl(p[0]); }, 700 + i * 2000);
+          c.later(function () { tags[p[1]].classList.add('is-on', 'p08-pop'); c.core.play('upload'); }, 1200 + i * 2000);
+        });
+        c.later(function () { setHl([]); c.reveal(); }, 700 + PARTS.length * 2000);
+      }
+      return {
+        init: function (c) {
+          var el = c.core.el;
+          page = c.app.refs.page;
+          rp = el('div', 'p08-rp');
+          panel = el('div', 'p08-rp-in');
+          rp.appendChild(panel);
+          c.main.appendChild(rp);
+          function zoneNear(rect) {
+            var z = page.querySelector('.p08-zone');
+            if (!z) return null;
+            var zr = z.getBoundingClientRect();
+            var sc = c.core.stageScale();
+            var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, pad = 40 * sc;
+            return cx > zr.left - pad && cx < zr.right + pad && cy > zr.top - pad && cy < zr.bottom + pad ? z : null;
+          }
+          function aim() {
+            var key = c.step.drag;
+            if (!key) return;
+            var t = panel.querySelector('[data-k="' + key + '"]');
+            if (!t) return;
+            c.core.hitPad(t, key, c.page.hot);
+            c.core.finger(t, { dx: c.page.fg[key][0], dy: c.page.fg[key][1], pulse: true, key: key, beside: false });
+          }
+          c.aim = aim;
+          c.bindItems = function () {
+            Array.prototype.forEach.call(panel.querySelectorAll('.p08-it'), function (item) {
+              c.core.dragCard(item, {
+                canStart: function () { if (c.core.editMode) return false; c.core.clearFingers(); return true; },
+                measure: function () { return item.getBoundingClientRect(); },
+                onMove: function () {
+                  var z = page.querySelector('.p08-zone');
+                  if (z) z.classList.toggle('is-over', !!zoneNear(item.getBoundingClientRect()));
+                },
+                onDrop: function (ev, tf, box) {
+                  var z = page.querySelector('.p08-zone');
+                  if (z) z.classList.remove('is-over');
+                  var near = zoneNear(box);
+                  var s = c.step;
+                  if (near && item.dataset.k === s.drag) {
+                    pop = s.slot === 'text' ? 'dia' : s.slot;
+                    c.core.play('drag');
+                    c.advance();
+                    return;
+                  }
+                  if (near && s.wrong) {
+                    c.core.play('wrong');
+                    c.say(s.wrong, 'wink_present');
+                  }
+                  aim();
+                }
+              });
+            });
+          };
+        },
+        onEnter: function (step, c) {
+          var i = c.index;
+          var popNow = pop;
+          pop = null;
+          page.innerHTML = flow({ dia: i >= 8, text: i >= 9, loop: i >= 10, slot: step.slot }, popNow);
+          panel.innerHTML = panelHtml(step, c);
+          c.bindItems();
+          c.aim();
+          if (step.panel === 'run') runSeq(c);
+          if (step.panel === 'tags') tagSeq(c);
         }
-      }
-      phone.dataset.screen = s.screen;
-      $('p08Tab').classList.toggle('is-on', s.screen === 'elements');
-      page.innerHTML = flow({ dia: index >= 8, text: index >= 9, loop: index >= 10, slot: s.slot }, popNow);
-      panel.innerHTML = panelHtml(s);
-      $('p08Fin').classList.toggle('is-off', !s.fin);
-      panel.querySelectorAll('.p08-it').forEach(bindDrag);
-      if (s.panel === 'tags' && s.fin) panel.querySelectorAll('.p08-tag').forEach((t) => t.classList.add('is-on'));
-      guide();
-      if (s.panel === 'run') runSeq(my);
-      if (s.panel === 'tags' && !s.fin) tagSeq(my);
-    }
-
-    function go() {
-      index += 1;
-      BoxEdit.syncStep(index + 1);
-      render();
-    }
-
-    const onHit = (el, key, fn) => el.addEventListener('click', () => {
-      if (BoxEdit.on || STEPS[index].hit !== key) return;
-      playClick();
-      fn();
-    });
-    onHit($('p08Icon'), 'canva', go);
-    onHit($('p08Tab'), 'elements', go);
-    onHit($('p08Shape'), 'shape', go);
-
-    bubble.addEventListener('click', (e) => {
-      if (!e.target.closest('.card-btn') || BoxEdit.on) return;
-      playClick();
-      if (index >= STEPS.length - 1) {
-        $('p08Fin').classList.remove('is-off');
-      } else {
-        go();
-      }
-    });
-
-    BoxEdit.hitPad(Array.from(phone.querySelectorAll('[data-hit]')), HOT);
-    BoxEdit.stepEdit({
-      key: () => STEPS[index].hit || '?',
-      count: STEPS.length + 1,
-      get: () => index + 1,
-      set: (n) => { index = Math.max(0, Math.min(n, STEPS.length) - 1); },
-      go: (n) => { if (n < 1) return; index = n - 1; BoxEdit.syncStep(n); render(); },
-      label: (n) => '단계 ' + n + ' / ' + STEPS.length,
-      say, bubble, img: $('p08Char')
-    });
-    render();
-  })();
-  </script>
+      };
+    })()
+  };
+})();
+</script>
+<script src="../../resources/js/icons.js"></script>
+<script src="../../resources/js/parts/kbd-db.js"></script>
+<script src="../../resources/js/apps/canva.js"></script>
+<script src="../../resources/js/templates/steps.js"></script>
 </body>
 </html>

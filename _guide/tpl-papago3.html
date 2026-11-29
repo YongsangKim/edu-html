@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Papago로 한국 문화 안내하기</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/parts/kbd-db.css">
+<link rel="stylesheet" href="../resources/css/templates/intro.css">
+<link rel="stylesheet" href="../resources/css/apps/papago.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.p13-type{position:absolute;left:1250px;top:420px;width:560px;min-height:130px;box-sizing:border-box;padding:0 26px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--c-white);border:solid 6px var(--c-ink);border-radius:30px;box-shadow:0 10px 0 0 color-mix(in srgb,var(--c-primary) 20%,transparent);cursor:pointer;font-family:var(--ff-title);font-size:var(--fs-52);line-height:1.2;color:var(--c-ink);letter-spacing:-0.05em;transition:transform .12s;z-index:10}
+.p13-type:hover{transform:translateY(-3px);border-color:var(--c-violet)}
+.p13-type:active{border-color:var(--c-orchid)}
+.p13-type.is-off,.p13-end.is-off{display:none}
+.p13-end .intro-start{position:absolute;left:1061px;top:730px;z-index:3}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var HELLO = { src: '안녕하세요.<br>만나서 반가워요.', big: '初めまして。どうぞよろしく。', pron: '하지메마시테 도오조 요로시쿠' };
+  var HE = { src: '그는 우리와 함께<br>여행하고 싶어해요.', big: 'He wants to travel with us', pron: '히 완츠 투 트래블 윗 어스' };
+  var story = null;
+  var typeBtn = null;
+  var endEl = null;
+
+  function buildEnd(ctx) {
+    var el = ctx.core.el;
+    endEl = el('div', 'p13-end is-off');
+    var ch = el('div', 'intro-character');
+    ch.appendChild(ctx.core.picture('../sa/12/img/p13_character.png'));
+    var panel = el('div', 'intro-panel is-center');
+    var lead = el('p', 'intro-lead');
+    ctx.core.lines(lead, 'Papago로 한국의 문화와 예절을 안내하고<br>서로 다른 언어를 사용하는 외국인과도<br>문제 없이 소통했어요!');
+    panel.appendChild(lead);
+    var btn = el('button', 'card-btn is-start intro-start', '다음');
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      ctx.core.go(ctx.page.next);
+    });
+    endEl.appendChild(ch);
+    endEl.appendChild(panel);
+    endEl.appendChild(btn);
+    ctx.main.appendChild(endEl);
+  }
+
+  window.PAGE = {
+    type: 'steps',
+    subject: 'sa',
+    title: 'Papago로 한국 문화 안내하기',
+    next: '../sa/12/page14.html',
+    phone: {
+      app: 'papago',
+      time: '12:27',
+      icon: '../sa/12/img/papago_icon.png',
+      storyChar: '../sa/12/img/p11_character.png'
+    },
+    finger: { beside: false },
+    steps: [
+      { say: '', story: '카페에서 일본인 친구를 만난 한국 학생과 외국 학생 삽화', storyImg: '../sa/12/img/p13_story_1.jpg', cap: '카페에서 여행 온 일본인 친구를 만났어요!<br>서로 언어가 다르지만 Papago로 번역하며 대화할 수 있어요.' },
+      { say: '일본인 친구에게 인사를 해요. 먼저, 번역 언어를 일본어로 바꿔 봐요.', pose: 'wink_point', size: 'medium', screen: 'home', to: '영어', hit: 'to' },
+      { say: '언어 목록 중<br>일본어를 클릭해요.', pose: 'wink_point2', screen: 'lang', sel: '영어', hit: '일본어' },
+      { say: '입력창을 클릭해요.', pose: 'wink_point2', screen: 'home', to: '일본어', hit: 'input' },
+      { say: '오른쪽의 버튼을 클릭해<br>번역할 내용을 입력해요.', pose: 'main', size: 'medium', screen: 'text', to: '일본어', kb: true, typeText: HELLO.src },
+      { say: '좋아요!<br>일본인 친구에게 인사했어요.', pose: 'wink_present', screen: 'text', to: '일본어', input: HELLO.src, result: HELLO, next: 'button' },
+      { say: '', story: '카페에서 한국 학생·미국 학생·일본 학생(남자)이 이야기하는 삽화', storyImg: '../sa/12/img/p13_story_2.jpg', cap: '서로 반갑게 인사했어요. 일본인 친구가 우리와 함께 여행하고 싶다고 해요. 미국인 친구에게 일본인 친구가 한 말을 번역해서 전달해줘요.' },
+      { say: '번역 언어를 다시<br>영어로 바꿔요.', pose: 'wink_point', screen: 'home', to: '일본어', hit: 'to' },
+      { say: '언어 목록 중<br>영어를 클릭해요.', pose: 'wink_point', screen: 'lang', sel: '일본어', hit: '영어' },
+      { say: '입력창을 클릭해요.', pose: 'wink_point2', screen: 'home', to: '영어', hit: 'input' },
+      { say: '오른쪽의 버튼을 클릭해<br>번역할 내용을 입력해요.', pose: 'main', size: 'medium', screen: 'text', to: '영어', kb: true, typeText: HE.src },
+      { say: '좋아요!<br>일본인 친구의 말을 미국인<br>친구에게 번역해서 알려줬어요.', pose: 'wink_present', size: 'medium', screen: 'text', to: '영어', input: HE.src, result: HE, next: 'button' },
+      { say: '', story: '서로 다른 언어를 사용하는 세 학생(미국·한국·일본 남자)이 이야기하는 삽화', storyImg: '../sa/12/img/p13_story_3.jpg', cap: '서로 다른 언어를 사용하는 세 학생이 다 함께 여행하기로 했어요. 다음에는 어디로 떠나볼까요?' },
+      { say: '', end: true }
+    ],
+    fg: { to: [10, -20], '일본어': [-60, -30], '영어': [-60, -30], input: [-10, -20], type: [-10, -20] },
+    hot: { to: [0, 0, 0, 0], '일본어': [0, 0, 0, 0], '영어': [0, 0, 0, 0], input: [0, 0, 0, 0], type: [0, 0, 0, 0] },
+    hooks: {
+      init: function (ctx) {
+        story = ctx.app.initStory(ctx);
+        typeBtn = ctx.core.el('button', 'p13-type is-off');
+        typeBtn.type = 'button';
+        typeBtn.addEventListener('click', function () {
+          ctx.core.playClick();
+          ctx.advance();
+        });
+        ctx.main.appendChild(typeBtn);
+        buildEnd(ctx);
+      },
+      onEnter: function (step, ctx) {
+        typeBtn.classList.add('is-off');
+        typeBtn.textContent = '';
+        endEl.classList.add('is-off');
+        if (step.end) {
+          story.show(step, false);
+          var guideSet = ctx.main.querySelector('.guide-set');
+          if (guideSet) guideSet.style.display = 'none';
+          ctx.frame.style.display = 'none';
+          endEl.classList.remove('is-off');
+          return;
+        }
+        if (step.story) {
+          story.show(step, true);
+          return;
+        }
+        story.show(step, false);
+        if (step.typeText) {
+          ctx.core.lines(typeBtn, step.typeText);
+          typeBtn.classList.remove('is-off');
+          var fg = ctx.page.fg.type || [-10, -20];
+          ctx.core.finger(typeBtn, { dx: fg[0], dy: fg[1], pulse: true, key: 'type', beside: false });
+        }
+      }
+    }
+  };
+})();
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/apps/papago.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

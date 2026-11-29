@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기준값(토큰) 견본</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<style>
+@font-face{font-family:'Pretendard';src:url('../resources/fonts/Pretendard-Regular.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Pretendard';src:url('../resources/fonts/Pretendard-Bold.woff2') format('woff2');font-weight:700}
+@font-face{font-family:'Cafe24 Ssurround';src:url('../resources/fonts/Cafe24Ssurround-v2.0.woff2') format('woff2'),url('../resources/fonts/Cafe24Ssurround-v2.0.woff') format('woff')}
+*{box-sizing:border-box}
+a{text-decoration:none}
+body{margin:0;padding:var(--sp-5) var(--sp-6) var(--sp-6);background:var(--c-white);color:var(--c-text);font-family:var(--ff-body);font-size:var(--fs-36);line-height:var(--lh-body)}
+h1{margin:0 0 var(--sp-2);font-family:var(--ff-title);font-size:var(--fs-60);line-height:var(--lh-title);color:var(--c-primary)}
+h2{margin:var(--sp-6) 0 var(--sp-3);padding-bottom:var(--sp-1);border-bottom:2px solid var(--c-line);font-family:var(--ff-title);font-size:var(--fs-44);line-height:var(--lh-title);color:var(--c-ink)}
+h3{margin:var(--sp-4) 0 var(--sp-2);font-size:var(--fs-36);color:var(--c-text)}
+.summary{margin:0;padding:var(--sp-2) var(--sp-3);background:var(--c-bg-soft);border-radius:var(--r-s);font-size:var(--fs-36);font-weight:var(--fw-bold)}
+.note{margin:var(--sp-2) 0 0;color:var(--c-text-sub);font-size:var(--fs-36)}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-3)}
+@media (max-width:1100px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.chips{grid-template-columns:1fr}}
+.chip{border:2px solid var(--c-line);border-radius:var(--r-s);overflow:hidden;background:var(--c-white)}
+.chip-box{height:96px;border-bottom:2px solid var(--c-line)}
+.chip-info{padding:var(--sp-1) var(--sp-2) var(--sp-2)}
+.chip-name{font-weight:var(--fw-bold);font-size:var(--fs-36)}
+.chip-hex{color:var(--c-text-sub);font-size:var(--fs-36)}
+.chip-role{color:var(--c-text);font-size:var(--fs-36)}
+.fs-row{display:grid;grid-template-columns:460px 1fr;gap:var(--sp-3);align-items:center;padding:var(--sp-2) 0;border-bottom:1px solid var(--c-line)}
+.fs-meta{font-size:var(--fs-36);color:var(--c-text-sub)}
+.fs-meta b{display:block;color:var(--c-text);font-size:var(--fs-36)}
+.fs-sample{margin:0;font-family:var(--ff-title);line-height:var(--lh-title);color:var(--c-text);white-space:nowrap}
+.fw-row{display:flex;gap:var(--sp-5);flex-wrap:wrap}
+.fw-row p{margin:0;font-size:var(--fs-44)}
+.rb-demo{padding:var(--sp-4) 120px var(--sp-6)}
+.parts{display:flex;flex-wrap:wrap;gap:var(--sp-4);align-items:flex-start}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:70px;margin:0;padding:0 var(--sp-5);border-radius:var(--r-pill);font-family:var(--ff-title);font-size:var(--fs-36);line-height:1;white-space:nowrap}
+.pill.is-line{background:var(--c-white);border:4px solid var(--c-primary);color:var(--c-ink);box-shadow:var(--sh-1)}
+.pill.is-fill{background:var(--c-primary);border:4px solid var(--c-primary);color:var(--c-white);box-shadow:var(--sh-1)}
+.card-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:320px;height:130px;padding:0 50px;box-sizing:border-box;border:solid 3px var(--c-btn-bg);border-radius:15px;background:linear-gradient(180deg,var(--c-btn-bg),var(--c-white));box-shadow:0 10px 0 0 var(--c-btn-shade),0 10px 0 10px var(--c-btn-line);letter-spacing:-0.06em;font-family:var(--ff-title);font-size:var(--fs-70);line-height:1.3;color:var(--c-indigo);text-align:center;word-break:keep-all;white-space:nowrap;cursor:pointer;transition:translate .15s ease,box-shadow .15s ease,color .15s ease}
+.card-btn:hover{color:var(--c-violet)}
+.card-btn:active{translate:0 8px;box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line);color:var(--c-orchid);text-shadow:0 0 6px color-mix(in srgb,var(--c-orchid) 40%,var(--c-white)),0 0 6px color-mix(in srgb,var(--c-orchid) 40%,var(--c-white))}
+.card-btn.is-start{display:inline-flex;align-items:center;justify-content:center;min-width:0;width:387px;height:107px;padding:0;border-radius:22px;font-size:var(--fs-70)}
+.card-btn.is-start.is-auto{width:auto;padding:0 30px}
+.card-btn.is-popup{height:90px;font-size:var(--fs-52)}
+.card-btn.is-mini{min-width:0;width:fit-content;height:80px;padding:0 36px;font-size:var(--fs-44)}
+.btn-row{display:flex;flex-wrap:wrap;gap:var(--sp-6);align-items:center;padding:0 var(--sp-3) var(--sp-4)}
+.btn-cap{margin:var(--sp-2) 0 var(--sp-3);color:var(--c-text-sub);font-size:var(--fs-36)}
+.opt{display:flex;align-items:center;justify-content:center;width:300px;height:120px;padding:var(--sp-2);background:var(--c-white);border:3px solid var(--c-line);border-radius:var(--r-m);box-shadow:var(--sh-1);font-family:var(--ff-title);font-size:var(--fs-36);color:var(--c-text);text-align:center}
+.opt.is-selected{border-color:var(--c-primary);background:var(--c-bg-soft)}
+.bubble-demo{position:relative;height:250px}
+.bubble-demo .guide-bubble{left:0;bottom:90px;width:760px;min-height:0}
+.popup-frame{position:relative;width:960px;height:360px;overflow:hidden;border:2px solid var(--c-line);border-radius:var(--r-s);background:color-mix(in srgb,var(--c-ink) 60%,transparent)}
+.popup-scale{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.5);transform-origin:center}
+.shots{display:flex;flex-wrap:wrap;gap:var(--sp-4)}
+.shot-frame{width:960px;height:540px;overflow:hidden;border:2px solid var(--c-line);border-radius:var(--r-s);position:relative}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform:scale(0.5);transform-origin:0 0;background:var(--c-bg-soft);overflow:hidden}
+.stage .pill{position:absolute;left:50%;top:40px;transform:translateX(-50%);font-size:var(--fs-60);height:100px;padding:0 var(--sp-6)}
+.q-text{position:absolute;left:0;right:0;top:220px;margin:0;text-align:center;font-family:var(--ff-title);font-size:var(--fs-52);line-height:var(--lh-title);color:var(--c-ink)}
+.q-opts{position:absolute;left:210px;top:380px;width:1500px;display:grid;grid-template-columns:repeat(2,1fr);gap:var(--sp-4)}
+.q-opts .opt{width:auto;height:180px;font-size:var(--fs-52)}
+.q-btn{position:absolute;left:50%;bottom:90px;margin-left:-193px}
+.char{position:absolute;left:180px;top:300px;width:520px;height:520px;border-radius:50%;background:var(--c-line)}
+.stage .guide-bubble.intro-bubble{left:820px;top:280px;bottom:auto;width:920px;min-height:0;padding:var(--sp-6)}
+.intro-btn{position:absolute;left:50%;bottom:90px;margin-left:-193px}
+</style>
+</head>
+<body>
+<h1>기준값(토큰) 견본</h1>
+<p class="summary">현재 색 1,864가지 → 일반 11색 + 버튼 전용 6색 + 헤더·배경 전용 8색 + 카드 전용 26색 + 리본 전용 8색 + 영상 전용 1색, 글자 크기 119가지 → 6단계 + 헤더 제목 1</p>
+
+<h2>1. 색상표</h2>
+<h3>회색 단계 1색</h3>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-gray-0)"></div><div class="chip-info"><div class="chip-name">--c-gray-0 (--c-white)</div><div class="chip-hex">#ffffff</div><div class="chip-role">무채색 0단계</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gray-1)"></div><div class="chip-info"><div class="chip-name">--c-gray-1</div><div class="chip-hex">#e8eaef</div><div class="chip-role">무채색 1단계</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gray-2)"></div><div class="chip-info"><div class="chip-name">--c-gray-2 (--c-line)</div><div class="chip-hex">#d3d4d7</div><div class="chip-role">무채색 2단계</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gray-3)"></div><div class="chip-info"><div class="chip-name">--c-gray-3</div><div class="chip-hex">#bdbdbd</div><div class="chip-role">무채색 3단계</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gray-4)"></div><div class="chip-info"><div class="chip-name">--c-gray-4</div><div class="chip-hex">#a2a2a8</div><div class="chip-role">무채색 4단계</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gray-5)"></div><div class="chip-info"><div class="chip-name">--c-gray-5</div><div class="chip-hex">#8a8c99</div><div class="chip-role">무채색 5단계</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gray-6)"></div><div class="chip-info"><div class="chip-name">--c-gray-6 (--c-text-sub)</div><div class="chip-hex">#555555</div><div class="chip-role">무채색 6단계</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gray-7)"></div><div class="chip-info"><div class="chip-name">--c-gray-7</div><div class="chip-hex">#35353a</div><div class="chip-role">무채색 7단계</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gray-8)"></div><div class="chip-info"><div class="chip-name">--c-gray-8 (--c-text)</div><div class="chip-hex">#222222</div><div class="chip-role">무채색 8단계</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gray-9)"></div><div class="chip-info"><div class="chip-name">--c-gray-9 (--c-black)</div><div class="chip-hex">#000000</div><div class="chip-role">무채색 9단계</div></div></div>
+</div>
+<h3>일반 화면 1색</h3>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-text)"></div><div class="chip-info"><div class="chip-name">--c-text</div><div class="chip-hex">#222222</div><div class="chip-role">글자</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-text-sub)"></div><div class="chip-info"><div class="chip-name">--c-text-sub</div><div class="chip-hex">#555555</div><div class="chip-role">보조 글자</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-line)"></div><div class="chip-info"><div class="chip-name">--c-line</div><div class="chip-hex">#d3d4d7</div><div class="chip-role">선</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-bg-soft)"></div><div class="chip-info"><div class="chip-name">--c-bg-soft</div><div class="chip-hex">#dff6ff</div><div class="chip-role">흐린 배경</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-primary)"></div><div class="chip-info"><div class="chip-name">--c-primary</div><div class="chip-hex">#266cc8</div><div class="chip-role">주색(사회·과학 공통)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-pink)"></div><div class="chip-info"><div class="chip-name">--c-pink</div><div class="chip-hex">#ff4ff9</div><div class="chip-role">보조색 분홍</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-ink)"></div><div class="chip-info"><div class="chip-name">--c-ink</div><div class="chip-hex">#1b1738</div><div class="chip-role">글자(먹색)·패널 테두리</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-white)"></div><div class="chip-info"><div class="chip-name">--c-white</div><div class="chip-hex">#ffffff</div><div class="chip-role">흰색</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-purple)"></div><div class="chip-info"><div class="chip-name">--c-purple</div><div class="chip-hex">#48159c</div><div class="chip-role">팝업(정답·오답)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-check-on)"></div><div class="chip-info"><div class="chip-name">--c-check-on</div><div class="chip-hex">#6a2cc8</div><div class="chip-role">체크 줄 선택 바탕</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-line-blue)"></div><div class="chip-info"><div class="chip-name">--c-line-blue</div><div class="chip-hex">#2f6fed</div><div class="chip-role">선 잇기 퀴즈 연결선</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-tint-red)"></div><div class="chip-info"><div class="chip-name">--c-tint-red</div><div class="chip-hex">#ffebeb</div><div class="chip-role">선 잇기 아이콘 바탕(빨강)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-tint-orange)"></div><div class="chip-info"><div class="chip-name">--c-tint-orange</div><div class="chip-hex">#fff3eb</div><div class="chip-role">선 잇기 아이콘 바탕(주황)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-tint-green)"></div><div class="chip-info"><div class="chip-name">--c-tint-green</div><div class="chip-hex">#ebfbf0</div><div class="chip-role">선 잇기 아이콘 바탕(초록)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-jig-slot)"></div><div class="chip-info"><div class="chip-name">--c-jig-slot</div><div class="chip-hex">#b9b3dd</div><div class="chip-role">조각 퍼즐 빈 칸 테두리</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-jig-green-2)"></div><div class="chip-info"><div class="chip-name">--c-jig-green-2</div><div class="chip-hex">#19aa73</div><div class="chip-role">조각 퍼즐 초록 아래</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-jig-pink-1)"></div><div class="chip-info"><div class="chip-name">--c-jig-pink-1</div><div class="chip-hex">#da5ba6</div><div class="chip-role">조각 퍼즐 분홍 위</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-jig-pink-2)"></div><div class="chip-info"><div class="chip-name">--c-jig-pink-2</div><div class="chip-hex">#bf4573</div><div class="chip-role">조각 퍼즐 분홍 아래</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-jig-cyan-1)"></div><div class="chip-info"><div class="chip-name">--c-jig-cyan-1</div><div class="chip-hex">#3fe3e0</div><div class="chip-role">조각 퍼즐 청록 위</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-jig-cyan-2)"></div><div class="chip-info"><div class="chip-name">--c-jig-cyan-2</div><div class="chip-hex">#1fb6e8</div><div class="chip-role">조각 퍼즐 청록 아래</div></div></div>
+</div>
+<h3>버튼 전용 1색</h3>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-btn-bg)"></div><div class="chip-info"><div class="chip-name">--c-btn-bg</div><div class="chip-hex">#e6dafe</div><div class="chip-role">버튼 바탕(연보라)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-btn-shade)"></div><div class="chip-info"><div class="chip-name">--c-btn-shade</div><div class="chip-hex">#a9a2ff</div><div class="chip-role">버튼 아래 띠</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-btn-line)"></div><div class="chip-info"><div class="chip-name">--c-btn-line</div><div class="chip-hex">#035fd3</div><div class="chip-role">버튼 테두리(진한 남색)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-indigo)"></div><div class="chip-info"><div class="chip-name">--c-indigo</div><div class="chip-hex">#31248a</div><div class="chip-role">버튼 글자</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-violet)"></div><div class="chip-info"><div class="chip-name">--c-violet</div><div class="chip-hex">#8278ff</div><div class="chip-role">버튼 마우스 오버 글자</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-orchid)"></div><div class="chip-info"><div class="chip-name">--c-orchid</div><div class="chip-hex">#d168fb</div><div class="chip-role">버튼 누름 글자</div></div></div>
+</div>
+<p class="note">--c-btn-bg·--c-btn-shade·--c-btn-line·--c-violet·--c-indigo·--c-orchid 6색은 버튼(.card-btn) 안에서만 쓰는 전용 색이고, 일반 화면 색은 나머지 11색만 쓴다.</p>
+<h3>헤더·배경 전용 1색</h3>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-head-1)"></div><div class="chip-info"><div class="chip-name">--c-head-1</div><div class="chip-hex">#02185c</div><div class="chip-role">헤더 왼쪽 끝</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-bg-2)"></div><div class="chip-info"><div class="chip-name">--c-bg-2</div><div class="chip-hex">#cddcea</div><div class="chip-role">화면 배경 가운데</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-navy)"></div><div class="chip-info"><div class="chip-name">--c-navy</div><div class="chip-hex">#023187</div><div class="chip-role">도입 박스 테두리·목록 글자·꼬리표</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-tab-shade)"></div><div class="chip-info"><div class="chip-name">--c-tab-shade</div><div class="chip-hex">rgba(86,148,231,.17)</div><div class="chip-role">도입 제목띠 아래 그림자</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-accent)"></div><div class="chip-info"><div class="chip-name">--c-accent</div><div class="chip-hex">#e0314b</div><div class="chip-role">본문 강조 글자(빨강)</div></div></div>
+</div>
+<p class="note">--c-head-*, --c-bg-*, --c-frame-bg, --c-tab-shade, --c-accent 는 헤더·화면 배경·틀에서만 쓰는 전용 색이다.</p>
+<h3>카드 전용 1색</h3>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-yellow-1)"></div><div class="chip-info"><div class="chip-name">--c-card-yellow-1</div><div class="chip-hex">#ffc80d</div><div class="chip-role">카드 노랑 위</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-yellow-2)"></div><div class="chip-info"><div class="chip-name">--c-card-yellow-2</div><div class="chip-hex">#ffb70e</div><div class="chip-role">카드 노랑 아래</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-blue-1)"></div><div class="chip-info"><div class="chip-name">--c-card-blue-1</div><div class="chip-hex">#4e97ff</div><div class="chip-role">카드 파랑 위</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-orange-1)"></div><div class="chip-info"><div class="chip-name">--c-card-orange-1</div><div class="chip-hex">#fb8b16</div><div class="chip-role">카드 주황 위</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-orange-2)"></div><div class="chip-info"><div class="chip-name">--c-card-orange-2</div><div class="chip-hex">#ef6a59</div><div class="chip-role">카드 주황 아래</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-purple-1)"></div><div class="chip-info"><div class="chip-name">--c-card-purple-1</div><div class="chip-hex">#b463ca</div><div class="chip-role">카드 보라 위</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-purple-2)"></div><div class="chip-info"><div class="chip-name">--c-card-purple-2</div><div class="chip-hex">#a043ed</div><div class="chip-role">카드 보라 아래</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-tone-1)"></div><div class="chip-info"><div class="chip-name">--c-card-tone-1</div><div class="chip-hex">#df9af9</div><div class="chip-role">파스텔 카드 1(분홍보라)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-tone-2)"></div><div class="chip-info"><div class="chip-name">--c-card-tone-2</div><div class="chip-hex">#94d2f9</div><div class="chip-role">파스텔 카드 2(하늘)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-tone-3)"></div><div class="chip-info"><div class="chip-name">--c-card-tone-3</div><div class="chip-hex">#e6cfa4</div><div class="chip-role">파스텔 카드 3(베이지)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-tone-4)"></div><div class="chip-info"><div class="chip-name">--c-card-tone-4</div><div class="chip-hex">#a2eea4</div><div class="chip-role">파스텔 카드 4(연두)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-tone-6)"></div><div class="chip-info"><div class="chip-name">--c-card-tone-6</div><div class="chip-hex">#e6a8a4</div><div class="chip-role">파스텔 카드 6(살구)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-tone-7)"></div><div class="chip-info"><div class="chip-name">--c-card-tone-7</div><div class="chip-hex">#66dba5</div><div class="chip-role">파스텔 카드 7(민트)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-tone-8)"></div><div class="chip-info"><div class="chip-name">--c-card-tone-8</div><div class="chip-hex">#fbcf88</div><div class="chip-role">파스텔 카드 8(살구노랑)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-tone-9)"></div><div class="chip-info"><div class="chip-name">--c-card-tone-9</div><div class="chip-hex">#d985ff</div><div class="chip-role">파스텔 카드 9(보라)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-tone-10)"></div><div class="chip-info"><div class="chip-name">--c-card-tone-10</div><div class="chip-hex">#ff8282</div><div class="chip-role">파스텔 카드 10(산호)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-card-tone-11)"></div><div class="chip-info"><div class="chip-name">--c-card-tone-11</div><div class="chip-hex">#8a9cf9</div><div class="chip-role">파스텔 카드 11(청보라)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-box-ok-bg)"></div><div class="chip-info"><div class="chip-name">--c-box-ok-bg</div><div class="chip-hex">#e2fcd2</div><div class="chip-role">분류 상자 바탕(올바른)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-box-no-bg)"></div><div class="chip-info"><div class="chip-name">--c-box-no-bg</div><div class="chip-hex">#fdd5f6</div><div class="chip-role">분류 상자 바탕(주의)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-box-no-line)"></div><div class="chip-info"><div class="chip-name">--c-box-no-line</div><div class="chip-hex">#ee88bb</div><div class="chip-role">분류 상자 테두리·리본(주의)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-yellow)"></div><div class="chip-info"><div class="chip-name">--c-yellow</div><div class="chip-hex">#ffd83d</div><div class="chip-role">끌어 놓을 칸 위에 올렸을 때 강조 테두리</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-sky)"></div><div class="chip-info"><div class="chip-name">--c-sky</div><div class="chip-hex">#91b9e7</div><div class="chip-role">끌어 놓기 카드 보관함 테두리</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-slot-empty)"></div><div class="chip-info"><div class="chip-name">--c-slot-empty</div><div class="chip-hex">#efe7d8</div><div class="chip-role">초성 퀴즈 빈 칸 바탕(베이지)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-ok)"></div><div class="chip-info"><div class="chip-name">--c-ok</div><div class="chip-hex">#2fbf71</div><div class="chip-role">초성 퀴즈 맞힌 칸(20% 투명으로 깔림)</div></div></div>
+</div>
+<p class="note">카드 전용 26색은 끌어 놓기 카드·칸·분류 상자(drag 템플릿)에서만 쓰는 색이다. 노랑·파랑·주황·보라는 위·아래 두 색 그라디언트.</p>
+<p class="note">앱 화면(Gemini·Papago 등 폰 앱 재현) 안은 토큰을 쓰지 않고 예외 팔레트로 둡니다.</p>
+
+<h3>리본 전용 1색</h3>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-rb-fold)"></div><div class="chip-info"><div class="chip-name">--c-rb-fold</div><div class="chip-hex">#5f8fdc</div><div class="chip-role">제비꼬리 리본 접힌 끝</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-rb-arrow-bg)"></div><div class="chip-info"><div class="chip-name">--c-rb-arrow-bg</div><div class="chip-hex">#cfffff</div><div class="chip-role">화살꼬리 리본 몸통</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-rb-arrow-tail)"></div><div class="chip-info"><div class="chip-name">--c-rb-arrow-tail</div><div class="chip-hex">#7ad1ed</div><div class="chip-role">화살꼬리 리본 꼬리</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-rb-ok-tail)"></div><div class="chip-info"><div class="chip-name">--c-rb-ok-tail</div><div class="chip-hex">#b2e791</div><div class="chip-role">분류 상자 리본 초록 꼬리</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-rb-ok-fold)"></div><div class="chip-info"><div class="chip-name">--c-rb-ok-fold</div><div class="chip-hex">#94e079</div><div class="chip-role">분류 상자 리본 초록 접힘</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-rb-no-tail)"></div><div class="chip-info"><div class="chip-name">--c-rb-no-tail</div><div class="chip-hex">#e791d6</div><div class="chip-role">분류 상자 리본 분홍 꼬리</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-rb-no-fold)"></div><div class="chip-info"><div class="chip-name">--c-rb-no-fold</div><div class="chip-hex">#e079be</div><div class="chip-role">분류 상자 리본 분홍 접힘</div></div></div>
+</div>
+<p class="note">리본 전용 8색은 리본(.ribbon·.rb-arrow) 안에서만 쓴다. 나머지 리본 색은 --c-bg-soft·--c-sky·--c-white·--c-ink를 쓴다.</p>
+<h3>영상 전용 1색</h3>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-black)"></div><div class="chip-info"><div class="chip-name">--c-black</div><div class="chip-hex">#000000</div><div class="chip-role">영상 전체화면 바탕·폰 틀과 어두운 화면 바탕</div></div></div>
+</div>
+<p class="note">--c-black 은 영상(.video-box) 전체화면 바탕과 폰 틀(.phone-frame)·폰 화면 글자·바탕에서 쓰는 색이다.</p>
+
+<h3>폰 틀·화면 전용 1색</h3>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-ph-ring)"></div><div class="chip-info"><div class="chip-name">--c-ph-ring</div><div class="chip-hex">#61543c</div><div class="chip-role">폰 바깥 흐린 테두리(30% 투명으로 깔림)</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-pulse)"></div><div class="chip-info"><div class="chip-name">--c-pulse</div><div class="chip-hex">#ff4f8b</div><div class="chip-role">눌러야 할 곳 깜빡임 테두리(75% 투명으로 깔림)</div></div></div>
+</div>
+<p class="note">폰 틀(.phone-frame)·상단바·하단바·눌러야 할 곳 깜빡임에서만 쓰는 전용 색이다. 비슷한 색은 합쳤다: --c-ph-bezel → --c-black, --c-ph-ink → --c-black, --c-ph-icon-dark → --c-line.</p>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-cv-mid)"></div><div class="chip-info"><div class="chip-name">--c-cv-mid</div><div class="chip-hex">#5b63d9</div><div class="chip-role">앱 바탕 그라데이션 가운데·생성 별</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-cv-to)"></div><div class="chip-info"><div class="chip-name">--c-cv-to</div><div class="chip-hex">#7b3fe0</div><div class="chip-role">앱 바탕 그라데이션 오른쪽</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-cv-violet)"></div><div class="chip-info"><div class="chip-name">--c-cv-violet</div><div class="chip-hex">#8b5cf6</div><div class="chip-role">입력칸 포커스·검색 버튼 왼쪽</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-cv-cat6b)"></div><div class="chip-info"><div class="chip-name">--c-cv-cat6b</div><div class="chip-hex">#2f9e55</div><div class="chip-role">애니메이션 칸 아래</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-cv-home-3)"></div><div class="chip-info"><div class="chip-name">--c-cv-home-3</div><div class="chip-hex">#f3b6d8</div><div class="chip-role">홈 화면 바탕 그라데이션 아래</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-cv-rgb-g)"></div><div class="chip-info"><div class="chip-name">--c-cv-rgb-g</div><div class="chip-hex">#44cc44</div><div class="chip-role">글자 색 아이콘 초록</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-cv-mute)"></div><div class="chip-info"><div class="chip-name">--c-cv-mute</div><div class="chip-hex">#6b6d7c</div><div class="chip-role">프로젝트·저장 시트 보조 글자</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gauge-1)"></div><div class="chip-info"><div class="chip-name">--c-gauge-1</div><div class="chip-hex">#a3104a</div><div class="chip-role">게이지 채움 1</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gauge-2)"></div><div class="chip-info"><div class="chip-name">--c-gauge-2</div><div class="chip-hex">#d81f55</div><div class="chip-role">게이지 채움 2</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gauge-4)"></div><div class="chip-info"><div class="chip-name">--c-gauge-4</div><div class="chip-hex">#ffc25a</div><div class="chip-role">게이지 채움 4</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gauge-5)"></div><div class="chip-info"><div class="chip-name">--c-gauge-5</div><div class="chip-hex">#fff06e</div><div class="chip-role">게이지 채움 5</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-cv-table)"></div><div class="chip-info"><div class="chip-name">--c-cv-table</div><div class="chip-hex">#ee5a1c</div><div class="chip-role">요소 목록 표 아이콘 끝색</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-cv-board)"></div><div class="chip-info"><div class="chip-name">--c-cv-board</div><div class="chip-hex">#b0bfd3</div><div class="chip-role">캔바 편집 판 바탕</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-fc-box)"></div><div class="chip-info"><div class="chip-name">--c-fc-box</div><div class="chip-hex">#4a83c6</div><div class="chip-role">순서도 처리 상자</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-fc-track)"></div><div class="chip-info"><div class="chip-name">--c-fc-track</div><div class="chip-hex">#f77e3c</div><div class="chip-role">달리기 트랙</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-priv-navy)"></div><div class="chip-info"><div class="chip-name">--c-priv-navy</div><div class="chip-hex">#053c85</div><div class="chip-role">개인정보 탐지 기사문 상자 테두리·리본 글자</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-priv-fold)"></div><div class="chip-info"><div class="chip-name">--c-priv-fold</div><div class="chip-hex">#799ce0</div><div class="chip-role">개인정보 탐지 기사문 리본 접힘</div></div></div>
+</div>
+<p class="note">Canva 앱 화면(.cv-*) 안에서만 쓰는 전용 색이다. 실제 앱 화면을 따라 그린 것이라 글자 크기도 단계(--fs-*)가 아니라 px 로 쓴다. 비슷한 색은 합쳤다: --c-cv-pro → --c-btn-bg, --c-cv-row → --c-cv-rule, --c-cv-line → --c-cv-rule, --c-cv-handle → --c-line, --c-cv-tab → --c-text-sub, --c-cv-tab-line → --c-cv-rule, --c-cv-tab-ring → --c-cv-rule, --c-cv-tab-ico → --c-cv-to, --c-cv-violet-2 → --c-cv-to, --c-cv-clear → --c-ph-cam, --c-cv-idle-go → --c-pale, --c-cv-cat1b → --c-accent, --c-cv-cat2b → --c-card-purple-2, --c-cv-cat5a → --c-orchid, --c-cv-cat5b → --c-cv-to, --c-cv-cat7a → --c-card-tone-7, --c-cv-cat8a → --c-card-tone-9.</p>
+<p class="note">폰 안 두벌식 키보드(.kbd-db) 안에서만 쓰는 전용 색이다. 비슷한 색은 합쳤다: --c-kb-bg → --c-cv-rule, --c-kb-tools → --c-cv-rule, --c-kb-fn → --c-cv-scroll, --c-kb-text → --c-text, --c-kb-line → --c-cv-tick, --c-kb-sug → --c-line, --c-kb-bg-dark → --c-ph-btn, --c-kb-ico-dark → --c-line, --c-kb-fn-dark → --c-kb-tools-dark, --c-kb-line-dark → --c-cv-tab-on, --c-kb-sug-dark → --c-kb-key-dark.</p>
+
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-gpt-prompt-text)"></div><div class="chip-info"><div class="chip-name">--c-gpt-prompt-text</div><div class="chip-hex">#1a2a4a</div><div class="chip-role">보낸 프롬프트 말풍선 글자</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gpt-pt-r)"></div><div class="chip-info"><div class="chip-name">--c-gpt-pt-r</div><div class="chip-hex">#e0382f</div><div class="chip-role">입력창 빨간 문구 글자</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gpt-line)"></div><div class="chip-info"><div class="chip-name">--c-gpt-line</div><div class="chip-hex">#1f77b4</div><div class="chip-role">꺾은선 그래프 선</div></div></div>
+</div>
+<p class="note">ChatGPT 앱 화면(.gpt-*) 안에서만 쓰는 전용 색이다. 나머지 색은 기존 토큰(--c-white·--c-text·--c-cv-sub 등)으로 합쳤다. 바탕 회색은 기존 --c-cream(따뜻한 색)과 색조가 달라 따로 둔다.</p>
+<h3>선택 카드 전용 1색</h3>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-pick-line)"></div><div class="chip-info"><div class="chip-name">--c-pick-line</div><div class="chip-hex">#1d1850</div><div class="chip-role">선택 카드(.steps-card) 테두리</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-pick-on)"></div><div class="chip-info"><div class="chip-name">--c-pick-on</div><div class="chip-hex">#ff2fc2</div><div class="chip-role">고른 선택 카드 테두리</div></div></div>
+</div>
+<p class="note">단계형 실습의 선택 카드(.steps-card)에서만 쓰는 전용 색이다. 글자색은 --c-head-2, 바탕은 --c-pale 을 쓴다.</p>
+<h3>앱 홈 화면·천지인 키보드 전용 1색</h3>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-home-pink-1)"></div><div class="chip-info"><div class="chip-name">--c-home-pink-1</div><div class="chip-hex">#a8c2f8</div><div class="chip-role">분홍 앱 홈 바탕 맨 위</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-home-pink-3)"></div><div class="chip-info"><div class="chip-name">--c-home-pink-3</div><div class="chip-hex">#f2c1f6</div><div class="chip-role">분홍 앱 홈 바탕 위쪽 아래</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-home-pink-4)"></div><div class="chip-info"><div class="chip-name">--c-home-pink-4</div><div class="chip-hex">#f98ff4</div><div class="chip-role">분홍 앱 홈 바탕 아래쪽</div></div></div>
+</div>
+<p class="note">분홍 앱 홈 화면(.app-home.is-pink)과 천지인 키보드(.kbd-cj)에서만 쓰는 전용 색이다.</p>
+
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:var(--c-sn-bn-1)"></div><div class="chip-info"><div class="chip-name">--c-sn-bn-1</div><div class="chip-hex">#862a1a</div><div class="chip-role"></div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gn-indigo-tint)"></div><div class="chip-info"><div class="chip-name">--c-gn-indigo-tint</div><div class="chip-hex">#e8e8fb</div><div class="chip-role"></div></div></div>
+  <div class="chip"><div class="chip-box" style="background:var(--c-gm-fav)"></div><div class="chip-info"><div class="chip-name">--c-gm-fav</div><div class="chip-hex">#9aa7bd</div><div class="chip-role"></div></div></div>
+</div>
+<h3>앱 전용(각 앱 CSS) 1색</h3>
+<div class="chips">
+  <div class="chip"><div class="chip-box" style="background:#b9b3dd"></div><div class="chip-info"><div class="chip-name">--cvc-dash</div><div class="chip-hex">#b9b3dd</div><div class="chip-role">canva-card.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#2e8b3a"></div><div class="chip-info"><div class="chip-name">--cvc-ok</div><div class="chip-hex">#2e8b3a</div><div class="chip-role">canva-card.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#4cc3c8"></div><div class="chip-info"><div class="chip-name">--cv-from</div><div class="chip-hex">#4cc3c8</div><div class="chip-role">canva.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#4da2b3"></div><div class="chip-info"><div class="chip-name">--cv-ico-tpl</div><div class="chip-hex">#4da2b3</div><div class="chip-role">canva.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#c6b4fb"></div><div class="chip-info"><div class="chip-name">--cv-lilac</div><div class="chip-hex">#c6b4fb</div><div class="chip-role">canva.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#6e5898"></div><div class="chip-info"><div class="chip-name">--cv-nav</div><div class="chip-hex">#6e5898</div><div class="chip-role">canva.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#ff4444"></div><div class="chip-info"><div class="chip-name">--cv-rgb-r</div><div class="chip-hex">#ff4444</div><div class="chip-role">canva.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#9fe6e3"></div><div class="chip-info"><div class="chip-name">--cv-teal</div><div class="chip-hex">#9fe6e3</div><div class="chip-role">canva.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#4a4edf"></div><div class="chip-info"><div class="chip-name">--cv-title</div><div class="chip-hex">#4a4edf</div><div class="chip-role">canva.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#b98300"></div><div class="chip-info"><div class="chip-name">--gpt-pt-y</div><div class="chip-hex">#b98300</div><div class="chip-role">chatgpt.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#8a7bb0"></div><div class="chip-info"><div class="chip-name">--gm-rc-1</div><div class="chip-hex">#8a7bb0</div><div class="chip-role">gemini.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#b78aa8"></div><div class="chip-info"><div class="chip-name">--gm-rc-2</div><div class="chip-hex">#b78aa8</div><div class="chip-role">gemini.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#7f8fb5"></div><div class="chip-info"><div class="chip-name">--gm-rc-3</div><div class="chip-hex">#7f8fb5</div><div class="chip-role">gemini.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#b9a99a"></div><div class="chip-info"><div class="chip-name">--gn-rec-1</div><div class="chip-hex">#b9a99a</div><div class="chip-role">notebook.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#8a7f8c"></div><div class="chip-info"><div class="chip-name">--gn-rec-2</div><div class="chip-hex">#8a7f8c</div><div class="chip-role">notebook.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#7a2a7a"></div><div class="chip-info"><div class="chip-name">--gn-tile-info-fg</div><div class="chip-hex">#7a2a7a</div><div class="chip-role">notebook.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#0c5a76"></div><div class="chip-info"><div class="chip-name">--gn-tile-quiz-fg</div><div class="chip-hex">#0c5a76</div><div class="chip-role">notebook.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#6a5a1c"></div><div class="chip-info"><div class="chip-name">--gn-tile-slide-fg</div><div class="chip-hex">#6a5a1c</div><div class="chip-role">notebook.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#0b4f2a"></div><div class="chip-info"><div class="chip-name">--gn-tile-video-fg</div><div class="chip-hex">#0b4f2a</div><div class="chip-role">notebook.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#7a1f2c"></div><div class="chip-info"><div class="chip-name">--gn-yt-chan</div><div class="chip-hex">#7a1f2c</div><div class="chip-role">notebook.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#1573ff"></div><div class="chip-info"><div class="chip-name">--pp-blue</div><div class="chip-hex">#1573ff</div><div class="chip-role">papago.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#dbba9f"></div><div class="chip-info"><div class="chip-name">--pp-hanok-ov</div><div class="chip-hex">#dbba9f</div><div class="chip-role">papago.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#568702"></div><div class="chip-info"><div class="chip-name">--pp-lawn</div><div class="chip-hex">#568702</div><div class="chip-role">papago.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#14b0f7"></div><div class="chip-info"><div class="chip-name">--pp-talk</div><div class="chip-hex">#14b0f7</div><div class="chip-role">papago.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#ffe1e1"></div><div class="chip-info"><div class="chip-name">--st-warn-bg</div><div class="chip-hex">#ffe1e1</div><div class="chip-role">smartthings.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#ff2368"></div><div class="chip-info"><div class="chip-name">--sn-al-c</div><div class="chip-hex">#ff2368</div><div class="chip-role">suno.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#80540a"></div><div class="chip-info"><div class="chip-name">--sn-bn-2</div><div class="chip-hex">#80540a</div><div class="chip-role">suno.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#866400"></div><div class="chip-info"><div class="chip-name">--sn-bn-3</div><div class="chip-hex">#866400</div><div class="chip-role">suno.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#bfe3f6"></div><div class="chip-info"><div class="chip-name">--sn-final-sh</div><div class="chip-hex">#bfe3f6</div><div class="chip-role">suno.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#ff4527"></div><div class="chip-info"><div class="chip-name">--sn-pl-1</div><div class="chip-hex">#ff4527</div><div class="chip-role">suno.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#a31f95"></div><div class="chip-info"><div class="chip-name">--sn-pl-bg2</div><div class="chip-hex">#a31f95</div><div class="chip-role">suno.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#e0327b"></div><div class="chip-info"><div class="chip-name">--sn-playing</div><div class="chip-hex">#e0327b</div><div class="chip-role">suno.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#0a9cf7"></div><div class="chip-info"><div class="chip-name">--vl-blue</div><div class="chip-hex">#0a9cf7</div><div class="chip-role">vllo.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#b894c4"></div><div class="chip-info"><div class="chip-name">--vl-blur-a</div><div class="chip-hex">#b894c4</div><div class="chip-role">vllo.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#a47fb8"></div><div class="chip-info"><div class="chip-name">--vl-blur-b</div><div class="chip-hex">#a47fb8</div><div class="chip-role">vllo.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#5b6f86"></div><div class="chip-info"><div class="chip-name">--vl-dim-txt</div><div class="chip-hex">#5b6f86</div><div class="chip-role">vllo.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#97c9a0"></div><div class="chip-info"><div class="chip-name">--vl-sub-a</div><div class="chip-hex">#97c9a0</div><div class="chip-role">vllo.css</div></div></div>
+  <div class="chip"><div class="chip-box" style="background:#4f8f7c"></div><div class="chip-info"><div class="chip-name">--vl-sub-bar</div><div class="chip-hex">#4f8f7c</div><div class="chip-role">vllo.css</div></div></div>
+
+
+</div>
+<h2>2. 글자 크기 단계</h2>
+<div class="fs-row"><div class="fs-meta"><b>--fs-1 · 70px</b>제목 알약(.ask-pill 기본)·버튼 글자(.card-btn 기본)·정답 오답 팝업 글자</div><p class="fs-sample" style="font-size:var(--fs-70)">우리 동네 안전 지도를 만들어 봐요</p></div>
+<div class="fs-row"><div class="fs-meta"><b>--fs-2 · 60px</b>긴 제목 알약(.ask-pill.is-medium)</div><p class="fs-sample" style="font-size:var(--fs-60)">우리 동네 안전 지도를 만들어 봐요</p></div>
+<div class="fs-row"><div class="fs-meta"><b>--fs-3 · 50px</b>화면 제목</div><p class="fs-sample" style="font-size:var(--fs-3)">우리 동네 안전 지도를 만들어 봐요</p></div>
+<div class="fs-row"><div class="fs-meta"><b>--fs-4 · 44px</b>본문 큰</div><p class="fs-sample" style="font-size:var(--fs-44)">우리 동네 안전 지도를 만들어 봐요</p></div>
+<div class="fs-row"><div class="fs-meta"><b>--fs-5 · 40px</b>도입 번호 목록·꼬리표·맺음 문구</div><p class="fs-sample" style="font-size:var(--fs-40)">우리 동네 안전 지도를 만들어 봐요</p></div>
+<div class="fs-row"><div class="fs-meta"><b>--fs-6 · 36px</b>본문·말풍선</div><p class="fs-sample" style="font-size:var(--fs-36)">우리 동네 안전 지도를 만들어 봐요</p></div>
+<div class="fs-row"><div class="fs-meta"><b>헤더 제목 전용: --fs-head 76px</b>헤더 제목에서만 사용</div><p class="fs-sample" style="font-size:var(--fs-76)">우리 동네 안전 지도</p></div>
+<div class="fs-row"><div class="fs-meta"><b>칸 안 글자 전용: --fs-jamo 90px</b>초성 퀴즈 칸의 자모·맞힌 글자에서만 사용</div><p class="fs-sample" style="font-size:var(--fs-90)">ㅇㄱㄹㅈ 알</p></div>
+<div class="fs-row"><div class="fs-meta"><b>마무리 큰 제목 전용: --fs-end 100px</b>마무리 화면의 큰 제목(최고예요!)에서만 사용</div><p class="fs-sample" style="font-size:var(--fs-100)">최고예요!</p></div>
+<div class="fs-row"><div class="fs-meta"><b>단계형 실습 입력 버튼 전용: --fs-tbtn 56px</b>단계형 실습의 ‘입력하기’ 버튼 글자에서만 사용</div><p class="fs-sample" style="font-size:var(--fs-56)">입력하기</p></div>
+<div class="fs-row"><div class="fs-meta"><b>선택 카드 전용: --fs-pick 66px</b>단계형 실습의 선택 카드(.steps-card) 글자에서만 사용</div><p class="fs-sample" style="font-size:var(--fs-66)">나는 남자이고</p></div>
+<h3>굵기 비교</h3>
+<div class="fw-row">
+  <p style="font-weight:var(--fw-regular)">--fw-regular 400 우리 동네 안전 지도</p>
+  <p style="font-weight:var(--fw-bold)">--fw-bold 700 우리 동네 안전 지도</p>
+</div>
+
+<h2>3. 부품 견본</h2>
+<h3>제목 알약 (높이 70px)</h3>
+<div class="parts">
+  <span class="pill is-line">우리 동네 안전 지도</span>
+  <span class="pill is-fill">우리 동네 안전 지도</span>
+</div>
+<div id="btn-demo">
+<h3>카드형 입체 버튼 .card-btn (마우스를 올리면 글자색 변경, 누르면 아래로 눌림)</h3>
+<p class="btn-cap">기본 (높이 130px)</p>
+<div class="btn-row"><button class="card-btn">다음</button></div>
+<p class="btn-cap">시작·마무리 (387×107px)</p>
+<div class="btn-row"><button class="card-btn is-start">시작</button><a class="card-btn is-start" href="javascript:;">시작</a></div>
+<p class="btn-cap">팝업 (높이 90px)</p>
+<div class="btn-row"><button class="card-btn is-popup">확인</button></div>
+<p class="btn-cap">작은 (높이 80px)</p>
+<div class="btn-row"><button class="card-btn is-mini">확인</button></div>
+<p class="btn-cap">마무리 화면 버튼 두 개 나란히</p>
+<div class="btn-row">
+  <button class="card-btn is-start">다시하기</button>
+  <button class="card-btn is-start is-auto">학습 종료하기</button>
+</div>
+</div>
+<h3>보기 카드</h3>
+<div class="parts">
+  <div class="opt">보기 카드</div>
+  <div class="opt is-selected">선택된 카드</div>
+</div>
+<h3>말풍선</h3>
+<div class="bubble-demo"><p class="guide-bubble is-center">우리 동네 안전 지도를 함께 만들어 봐요.</p></div>
+<h3>정답·오답 팝업 카드</h3>
+<div class="parts">
+  <div class="popup-frame"><div class="popup-scale"><div class="avatar-popup-panel">
+    <div class="avatar-popup-avatar"><img src="../resources/img/common/avatar_correct.png" alt=""></div>
+    <p class="avatar-popup-text">정답이에요!</p>
+    <div class="avatar-popup-extra"><img src="../resources/img/common/icon_correct.png" alt=""></div>
+  </div></div></div>
+  <div class="popup-frame"><div class="popup-scale"><div class="avatar-popup-panel">
+    <div class="avatar-popup-avatar"><img src="../resources/img/common/avatar_incorrect.png" alt=""></div>
+    <p class="avatar-popup-text">다시 한번 생각해봐요!</p>
+  </div></div></div>
+</div>
+
+<h3>제비꼬리 리본 .ribbon (.is-tag 짧은 글·긴 글, .is-title 짧은 글·긴 글)</h3>
+<div class="parts">
+  <div class="rb-demo"><p class="ribbon is-tag">인물 카드</p></div>
+  <div class="rb-demo"><p class="ribbon is-tag">우리 동네를 지키는 사람들</p></div>
+  <div class="rb-demo"><p class="ribbon is-title">오늘의 학습</p></div>
+  <div class="rb-demo"><p class="ribbon is-title">우리 동네를 지키는 고마운 사람들</p></div>
+</div>
+<h3>화살꼬리 리본 .rb-arrow (짧은 글·긴 글)</h3>
+<div class="parts">
+  <div class="rb-demo"><p class="rb-arrow"><span>역할 카드</span></p></div>
+  <div class="rb-demo"><p class="rb-arrow"><span>우리 동네를 지키는 사람들</span></p></div>
+</div>
+
+<h2>4. 화면 견본 (1920×1080 을 50%로 축소)</h2>
+<div class="shots">
+  <div>
+    <h3>퀴즈 화면</h3>
+    <div class="shot-frame">
+      <div class="stage">
+        <p class="pill is-line">우리 동네 안전 지도</p>
+        <p class="q-text">우리 동네 안전 지도를 만들어 봐요</p>
+        <div class="q-opts">
+          <div class="opt">보기 카드</div>
+          <div class="opt is-selected">보기 카드</div>
+          <div class="opt">보기 카드</div>
+          <div class="opt">보기 카드</div>
+        </div>
+        <button class="card-btn is-start q-btn">확인</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <h3>도입 화면</h3>
+    <div class="shot-frame">
+      <div class="stage">
+        <div class="char"></div>
+        <p class="guide-bubble is-center intro-bubble">우리 동네 안전 지도를 함께 만들어 봐요.</p>
+        <button class="card-btn is-start intro-btn">시작</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

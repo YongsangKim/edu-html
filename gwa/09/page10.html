@@ -1,189 +1,193 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>컴퓨터도 알고리즘 순차대로</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        main.bg-default .ask-pill{z-index:20}
-        .fi-board{position:absolute;left:40px;top:90px;width:1840px;height:666px;box-sizing:border-box;background:#276cc9;border:solid 4px var(--c-ink);border-radius:24px;pointer-events:none;z-index:1}
-        .fi-scene{position:absolute;left:64px;top:168px;width:1190px;height:590px;box-sizing:border-box;border:solid 6px var(--c-purple);border-radius:30px;background:var(--c-mist) url('img/p10_bg.jpg') center / cover no-repeat;overflow:hidden;transform:scale(.95);transform-origin:top left;z-index:2}
-        .fi-scene-name{position:absolute;left:20px;top:16px;margin:0;padding:6px 20px 0;border-radius:20px;background:rgba(255,255,255,.8);font-family:'Cafe24 Ssurround';font-size:28px;color:var(--c-purple);z-index:2}
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>컴퓨터도 알고리즘 순차대로</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/step-flow.css">
+<style>
+main.bg-default .ask-pill{z-index:20}
+.ask-pill.is-tight{letter-spacing:-0.08em}
+.fi-board{position:absolute;left:40px;top:90px;width:1840px;height:666px;box-sizing:border-box;background:#276cc9;border:solid 4px var(--c-ink);border-radius:var(--r-m);pointer-events:none;z-index:1}
+.fi-scene{position:absolute;left:64px;top:168px;width:1190px;height:590px;box-sizing:border-box;border:solid 6px var(--c-purple);border-radius:30px;background:#dfe7f5 url('../../gwa/09/img/p10_bg.jpg') center / cover no-repeat;overflow:hidden;transform:scale(.95);transform-origin:top left;z-index:2}
+.fi-scene-name{position:absolute;left:20px;top:16px;margin:0;padding:6px 20px 0;border-radius:20px;background:rgba(255,255,255,.8);font-family:var(--ff-title);font-size:28px;color:var(--c-purple);z-index:2}
+.fi-tv{position:absolute;left:0;top:0;width:370px;height:230px;transform-origin:0 0;transform:matrix3d(0.569882,-0.095418,0,-0.000381,0,0.876087,0,0,0,0,1,0,761.6,95.6,0,1);box-sizing:border-box;border-radius:6px;background:#4a4f63;display:flex;align-items:center;justify-content:center;font-family:var(--ff-title);font-size:var(--fs-32);color:var(--c-white);transition:background-color .5s,box-shadow .5s}
+.fi-tv.is-on{background-color:#7fd0ff;box-shadow:0 0 40px 10px rgba(127,208,255,.8)}
+.fi-speaker{position:absolute;left:557px;top:373px;width:150px;height:170px;box-sizing:border-box;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-radius:40px}
+.fi-speaker i{width:14px;height:24px;border-radius:7px;background:var(--c-violet);opacity:.35}
+.fi-speaker.is-talk i{opacity:1;animation:fi-bar .5s ease-in-out infinite alternate}
+.fi-speaker.is-talk i:nth-child(2){animation-delay:.12s}.fi-speaker.is-talk i:nth-child(3){animation-delay:.24s}.fi-speaker.is-talk i:nth-child(4){animation-delay:.36s}
+@keyframes fi-bar{from{height:20px}to{height:80px}}
+.fi-voice{position:absolute;left:473px;top:502px;margin:0;padding:12px 28px 6px;border-radius:30px;background:var(--c-white);border:solid 4px var(--c-purple);font-family:var(--ff-title);font-size:var(--fs-36);color:var(--c-purple);opacity:0;transition:opacity .4s}
+.fi-voice.is-on{opacity:1}
+.fi-slots{position:absolute;left:1275px;top:164px;width:590px;display:flex;flex-direction:column;transform:scale(.92);transform-origin:top left;z-index:2}
+.fi-slot{position:relative;width:590px;height:118px}
+.fi-slot:nth-child(1){z-index:9}.fi-slot:nth-child(2){z-index:8}.fi-slot:nth-child(3){z-index:7}.fi-slot:nth-child(4){z-index:6}.fi-slot:nth-child(5){z-index:5}
+.fi-slot.is-empty{z-index:1}
+.fi-slot .pz-svg,.fi-card .pz-svg{position:absolute;left:0;top:0;width:590px;height:146px;pointer-events:none;z-index:0}
+.fi-slot.is-over .pz-body{fill:#fff8d6;stroke:var(--c-yellow);stroke-width:7}
+.fi-no{position:absolute;left:36px;top:50%;transform:translateY(-46%);width:130px;font-family:var(--ff-title);font-size:var(--fs-36);color:var(--c-line-blue);-webkit-text-stroke:6px #ffffff;paint-order:stroke fill;white-space:nowrap;z-index:3;pointer-events:none}
+.fi-txt{position:absolute;left:176px;right:30px;top:50%;transform:translateY(-46%);font-family:var(--ff-title);font-size:28px;line-height:1.15;color:#141539;-webkit-text-stroke:6px #ffffff;paint-order:stroke fill;letter-spacing:-0.05em;word-break:keep-all;z-index:2;pointer-events:none}
+.fi-slot .fi-card{position:absolute;left:0;top:0;width:590px;height:118px;padding:8px 30px 4px 176px;justify-content:flex-start;text-align:left;cursor:default;filter:none;font-size:28px;line-height:1.15}
+.fi-slot.is-now{z-index:30 !important;animation:fi-pulse .9s ease-in-out}
+@keyframes fi-pulse{0%,100%{transform:scale(1);filter:brightness(1) drop-shadow(0 2px 0 rgba(0,0,0,.2))}45%{transform:scale(1.045);filter:brightness(1.12) drop-shadow(0 0 18px rgba(255,212,59,1)) drop-shadow(0 0 6px rgba(255,169,43,1))}}
+.fi-cards{position:absolute;left:40px;top:792px;width:1190px;display:flex;gap:10px;justify-content:space-between}
+.fi-cell{flex:1 1 0;height:118px}
+.fi-card{position:relative;width:590px;height:118px;box-sizing:border-box;padding:8px 40px 4px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:grab;touch-action:none;font-family:var(--ff-title);font-size:var(--fs-32);line-height:1.15;letter-spacing:-0.05em;word-break:keep-all;color:#141539;-webkit-text-stroke:6px #ffffff;paint-order:stroke fill;filter:drop-shadow(0 6px 0 rgba(20,21,57,.16))}
+.fi-card-txt{position:relative;z-index:2;pointer-events:none}
+.fi-card.is-dragging{cursor:grabbing;z-index:60;filter:drop-shadow(0 14px 12px rgba(20,21,57,.28))}
+.fi-card.is-wrong{animation:fix-word-shake .3s ease}
+@keyframes fix-word-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+</head><body><div id="app"></div>
+<script>window.PAGE = { type: 'custom', subject: 'gwa', title: '컴퓨터도 알고리즘 순차대로', next: 'page11.html' };</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var PT = core.puzzleThemes;
+  var SLOT_THEMES = [PT.yellow, null, PT.green, PT.purple, null];
+  var CARD_THEMES = { text: PT.coral, signal: PT.blue };
+  var SLOT_HINTS = [null, CARD_THEMES.text, null, null, CARD_THEMES.signal];
+  var HINTS = {
+    text: '스피커가 들은 목소리를 먼저 글자로 바꾸어야 해요.',
+    signal: '마지막에는 TV로 전원을 켜라는 신호를 보내야 해요.'
+  };
 
-        .fi-tv{position:absolute;left:0;top:0;width:370px;height:230px;transform-origin:0 0;transform:matrix3d(0.569882,-0.095418,0,-0.000381,0,0.876087,0,0,0,0,1,0,761.6,95.6,0,1);box-sizing:border-box;border-radius:6px;background:#4a4f63;display:flex;align-items:center;justify-content:center;
-          font-family:'Cafe24 Ssurround';font-size:30px;color:var(--c-white);transition:background-color .5s,box-shadow .5s}
-        .fi-tv.is-on{background-color:#7fd0ff;box-shadow:0 0 40px 10px rgba(127,208,255,.8)}
-        .fi-speaker{position:absolute;left:557px;top:373px;width:150px;height:170px;box-sizing:border-box;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-radius:40px}
-        .fi-speaker i{width:14px;height:24px;border-radius:7px;background:var(--c-violet);opacity:.35}
-        .fi-speaker.is-talk i{opacity:1;animation:fi-bar .5s ease-in-out infinite alternate}
-        .fi-speaker.is-talk i:nth-child(2){animation-delay:.12s}.fi-speaker.is-talk i:nth-child(3){animation-delay:.24s}.fi-speaker.is-talk i:nth-child(4){animation-delay:.36s}
-        @keyframes fi-bar{from{height:20px}to{height:80px}}
-        .fi-voice{position:absolute;left:473px;top:502px;margin:0;padding:12px 28px 6px;border-radius:30px;background:var(--c-white);border:solid 4px var(--c-purple);font-family:'Cafe24 Ssurround';font-size:36px;color:var(--c-purple);opacity:0;transition:opacity .4s}
-        .fi-voice.is-on{opacity:1}
-        .fi-tablet{position:absolute;left:350px;top:110px;width:470px;height:340px;box-sizing:border-box;border:solid 14px var(--c-ink);border-radius:30px;background:#dfe6f5;display:flex;align-items:center;justify-content:center;transition:box-shadow .5s}
-        .fi-tablet.is-glow{animation:fi-glow .8s ease-in-out 3}
-        @keyframes fi-glow{0%,100%{box-shadow:0 0 0 0 rgba(255,216,61,0)}50%{box-shadow:0 0 40px 14px rgba(255,216,61,.9)}}
+  var ask = core.el('p', 'ask-pill is-tight');
+  var askSpan = core.el('span', '', '인공지능 스피커가 작동하는 순서에 맞게 빈칸을 채워 보세요.');
+  ask.appendChild(askSpan);
+  main.appendChild(ask);
 
-        .fi-slots{position:absolute;left:1275px;top:164px;width:590px;display:flex;flex-direction:column;transform:scale(.92);transform-origin:top left;z-index:2}
-        .fi-slot{position:relative;width:590px;height:118px}
-        .fi-slot:nth-child(1){z-index:9}.fi-slot:nth-child(2){z-index:8}.fi-slot:nth-child(3){z-index:7}.fi-slot:nth-child(4){z-index:6}.fi-slot:nth-child(5){z-index:5}
-        .fi-slot.is-empty{z-index:1}
-        .fi-slot .pz-svg,.fi-card .pz-svg{position:absolute;left:0;top:0;width:590px;height:146px;pointer-events:none;z-index:0}
-        .fi-slot.is-over .pz-body{fill:#fff8d6;stroke:var(--c-yellow);stroke-width:7}
-        .fi-no{position:absolute;left:36px;top:50%;transform:translateY(-46%);width:130px;font-family:'Cafe24 Ssurround';font-size:34px;color:var(--c-blue);-webkit-text-stroke:6px #ffffff;paint-order:stroke fill;white-space:nowrap;z-index:3;pointer-events:none}
-        .fi-txt{position:absolute;left:176px;right:30px;top:50%;transform:translateY(-46%);font-family:'Cafe24 Ssurround';font-size:28px;line-height:1.15;color:#141539;-webkit-text-stroke:6px #ffffff;paint-order:stroke fill;letter-spacing:-0.05em;word-break:keep-all;z-index:2;pointer-events:none}
-        .fi-slot .fi-card{position:absolute;left:0;top:0;width:590px;height:118px;padding:8px 30px 4px 176px;justify-content:flex-start;text-align:left;cursor:default;filter:none;font-size:28px;line-height:1.15}
-        .fi-slot.is-now{z-index:30 !important;animation:fi-pulse .9s ease-in-out}
-        @keyframes fi-pulse{0%,100%{transform:scale(1);filter:brightness(1) drop-shadow(0 2px 0 rgba(0,0,0,.2))}45%{transform:scale(1.045);filter:brightness(1.12) drop-shadow(0 0 18px rgba(255,212,59,1)) drop-shadow(0 0 6px rgba(255,169,43,1))}}
+  main.appendChild(core.el('div', 'fi-board'));
 
-        .fi-cards{position:absolute;left:40px;top:792px;width:1190px;display:flex;gap:10px;justify-content:space-between}
-        .fi-cell{flex:1 1 0;height:118px}
-        .fi-card{position:relative;width:590px;height:118px;box-sizing:border-box;padding:8px 40px 4px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:grab;touch-action:none;font-family:'Cafe24 Ssurround';font-size:30px;line-height:1.15;letter-spacing:-0.05em;word-break:keep-all;color:#141539;-webkit-text-stroke:6px #ffffff;paint-order:stroke fill;filter:drop-shadow(0 6px 0 rgba(20,21,57,.16))}
-        .fi-card-txt{position:relative;z-index:2;pointer-events:none}
-        .fi-card.is-dragging{cursor:grabbing;z-index:60;filter:drop-shadow(0 14px 12px rgba(20,21,57,.28))}
-        .fi-card.is-wrong{animation:fix-word-shake .3s ease}
+  var scene = core.el('div', 'fi-scene');
+  scene.appendChild(core.el('p', 'fi-scene-name', '거실 · TV와 인공지능 스피커'));
+  var tv = core.el('div', 'fi-tv');
+  var tvText = core.el('span');
+  tv.appendChild(tvText);
+  scene.appendChild(tv);
+  var speaker = core.el('div', 'fi-speaker');
+  speaker.innerHTML = '<i></i><i></i><i></i><i></i>';
+  scene.appendChild(speaker);
+  var voice = core.el('p', 'fi-voice', '“TV를 켭니다.”');
+  scene.appendChild(voice);
+  main.appendChild(scene);
 
-        .fi-sum{margin:24px 0 0;padding:0 0 0 40px;font-family:'Cafe24 Ssurround';font-size:30px;line-height:1.35;color:var(--c-ink);letter-spacing:-0.05em}
-    </style>
-</head>
-<body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-          <p class="ask-pill is-fit is-tight"><span id="fiAsk">인공지능 스피커가 작동하는 순서에 맞게 빈칸을 채워 보세요.</span></p>
-
-          <div class="fi-board"></div>
-          <div class="fi-scene">
-            <p class="fi-scene-name">거실 · TV와 인공지능 스피커</p>
-            <div class="fi-tv" id="fiTv"><span id="fiTvText"></span></div>
-            <div class="fi-speaker" id="fiSpeaker"><i></i><i></i><i></i><i></i></div>
-            <p class="fi-voice" id="fiVoice">“TV를 켭니다.”</p>
-          </div>
-          <div class="fi-slots" id="fiSlots">
-            <div class="fi-slot is-fixed"><span class="fi-no">1단계</span><span class="fi-txt">‘오케이 구글’을 알아차리고 사람의 목소리 듣기</span></div>
-            <div class="fi-slot is-empty" data-key="text"><span class="fi-no">2단계</span></div>
-            <div class="fi-slot is-fixed"><span class="fi-no">3단계</span><span class="fi-txt">글자의 의미 파악하기<br> - 명령어: TV 켜기</span></div>
-            <div class="fi-slot is-fixed"><span class="fi-no">4단계</span><span class="fi-txt">“TV를 켭니다”라고 말하기</span></div>
-            <div class="fi-slot is-empty" data-key="signal"><span class="fi-no">5단계</span></div>
-          </div>
-          <div class="fi-cards" id="fiCards">
-            <div class="fi-cell"><div class="fi-card" data-key="signal"><span class="fi-card-txt">TV에 전원 켜짐 신호 보내기</span></div></div>
-            <div class="fi-cell"><div class="fi-card" data-key="text"><span class="fi-card-txt">목소리를 글자로 바꾸기</span></div></div>
-          </div>
-
-          <div class="ox-result-wrong is-avatar is-off" id="fiWrong">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text">다시 생각해볼까요?</p>
-                <p class="avatar-popup-sub" id="fiWrongText"></p>
-              </div>
-            </div>
-          </div>
-
-          <div class="avatar-modal fi-modal is-off" id="fiDone">
-            <div class="avatar-card">
-              <img class="avatar-card-avatar" src="../../resources/img/common/avatar_finish.png" alt="">
-              <div class="avatar-card-body">
-                <div class="step-flow">
-                  <div class="step-panel">
-                    <p class="avatar-card-title">잘했어!</p><p class="avatar-card-text">컴퓨터가 일을 할 때 미리 정해 놓은 일의 순서를 ‘알고리즘’이라고 해.</p>
-                    <a href="page11.html" class="avatar-card-btn card-btn is-popup is-arrow js-nav-effect js-sfx" data-sound="sound/click.mp3">→</a>
-                  </div>
-                  <div class="step-panel">
-                    <p class="avatar-card-text">알고리즘에 따라 차례대로 일하는 것을 ‘순차’라고 해.</p>
-                    <a href="page11.html" class="avatar-card-btn card-btn is-popup is-arrow js-nav-effect js-sfx" data-sound="sound/click.mp3">→</a>
-                  </div>
-                  <div class="step-panel">
-                    <p class="avatar-card-text">이번에는 AI가 그림을 만드는 과정도 순서대로 알아볼까?</p>
-                    <a href="page11.html" class="avatar-card-btn card-btn is-popup js-nav-effect js-sfx" data-sound="sound/click.mp3">다음</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="컴퓨터도 알고리즘 순차대로" data-next="page11.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const SLOT_THEMES = [PUZZLE_THEMES.yellow, null, PUZZLE_THEMES.green, PUZZLE_THEMES.purple, null];
-    const CARD_THEMES = { text: PUZZLE_THEMES.coral, signal: PUZZLE_THEMES.blue };
-    const SLOT_HINTS = [null, CARD_THEMES.text, null, null, CARD_THEMES.signal];
-
-    const HINTS = {"text":"스피커가 들은 목소리를 먼저 글자로 바꾸어야 해요.","signal":"마지막에는 TV로 전원을 켜라는 신호를 보내야 해요."};
-    const slots = Array.from(document.querySelectorAll('#fiSlots .fi-slot'));
-    const blanks = slots.filter((s) => s.dataset.key);
-    const snapSfx = makeSfx('sound/9차시_딸각 효과음(엔트리용).mp3', true);
-
-    slots.forEach((slot, i) => slot.prepend(makePuzzleSvg('fis' + i, SLOT_THEMES[i], { hint: SLOT_HINTS[i] })));
-    document.querySelectorAll('#fiCards .fi-card').forEach((card) => {
-      const key = card.dataset.key;
-      card.prepend(makePuzzleSvg('fic_' + key, CARD_THEMES[key]));
-    });
-
-    initMatchDrag({
-      cards: Array.from(document.querySelectorAll('#fiCards .fi-card')),
-      zones: blanks,
-      slop: 40,
-      silent: true,
-      onRight: (card, zone) => {
-        snapSfx();
-        zone.classList.remove('is-empty');
-        zone.classList.add('is-lit');
-      },
-      onWrong: (card, zone) => {
-        playWrong();
-        restartAnim(card, 'is-wrong');
-        if (zone) {
-          $('fiWrongText').textContent = HINTS[zone.dataset.key];
-          flashLayer($('fiWrong'));
-        }
-      },
-      onDone: () => {
-        slots.forEach((s) => s.classList.add('is-lit'));
-        const okGoogleSfx = makeSfx('sound/9차시_조작2_오케이_구글_티비_켜줘.mp3', true);
-        const tvOnSfx = makeSfx('sound/9차시_조작2_티비를_켭니다.mp3', true);
-        const pulse = (i) => {
-          slots.forEach((x) => x.classList.remove('is-now'));
-          const s = slots[i];
-          void s.offsetWidth;
-          s.classList.add('is-now');
-        };
-        setTimeout(() => { pulse(0); okGoogleSfx(); }, 500);
-        setTimeout(() => pulse(1), 1500);
-        setTimeout(() => pulse(2), 2500);
-        setTimeout(() => {
-          pulse(3);
-          $('fiSpeaker').classList.add('is-talk');
-          $('fiVoice').classList.add('is-on');
-          tvOnSfx();
-        }, 3500);
-        setTimeout(() => {
-          pulse(4);
-          $('fiSpeaker').classList.remove('is-talk');
-          $('fiTv').classList.add('is-on');
-          $('fiTvText').textContent = 'ON';
-        }, 5000);
-        setTimeout(finish, 6400);
-      }
-    });
-
-    function finish() {
-      $('fiAsk').textContent = "인공지능 스피커가 순서대로 일하는 과정을 모두 완성했어요!";
-      playCorrect();
-      setTimeout(() => $('fiDone').classList.remove('is-off'), 1200);
+  var slotsWrap = core.el('div', 'fi-slots');
+  [
+    { fixed: true, no: '1단계', html: '‘오케이 구글’을 알아차리고 사람의 목소리 듣기' },
+    { fixed: false, no: '2단계', key: 'text' },
+    { fixed: true, no: '3단계', html: '글자의 의미 파악하기<br> - 명령어: TV 켜기' },
+    { fixed: true, no: '4단계', html: '“TV를 켭니다”라고 말하기' },
+    { fixed: false, no: '5단계', key: 'signal' }
+  ].forEach(function (s, i) {
+    var sl = core.el('div', 'fi-slot ' + (s.fixed ? 'is-fixed' : 'is-empty'));
+    if (s.key) sl.dataset.key = s.key;
+    sl.appendChild(core.puzzleSvg('fis' + i, SLOT_THEMES[i], SLOT_HINTS[i]));
+    sl.appendChild(core.el('span', 'fi-no', s.no));
+    if (s.html) {
+      var txt = core.el('span', 'fi-txt');
+      txt.innerHTML = s.html;
+      sl.appendChild(txt);
     }
-  })();
-  </script>
-</body>
-</html>
+    slotsWrap.appendChild(sl);
+  });
+  main.appendChild(slotsWrap);
+
+  var cardsWrap = core.el('div', 'fi-cards');
+  [
+    { key: 'signal', text: 'TV에 전원 켜짐 신호 보내기' },
+    { key: 'text', text: '목소리를 글자로 바꾸기' }
+  ].forEach(function (c) {
+    var cell = core.el('div', 'fi-cell');
+    var card = core.el('div', 'fi-card');
+    card.dataset.key = c.key;
+    card.appendChild(core.puzzleSvg('fic_' + c.key, CARD_THEMES[c.key]));
+    card.appendChild(core.el('span', 'fi-card-txt', c.text));
+    cell.appendChild(card);
+    cardsWrap.appendChild(cell);
+  });
+  main.appendChild(cardsWrap);
+
+  var wrongPop = core.popup({ subject: 'gwa', kind: 'wrong', text: '다시 생각해볼까요?', sub: '', autoClose: 2000, silent: true, parent: main });
+
+  var doneModal = core.el('div', 'avatar-modal fi-modal is-off');
+  var doneCard = core.el('div', 'avatar-card');
+  var doneAv = core.el('img', 'avatar-card-avatar');
+  doneAv.src = core.legacy + 'img/common/avatar_finish.png';
+  doneAv.alt = '';
+  doneCard.appendChild(doneAv);
+  var doneBody = core.el('div', 'avatar-card-body');
+  var flow = core.el('div', 'step-flow');
+  [
+    { title: '잘했어!', text: '컴퓨터가 일을 할 때 미리 정해 놓은 일의 순서를 ‘알고리즘’이라고 해.', btn: '→', arrow: true },
+    { text: '알고리즘에 따라 차례대로 일하는 것을 ‘순차’라고 해.', btn: '→', arrow: true },
+    { text: '이번에는 AI가 그림을 만드는 과정도 순서대로 알아볼까?', btn: '다음', arrow: false }
+  ].forEach(function (st) {
+    var sp = core.el('div', 'step-panel');
+    if (st.title) sp.appendChild(core.el('p', 'avatar-card-title', st.title));
+    sp.appendChild(core.el('p', 'avatar-card-text', st.text));
+    var a = core.el('a', 'avatar-card-btn card-btn is-popup' + (st.arrow ? ' is-arrow' : '') + ' js-nav-effect js-sfx', st.btn);
+    a.href = 'page11.html';
+    a.dataset.sound = 'sound/click.mp3';
+    sp.appendChild(a);
+    flow.appendChild(sp);
+  });
+  doneBody.appendChild(flow);
+  doneCard.appendChild(doneBody);
+  doneModal.appendChild(doneCard);
+  main.appendChild(doneModal);
+  core.stepFlow(flow);
+
+  var slots = Array.prototype.slice.call(slotsWrap.querySelectorAll('.fi-slot'));
+  var blanks = slots.filter(function (s) { return s.dataset.key; });
+  var snapSfx = core.sfx(core.src('sound/9차시_딸각 효과음(엔트리용).mp3'));
+
+  core.matchDrag({
+    cards: Array.prototype.slice.call(cardsWrap.querySelectorAll('.fi-card')),
+    zones: blanks,
+    slop: 40,
+    silent: true,
+    onRight: function (card, zone) {
+      snapSfx();
+      zone.classList.remove('is-empty');
+      zone.classList.add('is-lit');
+    },
+    onWrong: function (card, zone) {
+      core.playWrong();
+      core.restartAnim(card, 'is-wrong');
+      if (zone) wrongPop.set({ sub: HINTS[zone.dataset.key] }).show();
+    },
+    onDone: function () {
+      slots.forEach(function (s) { s.classList.add('is-lit'); });
+      var okGoogleSfx = core.sfx(core.src('sound/9차시_조작2_오케이_구글_티비_켜줘.mp3'));
+      var tvOnSfx = core.sfx(core.src('sound/9차시_조작2_티비를_켭니다.mp3'));
+      function pulse(i) {
+        slots.forEach(function (x) { x.classList.remove('is-now'); });
+        core.restartAnim(slots[i], 'is-now');
+      }
+      setTimeout(function () { pulse(0); okGoogleSfx(); }, 500);
+      setTimeout(function () { pulse(1); }, 1500);
+      setTimeout(function () { pulse(2); }, 2500);
+      setTimeout(function () {
+        pulse(3);
+        speaker.classList.add('is-talk');
+        voice.classList.add('is-on');
+        tvOnSfx();
+      }, 3500);
+      setTimeout(function () {
+        pulse(4);
+        speaker.classList.remove('is-talk');
+        tv.classList.add('is-on');
+        tvText.textContent = 'ON';
+      }, 5000);
+      setTimeout(function () {
+        askSpan.textContent = '인공지능 스피커가 순서대로 일하는 과정을 모두 완성했어요!';
+        core.playCorrect();
+        setTimeout(function () { doneModal.classList.remove('is-off'); }, 1200);
+      }, 6400);
+    }
+  });
+};
+</script>
+</body></html>

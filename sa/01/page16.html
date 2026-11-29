@@ -1,107 +1,182 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>프롬프트를 고쳐라</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .ask-pill.has-stage{left:92px;top:52px;transform:none}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프롬프트를 고쳐라</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/step-flow.css">
+<link rel="stylesheet" href="../../resources/css/parts/ask-stage.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<style>
+.step-panel{width:1920px;height:960px}
+.ask-pill.has-stage{left:92px;top:52px;transform:none}
+.prompt-fix-stars-pill{position:absolute;left:1368px;top:52px;display:flex;align-items:center;justify-content:center;gap:50px;width:462px;height:96px;border-radius:48px;background:#fefbf9;border:solid 5px var(--c-ink);box-sizing:border-box}
+.prompt-fix-stars-pill .find-star{width:72px;height:68px}
+.prompt-fix-photo{position:absolute;left:70px;top:218px;width:859px;height:674px;border-radius:20px;border:solid 5px var(--c-ink);overflow:hidden;background:#fefbf9}
+.prompt-fix-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.prompt-fix-box{position:absolute;left:960px;top:218px;width:890px;height:674px;border-radius:20px;background:var(--c-ink)}
+.prompt-fix-box-title{position:absolute;left:0;top:48px;width:100%;text-align:center;font-family:var(--ff-title);font-size:var(--fs-60);color:var(--c-bg-soft)}
+.prompt-fix-sentence{position:absolute;left:38px;top:160px;width:814px;min-height:356px;box-sizing:border-box;padding:40px 20px;border-radius:16px;background:var(--c-white);font-family:var(--ff-title);line-height:1.7;color:var(--c-ink);font-size:var(--fs-52);letter-spacing:-0.06em;word-break:keep-all}
+.prompt-fix-choices{position:absolute;left:22px;top:530px;width:845px;display:flex;justify-content:space-between}
+.prompt-fix-choices .card-btn{flex:1;min-width:0;padding-left:10px;padding-right:10px;height:110px;font-size:var(--fs-66)}
+.prompt-fix-choices .card-btn + .card-btn{margin-left:40px}
+.prompt-fix-word{display:inline-block;cursor:pointer;color:#0362d7;transition:transform .15s ease}
+.prompt-fix-word:hover{font-weight:bold;transform:scale(1.2)}
+.prompt-fix-word.is-picked{font-weight:bold}
+.prompt-fix-word.is-fixed{font-weight:bold;color:#0362d7}
+.prompt-fix-sentence.is-dimmed{color:#9897a2}
+.prompt-fix-sentence.is-dimmed .prompt-fix-word{color:#9897a2}
+.prompt-fix-sentence.is-dimmed .prompt-fix-word.is-picked,.prompt-fix-sentence.is-dimmed .prompt-fix-word.is-fixed{color:#0362d7}
+.prompt-fix-choices.hidden{display:none}
+.prompt-fix-feedback{position:absolute;left:0;top:550px;width:890px;text-align:center;font-family:var(--ff-title);font-size:var(--fs-80);color:var(--c-pink)}
+.prompt-fix-feedback.hidden{display:none}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'sa', title: '프롬프트를 고쳐라', next: 'page17.html' };
+</script>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var STAGES = [
+    {
+      stage: 'STAGE 1',
+      img: 'img/p16_photo_item1.jpg',
+      alt: '요리사',
+      sentence: '<span class="prompt-fix-word" data-target="true">농구장</span>에서 <span class="prompt-fix-word">요리</span>를 하고 있는<br><span class="prompt-fix-word">요리사</span>의 모습을 사진으로 만들어줘.',
+      choices: [
+        { text: '진료실', correct: false },
+        { text: '소방서', correct: false },
+        { text: '주방', correct: true }
+      ]
+    },
+    {
+      stage: 'STAGE 2',
+      img: 'img/p16_photo_item2.jpg',
+      alt: '바리스타',
+      sentence: '<span class="prompt-fix-word">카페</span>에서 <span class="prompt-fix-word" data-target="true">프로그램</span><span id="p16Josa">을</span> 만들고 있는<br><span class="prompt-fix-word">바리스타</span>의 모습을 사진으로 만들어줘.',
+      choices: [
+        { text: '커피', correct: true },
+        { text: '사진', correct: false },
+        { text: '웹툰', correct: false }
+      ]
+    },
+    {
+      stage: 'STAGE 3',
+      img: 'img/p16_photo_item3.jpg',
+      alt: '농구선수',
+      sentence: '<span class="prompt-fix-word">농구장</span>에서 <span class="prompt-fix-word" data-target="true">축구공</span>으로 경기를 뛰는<br><span class="prompt-fix-word">농구선수</span>의 모습을 사진으로 만들어줘.',
+      choices: [
+        { text: '배구공', correct: false },
+        { text: '농구공', correct: true },
+        { text: '야구공', correct: false }
+      ]
+    }
+  ];
 
-          <div class="prompt-fix-stars-pill">
-            <img class="find-star" src="../../resources/img/common/icon_star.png" data-src-on="../../resources/img/common/icon_star_on.png" alt="">
-            <img class="find-star" src="../../resources/img/common/icon_star.png" data-src-on="../../resources/img/common/icon_star_on.png" alt="">
-            <img class="find-star" src="../../resources/img/common/icon_star.png" data-src-on="../../resources/img/common/icon_star_on.png" alt="">
-          </div>
+  var starOff = core.legacy + 'img/common/icon_star.png';
+  var starOn = core.legacy + 'img/common/icon_star_on.png';
+  var starsPill = core.el('div', 'prompt-fix-stars-pill');
+  var stars = STAGES.map(function () {
+    var img = core.el('img', 'find-star');
+    img.src = starOff;
+    img.alt = '';
+    starsPill.appendChild(img);
+    return img;
+  });
+  var starIdx = 0;
 
-          <div class="step-flow prompt-fix-quiz" data-next="page17.html">
+  var wrongPop = core.popup({
+    kind: 'wrong',
+    text: '이미지와 프롬프트를 다시 한 번 비교해보세요.',
+    autoClose: 2000
+  });
 
-            <div class="step-panel">
-              <p class="ask-pill has-stage is-fit"><i>STAGE 1</i><span>어떤 부분이 잘못 되었을까?</span></p>
-              <div class="prompt-fix-photo"><img src="img/p16_photo_item1.jpg" alt="요리사"></div>
-              <div class="prompt-fix-box">
-                <div class="prompt-fix-box-title">프롬프트</div>
-                <div class="prompt-fix-sentence">
-                  <span class="prompt-fix-word" data-target="true">농구장</span>에서 <span class="prompt-fix-word">요리</span>를 하고 있는<br>
-                  <span class="prompt-fix-word">요리사</span>의 모습을 사진으로 만들어줘.
-                </div>
-                <div class="prompt-fix-choices hidden">
-                  <button class="card-btn prompt-fix-choice" data-correct="false">진료실</button>
-                  <button class="card-btn prompt-fix-choice" data-correct="false">소방서</button>
-                  <button class="card-btn prompt-fix-choice" data-correct="true">주방</button>
-                </div>
-                <div class="prompt-fix-feedback hidden">정답이에요!</div>
-              </div>
-            </div>
+  var flow = core.el('div', 'step-flow prompt-fix-quiz');
+  STAGES.forEach(function (st) {
+    var panel = core.el('div', 'step-panel');
+    var ask = core.el('p', 'ask-pill has-stage');
+    ask.innerHTML = '<i>' + st.stage + '</i><span>어떤 부분이 잘못 되었을까?</span>';
+    panel.appendChild(ask);
 
-            <div class="step-panel">
-              <p class="ask-pill has-stage is-fit"><i>STAGE 2</i><span>어떤 부분이 잘못 되었을까?</span></p>
-              <div class="prompt-fix-photo"><img src="img/p16_photo_item2.jpg" alt="바리스타"></div>
-              <div class="prompt-fix-box">
-                <div class="prompt-fix-box-title">프롬프트</div>
-                <div class="prompt-fix-sentence">
-                  <span class="prompt-fix-word">카페</span>에서 <span class="prompt-fix-word" data-target="true">프로그램</span><span id="p16Josa">을</span> 만들고 있는<br>
-                  <span class="prompt-fix-word">바리스타</span>의 모습을 사진으로 만들어줘.
-                </div>
-                <div class="prompt-fix-choices hidden">
-                  <button class="card-btn prompt-fix-choice" data-correct="true">커피</button>
-                  <button class="card-btn prompt-fix-choice" data-correct="false">사진</button>
-                  <button class="card-btn prompt-fix-choice" data-correct="false">웹툰</button>
-                </div>
-                <div class="prompt-fix-feedback hidden">정답이에요!</div>
-              </div>
-            </div>
+    var photo = core.el('div', 'prompt-fix-photo');
+    var photoImg = core.el('img');
+    photoImg.src = core.src(st.img);
+    photoImg.alt = st.alt;
+    photo.appendChild(photoImg);
+    panel.appendChild(photo);
 
-            <div class="step-panel">
-              <p class="ask-pill has-stage is-fit"><i>STAGE 3</i><span>어떤 부분이 잘못 되었을까?</span></p>
-              <div class="prompt-fix-photo"><img src="img/p16_photo_item3.jpg" alt="농구선수"></div>
-              <div class="prompt-fix-box">
-                <div class="prompt-fix-box-title">프롬프트</div>
-                <div class="prompt-fix-sentence">
-                  <span class="prompt-fix-word">농구장</span>에서 <span class="prompt-fix-word" data-target="true">축구공</span>으로 경기를 뛰는<br>
-                  <span class="prompt-fix-word">농구선수</span>의 모습을 사진으로 만들어줘.
-                </div>
-                <div class="prompt-fix-choices hidden">
-                  <button class="card-btn prompt-fix-choice" data-correct="false">배구공</button>
-                  <button class="card-btn prompt-fix-choice" data-correct="true">농구공</button>
-                  <button class="card-btn prompt-fix-choice" data-correct="false">야구공</button>
-                </div>
-                <div class="prompt-fix-feedback hidden">정답이에요!</div>
-              </div>
-            </div>
+    var box = core.el('div', 'prompt-fix-box');
+    box.appendChild(core.el('div', 'prompt-fix-box-title', '프롬프트'));
 
-          </div>
+    var sentence = core.el('div', 'prompt-fix-sentence');
+    sentence.innerHTML = st.sentence;
+    box.appendChild(sentence);
 
-          <div class="prompt-fix-popup hidden">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text">이미지와 프롬프트를 다시 한 번 비교해보세요.</p>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+    var choices = core.el('div', 'prompt-fix-choices hidden');
+    var feedback = core.el('div', 'prompt-fix-feedback hidden', '정답이에요!');
+    var picked = null;
+    var choosing = false;
 
-  <script src="../../resources/js/header.js" data-title="프롬프트를 고쳐라" data-next="page17.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  var josaWord = document.querySelector('#p16Josa').previousElementSibling;
-  new MutationObserver(function () {
-    if (josaWord.classList.contains('is-fixed')) document.getElementById('p16Josa').textContent = '를';
-  }).observe(josaWord, { attributes: true, attributeFilter: ['class'] });
-  </script>
+    Array.prototype.forEach.call(sentence.querySelectorAll('.prompt-fix-word'), function (word) {
+      word.addEventListener('click', function () {
+        if (picked) return;
+        if (word.dataset.target !== 'true') {
+          wrongPop.show();
+          return;
+        }
+        picked = word;
+        word.classList.add('is-picked');
+        sentence.classList.add('is-dimmed');
+        choices.classList.remove('hidden');
+      });
+    });
+
+    st.choices.forEach(function (c) {
+      var btn = core.cardBtn(c.text, 'prompt-fix-choice', function () {
+        if (!picked) return;
+        if (!c.correct) {
+          wrongPop.show();
+          return;
+        }
+        if (choosing) return;
+        choosing = true;
+        btn.classList.add('is-selected');
+        core.playCorrect();
+        setTimeout(function () {
+          picked.textContent = c.text;
+          picked.classList.remove('is-picked');
+          picked.classList.add('is-fixed');
+          var josa = picked.nextElementSibling;
+          if (josa && josa.id === 'p16Josa') josa.textContent = '를';
+          sentence.classList.remove('is-dimmed');
+          choices.classList.add('hidden');
+          if (stars[starIdx]) stars[starIdx].src = starOn;
+          starIdx += 1;
+          feedback.classList.remove('hidden');
+          setTimeout(function () {
+            feedback.classList.add('hidden');
+            if (!core.stepFlow(flow).next()) core.go('page17.html', { silent: true });
+          }, 2000);
+        }, 400);
+      }, { silent: true });
+      choices.appendChild(btn);
+    });
+
+    box.appendChild(choices);
+    box.appendChild(feedback);
+    panel.appendChild(box);
+    flow.appendChild(panel);
+  });
+
+  main.appendChild(starsPill);
+  main.appendChild(flow);
+};
+</script>
 </body>
 </html>

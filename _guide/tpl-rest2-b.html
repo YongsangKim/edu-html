@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>관광객 안내 표지판 완성 게임</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../resources/css/templates/drag.css">
+<style>
+.r2b-board-bg{position:absolute;left:65px;top:175px;width:1790px;height:770px;box-sizing:border-box;border:solid 5px var(--c-ink);border-radius:14px;background:var(--c-primary)}
+.r2b-photo{position:absolute;left:97px;top:203px;width:1183px;height:714px;box-sizing:border-box;overflow:hidden;background:var(--c-gray-2);border:solid 4px var(--c-ink);border-radius:14px}
+.r2b-pic{position:absolute}
+.r2b-pic img{display:block;width:100%;height:auto}
+.r2b-rib{position:absolute;left:1410px;top:207px;--rb-w:314px}
+.drag-board.is-free .drag-tray{left:1300px;top:308px;width:534px;height:600px;padding:0;flex-direction:column;justify-content:flex-start;gap:39px;background:none;border:0}
+.drag-board.is-free .drag-hold{width:534px;height:146px}
+.drag-board.is-free .drag-card.is-pic{flex-direction:row;width:534px;height:146px;padding:0 30px 0 48px;gap:20px;border:solid 4px var(--c-white);border-radius:22px;font-size:var(--fs-36);line-height:1.2;color:var(--c-ink);background:var(--c-card-tone-4);box-shadow:0 8px 0 color-mix(in srgb,var(--c-ink) 20%,transparent)}
+.drag-board.is-free .drag-card.is-pic:nth-child(1){background:var(--c-card-tone-4)}
+.drag-board.is-free .drag-hold:nth-child(2) .drag-card.is-pic{background:var(--c-card-tone-8)}
+.drag-board.is-free .drag-hold:nth-child(3) .drag-card.is-pic{background:var(--c-card-tone-1)}
+.drag-board.is-free .drag-card.is-pic img{flex:0 0 108px;width:108px;height:108px;object-fit:contain}
+.drag-board.is-free .drag-card.is-pic span{flex:1 1 auto;text-align:center}
+.drag-board.is-free .drag-slot{z-index:4;border:dashed 4px transparent;border-radius:12px;background:transparent;font-family:var(--ff-body);font-weight:var(--fw-bold);color:var(--c-purple)}
+.drag-board.is-free .drag-slot.is-over{background:color-mix(in srgb,var(--c-yellow) 75%,transparent)}
+.drag-board.is-free .drag-slot .drag-hint{font-size:var(--fs-36);color:var(--c-purple);white-space:normal;word-break:keep-all;line-height:1.25}
+.r2b-sign-label{font-family:var(--ff-body);font-weight:var(--fw-bold);font-size:var(--fs-40);line-height:1.2;color:var(--c-purple);word-break:keep-all}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var P = '../sa/12/img/';
+var SIGNS = {
+  lawn: { label: '잔디밭 출입 금지', img: P + 'p16_sign_lawn.png' },
+  shoes: { label: '신발을 벗어 주세요.', img: P + 'p16_sign_shoes.png' },
+  seat: { label: '임산부 배려석', img: P + 'p16_sign_seat.png' }
+};
+var PHOTOS = [
+  { photo: P + 'photo_park_blank.jpg', ratio: 668 / 1367, zone: [22.6, 46.5, 54.4, 18], id: 'lawn', where: '공원의 잔디밭에서' },
+  { photo: P + 'photo_subway_blank.jpg', ratio: 623 / 1264, zone: [62.5, 4, 15, 32], id: 'seat', where: '지하철에서' },
+  { photo: P + 'photo_pavilion.jpg', ratio: 724 / 1536, zone: [74.2, 24, 9.2, 29.5], id: 'shoes', where: '정자에서' }
+];
+function zoneCoords(p) {
+  var bw = 1175, bh = 706;
+  var w = Math.max(bw, bh / p.ratio);
+  var h = w * p.ratio;
+  var ox = 101 + (bw - w) / 2;
+  var oy = 207 + (bh - h) / 2;
+  return {
+    id: p.id,
+    x: Math.round(ox + p.zone[0] / 100 * w),
+    y: Math.round(oy + p.zone[1] / 100 * h),
+    w: Math.round(p.zone[2] / 100 * w),
+    h: Math.round(p.zone[3] / 100 * h),
+    hint: '이곳에 표지판을 드래그해 보세요.',
+    wrongText: '다시 한번 생각해보세요.<br>' + p.where + ' 지켜야 할 규칙은 무엇일까요?'
+  };
+}
+window.PAGE = {
+  type: 'drag',
+  subject: 'sa',
+  title: '관광객 안내 표지판 완성 게임',
+  layout: 'free',
+  askSmall: true,
+  ask: '다음 장소에 알맞은 표지판을 골라 빈칸에 드래그해 넣어요.',
+  shuffle: true,
+  stack: false,
+  slop: 40,
+  rightSound: 'correct',
+  wrongPopup: {},
+  cards: [
+    { id: 'lawn', text: SIGNS.lawn.label, img: SIGNS.lawn.img },
+    { id: 'shoes', text: SIGNS.shoes.label, img: SIGNS.shoes.img },
+    { id: 'seat', text: SIGNS.seat.label, img: SIGNS.seat.img }
+  ],
+  rounds: PHOTOS.map(function (p) {
+    return { slots: [zoneCoords(p)] };
+  }),
+  onRound: function (i, board) {
+    var p = PHOTOS[i];
+    var bg = document.createElement('div');
+    bg.className = 'r2b-board-bg';
+    var frame = document.createElement('div');
+    frame.className = 'r2b-photo';
+    var bw = 1175, bh = 706;
+    var w = Math.max(bw, bh / p.ratio);
+    var h = w * p.ratio;
+    var pic = document.createElement('div');
+    pic.className = 'r2b-pic';
+    pic.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + ((bw - w) / 2) + 'px;top:' + ((bh - h) / 2) + 'px';
+    var img = document.createElement('img');
+    img.src = p.photo;
+    img.alt = '';
+    pic.appendChild(img);
+    frame.appendChild(pic);
+    var rib = document.createElement('p');
+    rib.className = 'ribbon is-tag r2b-rib';
+    rib.textContent = '표지판';
+    board.insertBefore(bg, board.firstChild);
+    board.insertBefore(frame, bg.nextSibling);
+    board.insertBefore(rib, board.querySelector('.drag-tray'));
+  },
+  onDrop: function (info) {
+    if (!info.right || !info.slot) return;
+    var s = document.createElement('span');
+    s.className = 'r2b-sign-label';
+    s.textContent = SIGNS[info.card.id].label;
+    info.slot.appendChild(s);
+  },
+  finish: {
+    avatar: 'correct',
+    texts: ['Papago를 이용하여 관광객 안내 표지판을<br>완성했어요!']
+  },
+  next: 'tokens.html'
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/templates/drag.js"></script>
+</body>
+</html>

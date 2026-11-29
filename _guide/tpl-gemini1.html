@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1박 2일 수학여행 준비물 토너먼트</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/apps/gemini.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.p10-character{display:none;position:absolute;left:0;top:130px;width:770px;height:791px;z-index:2;align-items:center;justify-content:center}
+.p10-character img{max-width:100%;max-height:100%;object-fit:contain}
+.p10-answer{position:absolute;left:751px;top:160px;width:420px;min-height:208px;box-sizing:border-box;padding:26px 28px;background:var(--c-gray-1);border-radius:28px;font-family:var(--ff-body);font-size:var(--fs-36);line-height:1.4;font-weight:600;color:var(--c-ink);letter-spacing:-0.02em;word-break:keep-all}
+.p10-acts{display:flex;gap:30px;margin-top:22px;color:var(--c-ink)}
+.p10-acts svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.p10-side{position:absolute;left:1285px;top:102px;width:505px;height:818px;box-sizing:border-box;background:var(--c-primary);border:solid 5px var(--c-btn-line);border-radius:14px;box-shadow:14px 14px 0 0 color-mix(in srgb,var(--c-sky) 50%,transparent)}
+.p10-side-title{position:absolute;left:77px;top:-64px;--rb-w:341px}
+.p10-side-list{position:absolute;left:0;top:48px;width:100%;display:flex;flex-direction:column;align-items:center;gap:20px}
+.p10-item{width:285px;height:309px;padding:0 0 16px;box-sizing:border-box;border:solid 6px var(--c-btn-bg);border-radius:28px;background:var(--c-white);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--ff-title);font-size:var(--fs-44);color:var(--c-indigo);letter-spacing:-0.04em}
+.p10-item i{flex:1 1 auto;width:100%;border-radius:20px 20px 0 0;background:var(--c-gray-1) center / cover no-repeat}
+.p10-item:hover{border-color:var(--c-violet)}
+.p10-item.is-selected{border-color:var(--c-pink)}
+.p10-item:disabled{opacity:.4;cursor:default;border-color:var(--c-btn-bg)}
+.p10-side .p10-item{width:415px;height:362px;padding:0;gap:0;border:solid 6px var(--c-white);border-radius:14px;font-size:var(--fs-56);line-height:86px;color:var(--c-ink)}
+.p10-side .p10-item i{flex:0 0 264px;border-radius:6px 6px 0 0}
+.p10-side .p10-item:hover{border-color:var(--c-violet)}
+.p10-side .p10-item:active{border-color:var(--c-orchid)}
+.p10-side .p10-item:disabled{opacity:.5;border-color:var(--c-white)}
+.p10-panel{position:absolute;left:703px;top:100px;width:1087px;height:820px;box-sizing:border-box;background:var(--c-primary);border:solid 5px var(--c-btn-line);border-radius:14px;box-shadow:14px 14px 0 0 color-mix(in srgb,var(--c-sky) 50%,transparent)}
+.p10-round{position:absolute;left:892px;top:52px;width:705px;height:103px;box-sizing:border-box;display:flex;overflow:hidden;z-index:2;background:var(--c-sky);border:solid 5px var(--c-sky);border-radius:52px;box-shadow:0 12px 0 0 var(--c-btn-line);font-family:var(--ff-title);font-size:var(--fs-70);letter-spacing:-0.03em}
+.p10-round i{flex:1 1 auto;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--c-white)}
+.p10-round span{flex:0 0 345px;display:flex;align-items:center;justify-content:center;background:var(--c-white);border-radius:0 46px 46px 0;color:var(--c-ink)}
+.p10-vs{position:absolute;left:800px;top:227px;width:888px;display:flex;justify-content:space-between;transition:top .3s ease}
+.p10-vs.has-next{top:177px}
+.p10-vs .p10-item{width:418px;height:620px;padding:0 0 20px;gap:0;border:solid 6px var(--c-white);border-radius:14px;background:var(--c-white);font-size:var(--fs-56);line-height:66px;color:var(--c-ink)}
+.p10-vs .p10-item i{flex:0 0 245px;border-radius:6px 6px 0 0}
+.p10-vs .p10-item:hover{border-color:var(--c-white)}
+.p10-vs .p10-item.is-selected{border:solid 8px var(--c-pink)}
+.p10-vs .p10-item small{padding:0 18px;font-family:var(--ff-title);font-size:var(--fs-36);line-height:1.25;color:var(--c-navy);letter-spacing:-0.05em;word-break:keep-all;text-align:left}
+.p10-overview{position:absolute;left:0;top:0;width:1920px;height:960px}
+.p10-overview:before{content:'';position:absolute;left:142px;top:100px;width:1636px;height:820px;box-sizing:border-box;background:var(--c-white);border:solid 5px var(--c-ink);border-radius:14px}
+.p10-overview-title{position:absolute;left:505px;top:37px;--rb-w:910px}
+.p10-overview-grid{position:absolute;left:233px;top:238px;display:grid;grid-template-columns:repeat(4,355px);gap:8px 11px}
+.p10-overview-grid .p10-item{width:355px;height:249px;padding:0;gap:0;border:solid 5px var(--c-ink);border-radius:12px;background:var(--c-white);cursor:default;font-size:var(--fs-52);line-height:64px;color:var(--c-ink)}
+.p10-overview-grid .p10-item i{flex:0 0 172px;border-radius:7px 7px 0 0}
+.p10-overview-grid .p10-item:hover{border-color:var(--c-ink)}
+.p10-result{position:absolute;left:660px;top:100px;width:1172px;height:820px;box-sizing:border-box;background:var(--c-white);border:solid 4px var(--c-sky);border-radius:10px;box-shadow:14px 14px 0 0 color-mix(in srgb,var(--c-sky) 50%,transparent)}
+.p10-result-title{position:absolute;left:189px;top:-67px;--rb-w:792px}
+.p10-result .p10-item{position:absolute;left:46px;top:206px;width:408px;height:358px;padding:0;gap:0;border:solid 4px var(--c-primary);border-radius:10px;background:var(--c-white);cursor:default;font-size:var(--fs-56);line-height:86px;color:var(--c-ink)}
+.p10-result .p10-item i{flex:0 0 265px;border-radius:6px 6px 0 0}
+.p10-result .p10-item:hover{border-color:var(--c-primary)}
+.p10-result-type{position:absolute;left:474px;top:224px;width:680px;margin:0;text-align:left;font-family:var(--ff-title);font-size:var(--fs-52);line-height:1.15;color:var(--c-btn-line);letter-spacing:-0.05em;word-break:keep-all}
+.p10-result-type small{display:block;margin-top:48px;font-size:var(--fs-44);line-height:1.2;color:var(--c-ink)}
+main.is-result .p10-character{display:flex}
+main.is-overview .guide-set,main.is-result .guide-set{display:none}
+main.is-hide-phone .phone-frame{display:none}
+.is-off{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'steps',
+  subject: 'sa',
+  title: '1박 2일 수학여행 준비물 토너먼트',
+  next: '../sa/05/page11.html',
+  phone: {
+    app: 'gemini',
+    dark: true,
+    time: '17:58',
+    hasLive: true,
+    homeIconHit: true
+  },
+  btns: {
+    next: { label: '다음', x: 1433, y: 775, cls: 'is-start' }
+  },
+  state: {},
+  steps: [
+    { say: '', pose: 'main', screen: 'home', btn: 'next' },
+    { say: 'Gemini 앱을 클릭해요.', pose: 'point_front', screen: 'home', hit: 'app', first: true },
+    { say: 'Gemini Live 모드<br>버튼을 클릭해요.', pose: 'wink_point4', screen: 'liveStart', hit: 'live' },
+    { say: '질문하고 싶은<br>준비물 카드를 클릭해요.', pose: 'wink_open', screen: 'live', liveAnswer: true },
+    { say: '', pose: 'smile_present', screen: 'live', liveAnswer: true, btn: 'next', btnLate: true },
+    { say: '어떤 준비물을<br>가져가는 게 좋을까?', pose: 'main', screen: 'live', btn: 'next', btnLate: true },
+    { say: '나에게 가장 필요할 것 같은 준비물을 골라봐요.', pose: 'main', screen: 'live', btn: 'next', btnLate: true },
+    { say: '나에게 가장 필요할 것 같은 준비물을 골라봐요.', pose: 'main', screen: 'live', btn: 'next', btnLate: true },
+    { say: '', pose: 'main', screen: 'live', btn: 'next' }
+  ],
+  finger: { beside: false },
+  fg: { app: [0, 0], live: [0, 0] },
+  hot: { app: [0, 0, 0, 0], live: [0, 0, 0, 0] },
+  hooks: (function () {
+    var ITEMS = {
+      charger: { name: '충전기', obj: '충전기를',
+        answer: '핸드폰 배터리 방전 걱정 없이 마음껏 사용할 수 있습니다. 다만, 한정된 숙소 콘센트 때문에 먼저 충전하겠다고 다투는 갈등이 생길 수도 있습니다.',
+        summary: '핸드폰 배터리 방전 걱정 없이 마음껏 사용할 수 있지만, 먼저 충전하겠다고 친구들과 다투는 갈등이 생길 수도 있습니다.',
+        type: '중요한 순간에 끊기지 않는<br>확실한 신뢰의 여행가 타입!' },
+      battery: { name: '보조배터리', obj: '보조배터리를',
+        answer: '야외 활동 중에도 장소에 구애받지 않고 언제든 충전할 수 있습니다. 다만, 잃어버리지 않게 잘 챙겨야 하며 과열로 인한 화재 위험이 존재합니다.',
+        summary: '장소에 구애받지 않고 언제든 충전할 수 있지만, 잃어버리지 않게 잘 챙겨야 하며 과열로 인한 화재 위험이 존재합니다.',
+        type: '어디서든 100%를 확보하는<br>안전한 여행가 타입!' },
+      carrier: { name: '캐리어', obj: '캐리어를',
+        answer: '차곡차곡 정리하여 수납하기 쉽고, 이동할 때 바퀴로 굴릴 수 있습니다. 다만, 계단에서는 이동이 어렵고 이동 중에는 필요한 물건을 바로 꺼내 쓰지 못합니다.',
+        summary: '차곡차곡 정리하여 수납하기 쉽고 이동할 때 바퀴로 쉽게 굴릴 수 있지만, 이동 중에 필요한 물건을 바로 꺼내 쓰지 못합니다.',
+        type: '몸의 피로를 최소화할 줄 아는<br>현명한 여행가 타입!' },
+      backpack: { name: '배낭', obj: '배낭을',
+        answer: '양손이 자유로워 이동 중에 다양한 활동을 하기 편리합니다. 다만, 모든 짐의 무게를 직접 감당해야 해서 체력적 부담이 커집니다.',
+        summary: '양손이 자유로워 이동 중에 다양한 활동을 하기 편리하지만, 모든 짐의 무게를 직접 감당해야 해서 체력적 부담이 커집니다.',
+        type: '거침없이 어디든 누비는<br>자유로운 탐험가 타입!' },
+      umbrella: { name: '접이식 우산', obj: '접이식 우산을',
+        answer: '갑작스러운 비를 피할 수 있어 야외 활동 중에도 일정이 중단되지 않아요. 다만, 손으로 들고 다녀야 해서 불편하고 분실 위험이 있어요.',
+        summary: '갑작스러운 비를 피할 수 있어 야외 활동 중에도 일정이 중단되지 않지만, 보관이 불편하고 분실 위험이 있어요.',
+        type: '작지만 대비는 확실하게 하는<br>실속파 타입!' },
+      raincoat: { name: '우비', obj: '우비를',
+        answer: '두 손을 자유롭게 사용할 수 있어서 활동할 때 훨씬 편해요. 다만, 사용 후 젖은 우비를 보관하기 번거워요.',
+        summary: '두 손을 자유롭게 사용할 수 있어서 활동할 때 훨씬 편하지만, 사용 후 젖은 우비를 보관하기 번거워요.',
+        type: '비바람이 불어도 활동을 멈추지 않는 정면돌파 행동파 타입!' },
+      tablet: { name: '태블릿PC', obj: '태블릿PC를',
+        answer: '여행 중 촬영한 사진이나 영상을 큰 화면으로 확인하고 편집하기에 유용합니다. 다만, 야외 활동 중 파손되거나 잃어버릴 위험이 있습니다.',
+        summary: '여행 중 촬영한 사진이나 영상을 큰 화면으로 확인하고 편집하기에 유용하지만, 야외 활동 중 파손되거나 잃어버릴 위험이 있습니다.',
+        type: '친구들과 추억을 모아 보고 공유하는 분위기 메이커 타입!' },
+      game: { name: '휴대용 게임기', obj: '휴대용 게임기를',
+        answer: '이동 시간이나 숙소에서 친구들과 함께 게임을 즐길 수 있습니다. 다만, 게임이 너무 몰입하다 보면 수학여행 본연의 목적에 소홀해질 수 있습니다.',
+        summary: '이동 시간이나 숙소에서 친구들과 함께 게임을 즐길 수 있지만, 게임이 너무 몰입하다 보면 수학여행 본연의 목적에 소홀해질 수 있습니다.',
+        type: '틈새 시간까지 즐거움으로 가득 채우는 재미 추구 타입!' }
+    };
+    var ROUND1 = [['charger', 'battery'], ['carrier', 'backpack'], ['umbrella', 'raincoat'], ['tablet', 'game']];
+    var PICK_ASK = '질문하고 싶은<br>준비물 카드를 클릭해요.';
+    var NEED_ASK = '나에게 가장 필요할 것 같은 준비물을 골라봐요.';
+
+    var dom = {};
+    var stopType = null;
+    var r1W = [];
+    var r2W = [];
+    var mode = 'step';
+    var curM = 0;
+    var curAsked = [];
+    var curR2 = 0;
+    var chosen = null;
+    var onNextAction = null;
+
+    function itemBtn(c, key, withSummary) {
+      var it = ITEMS[key];
+      var b = c.core.el('button', 'p10-item');
+      b.type = 'button';
+      b.innerHTML = '<i style="background-image:url(\'../sa/05/img/p10_item_' + key + '.png\')"></i>' + it.name + (withSummary ? '<small>' + it.summary + '</small>' : '');
+      return b;
+    }
+
+    function setView(c, opts) {
+      opts = opts || {};
+      c.main.classList.toggle('is-overview', !!opts.overview);
+      c.main.classList.toggle('is-result', !!opts.result);
+      c.main.classList.toggle('is-hide-phone', !opts.phone);
+      dom.overview.classList.toggle('is-off', !opts.overview);
+      dom.answer.classList.toggle('is-off', !opts.answer);
+      dom.side.classList.toggle('is-off', !opts.side);
+      dom.vsView.classList.toggle('is-off', !opts.vs);
+      dom.result.classList.toggle('is-off', !opts.result);
+      var nb = c.btns.next;
+      nb.classList.add('is-off');
+      if (opts.nextPos) {
+        nb.style.left = opts.nextPos[0] + 'px';
+        nb.style.top = opts.nextPos[1] + 'px';
+        nb.style.width = opts.nextPos[2] ? opts.nextPos[2] + 'px' : '';
+      } else {
+        nb.style.left = '1433px';
+        nb.style.top = '775px';
+        nb.style.width = '';
+      }
+    }
+
+    function showMatch(c, m, asked) {
+      mode = 'match';
+      curM = m;
+      curAsked = asked || [];
+      setView(c, { phone: true, side: true });
+      c.say(PICK_ASK, 'wink_open');
+      dom.sideList.innerHTML = '';
+      ROUND1[m].forEach(function (key) {
+        var b = itemBtn(c, key);
+        b.disabled = curAsked.indexOf(key) >= 0;
+        b.addEventListener('click', function () {
+          c.core.playClick();
+          showAsk(c, m, key, curAsked.concat(key));
+        });
+        dom.sideList.appendChild(b);
+      });
+    }
+
+    function showAsk(c, m, key, asked) {
+      mode = 'ask';
+      if (stopType) { stopType(); stopType = null; }
+      setView(c, { phone: true, answer: true });
+      c.say('수학여행에 ' + ITEMS[key].obj + '<br>가져가면 좋은 점은<br>무엇인가요?', 'smile_present');
+      dom.answer.innerHTML = '<span></span>';
+      var acts = '<div class="p10-acts">' + c.core.icon('thumb') + c.core.icon('thumbDown') + c.core.icon('out') + c.core.icon('copy') + c.core.icon('dotsH') + '</div>';
+      var alive = c.alive();
+      function done() {
+        dom.answer.insertAdjacentHTML('beforeend', acts);
+        onNextAction = function () {
+          if (asked.length < 2) showMatch(c, m, asked);
+          else showRound1(c, m);
+        };
+        c.btns.next.classList.remove('is-off');
+      }
+      if (c.core.editMode) {
+        dom.answer.firstChild.textContent = ITEMS[key].answer;
+        done();
+        return;
+      }
+      stopType = c.core.typeText(dom.answer.firstChild, ITEMS[key].answer, {
+        speed: 50,
+        clear: true,
+        onDone: function () { if (alive()) done(); }
+      });
+    }
+
+    function showChoose(c, roundText, ask, pair, done) {
+      setView(c, { vs: true, nextPos: [1080, 808, 330] });
+      dom.vs.classList.remove('has-next');
+      dom.round.innerHTML = roundText;
+      c.say(ask, 'main');
+      dom.vs.innerHTML = '';
+      chosen = null;
+      pair.forEach(function (key) {
+        var b = itemBtn(c, key, true);
+        b.addEventListener('click', function () {
+          c.core.playClick();
+          Array.prototype.forEach.call(dom.vs.querySelectorAll('.p10-item'), function (n) { n.classList.toggle('is-selected', n === b); });
+          chosen = key;
+          dom.vs.classList.add('has-next');
+          onNextAction = function () { done(chosen); };
+          c.btns.next.classList.remove('is-off');
+        });
+        dom.vs.appendChild(b);
+      });
+    }
+
+    function showRound1(c, m) {
+      mode = 'r1';
+      showChoose(c, '<i>ROUND 1</i><span>' + (m + 1) + '/4</span>', '어떤 준비물을<br>가져가는 게 좋을까?', ROUND1[m], function (w) {
+        r1W.push(w);
+        if (m < 3) showMatch(c, m + 1, []);
+        else showRound2(c, 0);
+      });
+    }
+
+    function showRound2(c, i) {
+      mode = 'r2';
+      curR2 = i;
+      showChoose(c, '<i>ROUND 2</i><span>' + (i + 1) + '/2</span>', NEED_ASK, r1W.slice(i * 2, i * 2 + 2), function (w) {
+        r2W.push(w);
+        if (i === 0) showRound2(c, 1);
+        else showFinal(c);
+      });
+    }
+
+    function showFinal(c) {
+      mode = 'final';
+      showChoose(c, '<i>FINAL ROUND</i>', NEED_ASK, r2W, function (w) {
+        showResult(c, w);
+      });
+    }
+
+    function showResult(c, key) {
+      mode = 'result';
+      setView(c, { result: true, nextPos: [1080, 765, 330] });
+      var b = itemBtn(c, key);
+      dom.resultItem.replaceChildren(b);
+      dom.resultType.innerHTML = ITEMS[key].type + '<small>Gemini Live의 도움을 받아<br>나에게 꼭 필요한 준비물을 골랐어요!</small>';
+      onNextAction = function () { c.core.go(c.page.next, { silent: true }); };
+      c.btns.next.classList.remove('is-off');
+    }
+
+    return {
+      init: function (c) {
+        c.main.insertAdjacentHTML('afterbegin',
+          '<div class="p10-character"><img src="../sa/05/img/p10_character08.png" alt="메인 캐릭터"></div>' +
+          '<div class="p10-overview is-off"><p class="ribbon is-title p10-overview-title">어떤 준비물을 챙겨갈까요?</p><div class="p10-overview-grid"></div></div>' +
+          '<div class="p10-answer is-off"></div>' +
+          '<div class="p10-side is-off"><p class="ribbon is-tag p10-side-title">준비물 카드</p><div class="p10-side-list"></div></div>' +
+          '<div class="p10-vs-view is-off"><div class="p10-panel"></div><div class="p10-round"></div><div class="p10-vs"></div></div>' +
+          '<div class="p10-result is-off"><p class="ribbon is-title p10-result-title">최종 선택 결과!</p><div class="p10-result-item"></div><p class="p10-result-type"></p></div>');
+        dom.overview = c.main.querySelector('.p10-overview');
+        dom.overviewGrid = c.main.querySelector('.p10-overview-grid');
+        dom.answer = c.main.querySelector('.p10-answer');
+        dom.side = c.main.querySelector('.p10-side');
+        dom.sideList = c.main.querySelector('.p10-side-list');
+        dom.vsView = c.main.querySelector('.p10-vs-view');
+        dom.round = c.main.querySelector('.p10-round');
+        dom.vs = c.main.querySelector('.p10-vs');
+        dom.result = c.main.querySelector('.p10-result');
+        dom.resultItem = c.main.querySelector('.p10-result-item');
+        dom.resultType = c.main.querySelector('.p10-result-type');
+        Object.keys(ITEMS).forEach(function (k) {
+          dom.overviewGrid.appendChild(itemBtn(c, k));
+        });
+      },
+      onEnter: function (step, c) {
+        if (stopType) { stopType(); stopType = null; }
+        onNextAction = null;
+        r1W = [];
+        r2W = [];
+        if (c.index === 0) {
+          mode = 'step';
+          setView(c, { overview: true, nextPos: [758, 767] });
+          c.btns.next.classList.remove('is-off');
+          return;
+        }
+        if (c.index === 1 || c.index === 2) {
+          mode = 'step';
+          setView(c, { phone: true });
+          return;
+        }
+        if (c.index === 3) { showMatch(c, 0, []); return; }
+        if (c.index === 4) { showAsk(c, 0, 'charger', ['charger']); return; }
+        if (c.index === 5) { showRound1(c, 0); return; }
+        if (c.index === 6) { r1W = ['charger', 'carrier', 'umbrella', 'tablet']; showRound2(c, 0); return; }
+        if (c.index === 7) { r2W = ['charger', 'umbrella']; showFinal(c); return; }
+        if (c.index === 8) { showResult(c, 'charger'); }
+      },
+      onBtn: function (k, c) {
+        if (k !== 'next' || !onNextAction) return false;
+        var fn = onNextAction;
+        onNextAction = null;
+        setTimeout(fn, 400);
+        return true;
+      }
+    };
+  })()
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/parts/kbd-cj.js"></script>
+<script src="../resources/js/apps/gemini.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

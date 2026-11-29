@@ -1,422 +1,168 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>들이마신 공기 흐름 순서도 익히기</title>
-  <link rel="stylesheet" href="../../resources/css/common.css">
-  <style>
-    main.bg-default {
-      background:
-        radial-gradient(circle at 18% 30%, rgba(130, 201, 30, 0.08) 0%, transparent 35%),
-        radial-gradient(circle at 82% 60%, rgba(51, 154, 240, 0.1) 0%, transparent 40%),
-        radial-gradient(#d8e2ed 1.5px, transparent 1.5px),
-        linear-gradient(180deg, #f8fafd 0%, #edf2f7 100%);
-      background-size: auto, auto, 28px 28px, 100% 100%;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .p05-char-wrap {
-      position: absolute;
-      left: 140px;
-      top: 240px;
-      width: 400px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      pointer-events: none;
-      z-index: 10;
-    }
-    .p05-bubble {
-      position: relative;
-      background: #ffffff;
-      border: 4px solid #339af0;
-      border-radius: 26px;
-      padding: 16px 26px 14px;
-      font-family: 'Cafe24 Ssurround', sans-serif;
-      font-size: 26px;
-      color: #1864ab;
-      line-height: 1.45;
-      text-align: center;
-      box-shadow: 0 10px 24px rgba(51, 154, 240, 0.18);
-      margin-bottom: 20px;
-      animation: p05BubbleFloat 3s ease-in-out infinite;
-    }
-    .p05-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-top: 16px solid #339af0;
-    }
-    .p05-bubble::before {
-      content: '';
-      position: absolute;
-      bottom: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 10px solid transparent;
-      border-right: 10px solid transparent;
-      border-top: 12px solid #ffffff;
-      z-index: 1;
-    }
-    @keyframes p05BubbleFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-    .p05-char-img {
-      width: 340px;
-      height: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 16px 24px rgba(43, 58, 85, 0.18));
-      transform: scaleX(-1);
-    }
-
-    .p05-board {
-      position: absolute;
-      left: 52px;
-      top: 95px;
-      width: 1816px;
-      height: 836px;
-      background: linear-gradient(180deg, #2773cf 0%, #1d62bd 100%);
-      border: 4px solid #12182b;
-      border-radius: 16px;
-      box-shadow: 0 12px 28px rgba(18, 24, 43, 0.18);
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .p05-fc {
-      position: absolute;
-      left: 220px;
-      top: 175px;
-      width: 620px;
-      background: #ffffff;
-      border: 4px solid #63a4ff;
-      border-radius: 28px;
-      box-shadow: 0 12px 28px rgba(10, 32, 80, 0.22);
-      padding: 22px 30px 24px;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      z-index: 10;
-    }
-
-    .p05-nd {
-      width: 440px;
-      height: 78px;
-      box-sizing: border-box;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding-top: 2px;
-      font-family: 'Cafe24 Ssurround', sans-serif;
-      font-size: 36px;
-      color: #2b3a55;
-      letter-spacing: -0.03em;
-      white-space: nowrap;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-      user-select: none;
-    }
-
-    .p05-nd.is-slot {
-      border: 4px dashed #94a3b8;
-      border-radius: 10px !important;
-      background: #f1f5f9;
-      color: #475569;
-      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.05);
-    }
-    .p05-nd.is-slot.is-end {
-      width: 340px;
-      border-radius: 50% !important;
-    }
-    .p05-nd.is-slot:not(.is-dim) {
-      border-color: #339af0;
-      background: #e7f5ff;
-      color: #1971c2;
-      animation: p05PulseSlot 1.8s infinite alternate ease-in-out;
-    }
-    @keyframes p05PulseSlot {
-      0% { box-shadow: inset 0 0 10px rgba(51, 154, 240, 0.1), 0 0 0 0 rgba(51, 154, 240, 0.4); }
-      100% { box-shadow: inset 0 0 16px rgba(51, 154, 240, 0.2), 0 0 0 8px rgba(51, 154, 240, 0); }
-    }
-    .p05-nd.is-slot.is-dim {
-      opacity: 0.35;
-      border-color: #cbd5e1;
-      background: #f8fafc;
-      color: #94a3b8;
-    }
-    .p05-nd.is-over {
-      border-color: #ff922b !important;
-      background: #fff4e6 !important;
-      color: #d9480f !important;
-      transform: scale(1.03);
-    }
-
-    .p05-nd.is-ov {
-      width: 340px;
-      background: #6dd36f;
-      border: 5px solid #1b1640;
-      border-radius: 50% !important;
-      color: #1b1640;
-      box-shadow: 0 6px 14px rgba(27, 22, 64, 0.18), inset 0 3px 0 rgba(255, 255, 255, 0.35);
-      animation: p05Pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    .p05-nd.is-rc {
-      width: 440px;
-      background: #4a83c6;
-      border: 5px solid #1b1640;
-      border-radius: 10px !important;
-      color: #ffffff;
-      box-shadow: 0 6px 14px rgba(27, 22, 64, 0.18), inset 0 3px 0 rgba(255, 255, 255, 0.3);
-      animation: p05Pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    @keyframes p05Pop {
-      0% { transform: scale(0.9); }
-      70% { transform: scale(1.05); }
-      100% { transform: scale(1); }
-    }
-
-    .p05-ar {
-      width: 8px;
-      height: 28px;
-      background: #339af0;
-      position: relative;
-      margin: 5px 0;
-      border-radius: 4px;
-    }
-    .p05-ar::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      bottom: -6px;
-      transform: translateX(-50%);
-      border: 8px solid transparent;
-      border-top: 9px solid #339af0;
-      border-bottom: 0;
-    }
-
-    .rb-arrow.p05-tab {
-      top: 294px;
-      left: 1330px;
-      transform: translateX(-50%);
-      --ra-w: 315px;
-      --ra-h: 73px;
-      --ra-fs: 42px;
-      z-index: 17;
-    }
-
-    .jig-tray.p05-tray {
-      top: 320px;
-      left: 1030px;
-      transform: none;
-      width: 600px;
-      height: 390px;
-      background: #062b6d;
-      border: 0;
-      border-radius: 14px;
-      box-shadow: 0 14px 32px rgba(6, 20, 60, 0.28);
-      display: flex;
-      flex-direction: row;
-      justify-content: center;
-      align-items: center;
-      gap: 28px;
-      padding: 82px 34px 34px;
-      box-sizing: border-box;
-      z-index: 15;
-    }
-
-    .p05-sh {
-      width: 224px;
-      height: 220px;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 18px 16px 14px;
-      background: #ffffff;
-      border: 5px solid #1b1640;
-      border-radius: 26px;
-      box-shadow: 0 8px 0 rgba(27, 22, 64, 0.2);
-      font-family: 'Cafe24 Ssurround', sans-serif;
-      font-size: 36px;
-      color: #1b1640;
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
-    }
-    .p05-sh svg {
-      width: 168px;
-      height: 102px;
-      display: block;
-      pointer-events: none;
-    }
-    .p05-sh.is-clone {
-      position: absolute;
-      z-index: 999;
-      pointer-events: none !important;
-      cursor: grabbing;
-      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.28));
-    }
-
-    .p05-hide { display: none !important; }
-    .ask-pill{z-index:10}
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>들이마신 공기 흐름 순서도 익히기</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../../resources/css/parts/match-drag.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<style>
+main.bg-default{background:radial-gradient(circle at 18% 30%,rgba(130,201,30,0.08) 0%,transparent 35%),radial-gradient(circle at 82% 60%,rgba(51,154,240,0.1) 0%,transparent 40%),radial-gradient(#d8e2ed 1.5px,transparent 1.5px),linear-gradient(180deg,#f8fafd 0%,#edf2f7 100%);background-size:auto,auto,28px 28px,100% 100%;position:relative;overflow:hidden}
+.p05-board{position:absolute;left:52px;top:95px;width:1816px;height:836px;background:linear-gradient(180deg,#2773cf 0%,#1d62bd 100%);border:4px solid #12182b;border-radius:16px;box-shadow:0 12px 28px rgba(18,24,43,0.18);pointer-events:none;z-index:5}
+.p05-fc{position:absolute;left:220px;top:175px;width:620px;background:var(--c-white);border:4px solid #63a4ff;border-radius:28px;box-shadow:0 12px 28px rgba(10,32,80,0.22);padding:22px 30px 24px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;z-index:10}
+.p05-nd{width:440px;height:78px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding-top:2px;font-family:var(--ff-title);font-size:var(--fs-36);color:#2b3a55;letter-spacing:-0.03em;white-space:nowrap;transition:background 0.2s ease,border-color 0.2s ease,transform 0.2s ease;user-select:none}
+.p05-nd.is-slot{border:4px dashed #94a3b8;border-radius:10px !important;background:#f1f5f9;color:#475569;box-shadow:inset 0 3px 6px rgba(0,0,0,0.05)}
+.p05-nd.is-slot.is-end{width:340px;border-radius:50% !important}
+.p05-nd.is-slot:not(.is-dim){border-color:#339af0;background:#e7f5ff;color:#1971c2;animation:p05PulseSlot 1.8s infinite alternate ease-in-out}
+@keyframes p05PulseSlot{0%{box-shadow:inset 0 0 10px rgba(51,154,240,0.1),0 0 0 0 rgba(51,154,240,0.4)}100%{box-shadow:inset 0 0 16px rgba(51,154,240,0.2),0 0 0 8px rgba(51,154,240,0)}}
+.p05-nd.is-slot.is-dim{opacity:0.35;border-color:#cbd5e1;background:#f8fafc;color:#94a3b8}
+.p05-nd.is-over{border-color:#ff922b !important;background:#fff4e6 !important;color:#d9480f !important;transform:scale(1.03)}
+.p05-nd.is-ov{width:340px;background:#6dd36f;border:5px solid #1b1640;border-radius:50% !important;color:#1b1640;box-shadow:0 6px 14px rgba(27,22,64,0.18),inset 0 3px 0 rgba(255,255,255,0.35);animation:p05Pop 0.3s cubic-bezier(0.175,0.885,0.32,1.275)}
+.p05-nd.is-rc{width:440px;background:var(--c-fc-box);border:5px solid #1b1640;border-radius:10px !important;color:var(--c-white);box-shadow:0 6px 14px rgba(27,22,64,0.18),inset 0 3px 0 rgba(255,255,255,0.3);animation:p05Pop 0.3s cubic-bezier(0.175,0.885,0.32,1.275)}
+@keyframes p05Pop{0%{transform:scale(0.9)}70%{transform:scale(1.05)}100%{transform:scale(1)}}
+.p05-ar{width:8px;height:28px;background:#339af0;position:relative;margin:5px 0;border-radius:4px}
+.p05-ar::after{content:'';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:8px solid transparent;border-top:9px solid #339af0;border-bottom:0}
+.rb-arrow.p05-tab{position:absolute;top:294px;left:1330px;transform:translateX(-50%);--ra-w:315px;--ra-h:73px;--ra-fs:var(--fs-44);z-index:17}
+.p05-tray{position:absolute;top:320px;left:1030px;width:600px;height:390px;background:#062b6d;border:0;border-radius:14px;box-shadow:0 14px 32px rgba(6,20,60,0.28);display:flex;flex-direction:row;justify-content:center;align-items:center;gap:28px;padding:82px 34px 34px;box-sizing:border-box;z-index:15}
+.p05-sh{width:224px;height:220px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px 16px 14px;background:var(--c-white);border:5px solid #1b1640;border-radius:26px;box-shadow:0 8px 0 rgba(27,22,64,0.2);font-family:var(--ff-title);font-size:var(--fs-36);color:#1b1640;cursor:grab;touch-action:none;user-select:none}
+.p05-sh svg{width:168px;height:102px;display:block;pointer-events:none}
+.p05-sh.is-clone{position:absolute;z-index:999;pointer-events:none !important;cursor:grabbing;filter:drop-shadow(0 14px 22px rgba(0,0,0,0.28))}
+.p05-hide{display:none !important}
+.ask-pill{z-index:10}
 </style>
-</head>
-<body>
-<div id="page-fade"></div>
-<div id="viewport" class="viewport">
-  <div id="stage-spacer">
-    <div id="stage" class="stage">
-      <main class="bg-default">
-        <!-- 기존 공통 제목 알약 그대로 사용 -->
-        <p class="ask-pill is-fit"><span id="p05Pill">‘시작’과 ‘끝’에 알맞은 모양을 씌워 주세요.</span></p>
-        <div class="p05-board"></div>
-
-        <!-- [좌측: AI 로봇 캐릭터 & 말풍선] -->
-        <!-- <div class="p05-char-wrap">
-          <div class="p05-bubble">
-            <span id="p05Bubble">공기가 이동하는 순서대로<br>알맞은 모양을 끌어다 놓아봐!</span>
-          </div>
-          <img src="img/p04_character.png" class="p05-char-img" alt="AI 로봇 캐릭터">
-        </div> -->
-
-        <!-- [중앙: 순서도 흐름] -->
-        <div class="p05-fc" id="p05Flow">
-          <div class="p05-nd is-slot is-end drop-zone" data-slot="a">시작</div>
-          <div class="p05-ar"></div>
-          <div class="p05-nd is-slot is-dim drop-zone" data-slot="b">코로 공기 들어오기</div>
-          <div class="p05-ar"></div>
-          <div class="p05-nd is-slot is-dim drop-zone" data-slot="b">기관 지나가기</div>
-          <div class="p05-ar"></div>
-          <div class="p05-nd is-slot is-dim drop-zone" data-slot="b">기관지 지나가기</div>
-          <div class="p05-ar"></div>
-          <div class="p05-nd is-slot is-dim drop-zone" data-slot="b">폐에 도착하기</div>
-          <div class="p05-ar"></div>
-          <div class="p05-nd is-slot is-end drop-zone" data-slot="a">끝</div>
-        </div>
-
-        <!-- [우측: 도형 보관함 트레이 & 가이드 리본] -->
-        <p class="rb-arrow p05-tab"><span>도형 보관함</span></p>
-        <div class="jig-tray p05-tray">
-          <div class="p05-sh" id="p05Ov" data-shape="ov">
-            <svg viewBox="0 0 200 120"><ellipse cx="100" cy="60" rx="90" ry="48" fill="#6dd36f" stroke="#1b1640" stroke-width="5" stroke-linejoin="round"/></svg>
-            <span>타원</span>
-          </div>
-          <div class="p05-sh" id="p05Rc" data-shape="rc">
-            <svg viewBox="0 0 200 120"><rect x="12" y="14" width="176" height="92" rx="6" fill="#4a83c6" stroke="#1b1640" stroke-width="5" stroke-linejoin="round"/></svg>
-            <span>사각형</span>
-          </div>
-        </div>
-
-        <!-- 1단계 완료 중간 모달 -->
-        <div class="avatar-modal is-off" id="p05Mid">
-          <div class="avatar-card">
-            <img class="avatar-card-avatar" src="../../resources/img/common/avatar_finish.png" alt="">
-            <div class="avatar-card-body"><p class="avatar-card-text">순서도의 시작과 끝을 타원으로 완성했어요. 이제 공기가 이동하는 일을 적은 칸에 알맞은 모양을 씌워 볼까요?</p></div>
-            <a class="avatar-card-btn card-btn is-popup js-sfx" id="p05MidBtn" data-sound="sound/click.mp3">다음</a>
-          </div>
-        </div>
-
-        <!-- 최종 완료 모달 -->
-        <div class="avatar-modal is-off" id="p05Fin">
-          <div class="avatar-card">
-            <img class="avatar-card-avatar" src="../../resources/img/common/avatar_finish.png" alt="">
-            <div class="avatar-card-body"><p class="avatar-card-text" id="p05FinText"></p></div>
-            <a class="avatar-card-btn card-btn is-popup js-sfx" id="p05FinBtn" data-sound="sound/click.mp3">다음</a>
-            <a href="page06.html" class="avatar-card-btn card-btn is-popup js-nav-effect js-sfx p05-hide" id="p05FinGo" data-sound="sound/click.mp3">다음</a>
-          </div>
-        </div>
-
-      </main>
-
-      
-    </div>
-  </div>
-</div>
-<div class="zoom-info" id="zoomInfo"></div>
-
-<script src="../../resources/js/header.js" data-title="들이마신 공기 흐름 순서도 익히기" data-next="page06.html"></script>
-<script src="../../resources/js/toc-gwa.js"></script>
-<script src="../../resources/js/common.js"></script>
+</head><body><div id="app"></div>
+<script>window.PAGE = { type: 'custom', subject: 'gwa', title: '들이마신 공기 흐름 순서도 익히기', next: 'page06.html' };</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
 <script>
-(function () {
-  const FIN = [
+Templates.custom = function (page, main, core) {
+  var FIN = [
     '위에서 아래로 차례대로 내려가는 순차 순서도를 완성했어요.',
-    '이번에는 순서도의 화살표를 따라가면서 인공지능 로봇청소기가 해야 할 일을 알아볼까요?',
+    '이번에는 순서도의 화살표를 따라가면서 인공지능 로봇청소기가 해야 할 일을 알아볼까요?'
   ];
-  const main = document.querySelector('main');
-  const slots = Array.from(document.querySelectorAll('#p05Flow .p05-nd'));
-  const shapes = [$('p05Ov'), $('p05Rc')];
-  let stage = 1;
-  let finStep = 0;
-  let dragging = false;
-  let fingerDone = false;
 
-  const activeKey = () => (stage === 1 ? 'a' : 'b');
-  const isActive = (s) => s.dataset.slot === activeKey() && s.classList.contains('is-slot');
-  const target = () => $(stage === 1 ? 'p05Ov' : 'p05Rc');
-  const guide = () => { if (!fingerDone && !dragging) pointFingerAt(target()); };
+  var ask = core.el('p', 'ask-pill');
+  var pill = core.el('span', '', '‘시작’과 ‘끝’에 알맞은 모양을 씌워 주세요.');
+  ask.appendChild(pill);
+  main.appendChild(ask);
+  main.appendChild(core.el('div', 'p05-board'));
 
+  var flow = core.el('div', 'p05-fc');
+  [
+    { cls: 'p05-nd is-slot is-end drop-zone', slot: 'a', text: '시작' },
+    { cls: 'p05-nd is-slot is-dim drop-zone', slot: 'b', text: '코로 공기 들어오기' },
+    { cls: 'p05-nd is-slot is-dim drop-zone', slot: 'b', text: '기관 지나가기' },
+    { cls: 'p05-nd is-slot is-dim drop-zone', slot: 'b', text: '기관지 지나가기' },
+    { cls: 'p05-nd is-slot is-dim drop-zone', slot: 'b', text: '폐에 도착하기' },
+    { cls: 'p05-nd is-slot is-end drop-zone', slot: 'a', text: '끝' }
+  ].forEach(function (n, idx) {
+    if (idx) flow.appendChild(core.el('div', 'p05-ar'));
+    var nd = core.el('div', n.cls, n.text);
+    nd.dataset.slot = n.slot;
+    flow.appendChild(nd);
+  });
+  main.appendChild(flow);
+
+  var tab = core.el('p', 'rb-arrow p05-tab');
+  tab.appendChild(core.el('span', '', '도형 보관함'));
+  main.appendChild(tab);
+
+  var tray = core.el('div', 'p05-tray');
+  var ov = core.el('div', 'p05-sh');
+  ov.dataset.shape = 'ov';
+  ov.innerHTML = '<svg viewBox="0 0 200 120"><ellipse cx="100" cy="60" rx="90" ry="48" fill="#6dd36f" stroke="#1b1640" stroke-width="5" stroke-linejoin="round"/></svg><span>타원</span>';
+  var rc = core.el('div', 'p05-sh');
+  rc.dataset.shape = 'rc';
+  rc.innerHTML = '<svg viewBox="0 0 200 120"><rect x="12" y="14" width="176" height="92" rx="6" fill="#4a83c6" stroke="#1b1640" stroke-width="5" stroke-linejoin="round"/></svg><span>사각형</span>';
+  tray.appendChild(ov);
+  tray.appendChild(rc);
+  main.appendChild(tray);
+
+  var midPop = core.popup({
+    subject: 'gwa',
+    kind: 'card',
+    text: '순서도의 시작과 끝을 타원으로 완성했어요. 이제 공기가 이동하는 일을 적은 칸에 알맞은 모양을 씌워 볼까요?',
+    parent: main,
+    buttons: [{
+      label: '다음',
+      onClick: function () {
+        midPop.hide();
+        stage = 2;
+        pill.textContent = '하는 일이 적힌 칸에 알맞은 모양을 씌워 주세요.';
+        refresh();
+      }
+    }]
+  });
+
+  var finModal = core.el('div', 'avatar-modal is-off');
+  var finCard = core.el('div', 'avatar-card');
+  var finAv = core.el('img', 'avatar-card-avatar');
+  finAv.src = core.legacy + 'img/common/avatar_finish.png';
+  finAv.alt = '';
+  finCard.appendChild(finAv);
+  var finBody = core.el('div', 'avatar-card-body');
+  var finText = core.el('p', 'avatar-card-text');
+  finBody.appendChild(finText);
+  finCard.appendChild(finBody);
+  var finStep = 0;
+  var finBtn = core.cardBtn('다음', 'avatar-card-btn is-popup', function () {
+    finStep += 1;
+    finText.innerHTML = FIN[finStep];
+    if (finStep === FIN.length - 1) {
+      finBtn.classList.add('p05-hide');
+      finGo.classList.remove('p05-hide');
+    }
+  }, { parent: finCard });
+  var finGo = core.el('a', 'avatar-card-btn card-btn is-popup js-nav-effect js-sfx p05-hide', '다음');
+  finGo.href = 'page06.html';
+  finGo.dataset.sound = 'sound/click.mp3';
+  finCard.appendChild(finGo);
+  finModal.appendChild(finCard);
+  main.appendChild(finModal);
+
+  var slots = Array.prototype.slice.call(flow.querySelectorAll('.p05-nd'));
+  var shapes = [ov, rc];
+  var stage = 1, dragging = false, fingerDone = false;
+
+  function activeKey() { return stage === 1 ? 'a' : 'b'; }
+  function isActive(s) { return s.dataset.slot === activeKey() && s.classList.contains('is-slot'); }
+  function guide() { if (!fingerDone && !dragging) core.pointFingerAt(stage === 1 ? ov : rc); }
   function refresh() {
-    slots.forEach((s) => {
+    slots.forEach(function (s) {
       if (s.classList.contains('is-slot')) s.classList.toggle('is-dim', s.dataset.slot !== activeKey());
     });
   }
-
   function fill(slot, shape) {
     slot.classList.remove('is-slot', 'is-dim', 'is-end', 'drop-zone', 'is-over');
     slot.classList.add('is-' + shape);
   }
-
   function afterFill() {
-    const left = slots.filter((s) => isActive(s));
-    if (left.length) return;
+    if (slots.filter(isActive).length) return;
     if (stage === 1) {
-      $('p05Mid').classList.remove('is-off');
+      midPop.show();
     } else {
-      $('p05FinText').innerHTML = FIN[0];
-      $('p05Fin').classList.remove('is-off');
+      finText.innerHTML = FIN[0];
+      finModal.classList.remove('is-off');
     }
   }
+  function hit(s, x, y) {
+    var r = s.getBoundingClientRect();
+    var sc = core.stageScale();
+    return x >= r.left - 40 * sc && x <= r.right + 40 * sc && y >= r.top - 32 * sc && y <= r.bottom + 32 * sc;
+  }
 
-  const scale = () => currentScale;
-
-  // 여유 마진(패딩)을 두어 드래그 감도 대폭 향상!
-  const hit = (s, x, y) => {
-    const r = s.getBoundingClientRect();
-    const sc = scale();
-    const padX = 40 * sc; // 좌우 40px 여유
-    const padY = 32 * sc; // 상하 32px 여유
-    return x >= (r.left - padX) && x <= (r.right + padX) &&
-           y >= (r.top - padY) && y <= (r.bottom + padY);
-  };
-
-  shapes.forEach((orig) => {
-    orig.addEventListener('pointerdown', (e) => {
-      if (dragging || !$('p05Mid').classList.contains('is-off') || !$('p05Fin').classList.contains('is-off')) return;
+  shapes.forEach(function (orig) {
+    orig.addEventListener('pointerdown', function (e) {
+      if (dragging || !midPop.el.classList.contains('is-off') || !finModal.classList.contains('is-off')) return;
       e.preventDefault();
       dragging = true;
       fingerDone = true;
-      clearFingers();
-      const s = scale();
-      const mr = main.getBoundingClientRect();
-      const svgEl = orig.querySelector('svg');
-      const or = (svgEl || orig).getBoundingClientRect();
-      const clone = (svgEl || orig).cloneNode(true);
-      clone.removeAttribute('id');
+      core.clearFingers();
+      var s = core.stageScale();
+      var mr = main.getBoundingClientRect();
+      var svgEl = orig.querySelector('svg');
+      var or = (svgEl || orig).getBoundingClientRect();
+      var clone = (svgEl || orig).cloneNode(true);
       clone.classList.add('p05-sh', 'is-clone');
       clone.style.width = or.width / s + 'px';
       clone.style.height = or.height / s + 'px';
@@ -427,56 +173,38 @@
       clone.style.boxShadow = 'none';
       clone.style.padding = '0';
       main.appendChild(clone);
-      const sx = e.clientX;
-      const sy = e.clientY;
+      var sx = e.clientX, sy = e.clientY;
       orig.setPointerCapture(e.pointerId);
-      const move = (ev) => {
+      function move(ev) {
         clone.style.transform = 'translate(' + (ev.clientX - sx) / s + 'px,' + (ev.clientY - sy) / s + 'px)';
-        slots.forEach((z) => z.classList.toggle('is-over', isActive(z) && hit(z, ev.clientX, ev.clientY)));
-      };
-      const up = (ev) => {
+        slots.forEach(function (z) { z.classList.toggle('is-over', isActive(z) && hit(z, ev.clientX, ev.clientY)); });
+      }
+      function up(ev) {
         orig.removeEventListener('pointermove', move);
         orig.removeEventListener('pointerup', up);
         orig.removeEventListener('pointercancel', up);
-        slots.forEach((z) => z.classList.remove('is-over'));
+        slots.forEach(function (z) { z.classList.remove('is-over'); });
         clone.remove();
         dragging = false;
-        const z = slots.find((t) => isActive(t) && hit(t, ev.clientX, ev.clientY));
+        var z = slots.find(function (t) { return isActive(t) && hit(t, ev.clientX, ev.clientY); });
         if (z && ev.type === 'pointerup') {
           if (orig.dataset.shape === (stage === 1 ? 'ov' : 'rc')) {
-            playCorrect();
+            core.playCorrect();
             fill(z, orig.dataset.shape);
             afterFill();
           } else {
-            playWrong();
+            core.playWrong();
           }
         }
-      };
+      }
       orig.addEventListener('pointermove', move);
       orig.addEventListener('pointerup', up);
       orig.addEventListener('pointercancel', up);
     });
   });
 
-  $('p05MidBtn').addEventListener('click', () => {
-    $('p05Mid').classList.add('is-off');
-    stage = 2;
-    $('p05Pill').textContent = '하는 일이 적힌 칸에 알맞은 모양을 씌워 주세요.';
-    refresh();
-  });
-
-  $('p05FinBtn').addEventListener('click', () => {
-    finStep += 1;
-    $('p05FinText').innerHTML = FIN[finStep];
-    if (finStep === FIN.length - 1) {
-      $('p05FinBtn').classList.add('p05-hide');
-      $('p05FinGo').classList.remove('p05-hide');
-    }
-  });
-
   refresh();
   guide();
-})();
+};
 </script>
-</body>
-</html>
+</body></html>

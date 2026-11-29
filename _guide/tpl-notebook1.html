@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제미나이 Notebook으로 PPT 만들기</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/apps/notebook.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.p07-side{position:absolute;left:1225px;top:100px;width:640px;display:flex;flex-direction:column;gap:18px}
+.p07-side:empty{display:none}
+.p07-tip{box-sizing:border-box;padding:22px 26px;background:var(--c-white);border:solid 5px var(--c-ink);border-radius:22px;box-shadow:0 8px 0 0 color-mix(in srgb,var(--c-primary) 20%,transparent)}
+.p07-tip h4{margin:0 0 10px;font-family:var(--ff-title);font-size:var(--fs-40);color:var(--c-navy);letter-spacing:-0.05em}
+.p07-tip p{margin:0 0 10px;font-family:var(--ff-body);font-weight:600;font-size:27px;line-height:1.4;color:var(--c-text);letter-spacing:-0.03em;word-break:keep-all}
+.p07-tip p b{display:block;font-size:29px;color:var(--c-primary)}
+.p07-tip.is-msg{font-family:var(--ff-title);font-size:var(--fs-40);text-align:center;letter-spacing:-0.05em;word-break:keep-all}
+.p07-tip.is-msg.is-right{border-color:var(--c-cv-cat6b);color:var(--c-cv-cat6b)}
+.p07-tip.is-msg.is-wrong{border-color:var(--c-accent);color:var(--c-accent)}
+.p07-q{box-sizing:border-box;padding:30px;background:var(--c-white);border:solid 5px var(--c-ink);border-radius:30px}
+.p07-q h5{margin:0 0 22px;font-family:var(--ff-title);font-size:var(--fs-44);white-space:nowrap;color:var(--c-navy);letter-spacing:-0.05em}
+.p07-q div{display:flex;gap:16px}
+.p07-q button{flex:1 1 0;min-height:150px;padding:0 12px;border:solid 5px var(--c-ink);border-radius:22px;background:var(--c-gray-1);cursor:pointer;font-family:var(--ff-title);font-size:var(--fs-40);line-height:1.2;color:var(--c-ink);letter-spacing:-0.05em;word-break:keep-all}
+.p07-q button:hover{background:var(--c-bg-soft)}
+.p07-q button.is-on{background:var(--c-yellow)}
+.p07-q button.is-wrong{animation:gn-shake .4s}
+.p07-q.is-done{opacity:.55}
+.p07-md,.p07-pop{display:none;position:absolute;inset:0;z-index:20;background:color-mix(in srgb,var(--c-ink) 60%,transparent)}
+.p07-md.is-on,.p07-pop.is-on{display:block}
+.p07-md-panel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1141px;height:760px;box-sizing:border-box;overflow:hidden;background:var(--c-gray-1);border:solid 6px var(--c-purple);border-radius:36px;box-shadow:0 12px 0 0 color-mix(in srgb,var(--c-purple) 35%,transparent)}
+.p07-md-panel .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--ff-title);font-size:var(--fs-tbtn);color:var(--c-gray-5);letter-spacing:-0.04em}
+.p07-md-panel .pic{position:relative;width:100%;height:100%;object-fit:cover;display:block}
+.p07-md-x{position:absolute;right:26px;top:26px;width:80px;height:80px;border:solid 5px var(--c-purple);border-radius:50%;background:var(--c-white);cursor:pointer;z-index:3;padding:0}
+.p07-md-x:before,.p07-md-x:after{content:'';position:absolute;left:14px;top:32px;width:44px;height:6px;border-radius:3px;background:var(--c-purple);transform:rotate(45deg)}
+.p07-md-x:after{transform:rotate(-45deg)}
+.p07-pop-panel{position:absolute;left:360px;top:24px;width:1200px;box-sizing:border-box;padding:20px 40px 24px;background:var(--c-white);border:solid 6px var(--c-purple);border-radius:36px;box-shadow:0 12px 0 0 color-mix(in srgb,var(--c-purple) 35%,transparent);display:flex;flex-direction:column;align-items:center;gap:14px}
+.p07-pop-panel h3{margin:0;font-family:var(--ff-title);font-size:var(--fs-52);color:var(--c-purple);letter-spacing:-0.05em}
+.p07-pop-scroll{width:100%;height:660px;box-sizing:border-box;overflow-y:scroll;overflow-x:hidden;overscroll-behavior:contain;background:var(--c-white);border:solid 4px var(--c-gray-3);border-radius:14px;scrollbar-width:auto;scrollbar-color:var(--c-purple) var(--c-gray-1)}
+.p07-pop-scroll::-webkit-scrollbar{width:18px}
+.p07-pop-scroll::-webkit-scrollbar-track{background:var(--c-gray-1);border-radius:9px}
+.p07-pop-scroll::-webkit-scrollbar-thumb{background:var(--c-purple);border-radius:9px;border:solid 3px var(--c-gray-1)}
+.p07-pop-pic{display:block;width:100%;height:auto}
+.p07-pop-btns{display:flex;gap:24px}
+.check-row{position:relative;display:flex;align-items:center;gap:20px;margin:0 0 12px;padding:14px 22px 14px 20px;border:solid 4px var(--c-purple);border-radius:22px;background:var(--c-white);cursor:pointer;text-align:left;font-family:var(--ff-title);font-size:var(--fs-36);line-height:1.2;color:var(--c-purple);letter-spacing:-0.05em;word-break:keep-all}
+.check-row:before{content:'';flex:0 0 auto;width:52px;height:52px;box-sizing:border-box;border:solid 5px var(--c-purple);border-radius:10px;background:var(--c-white) center / 100% no-repeat}
+.check-row.is-on{background:var(--c-purple);border-color:var(--c-purple);color:var(--c-white)}
+.check-row.is-on:before{background-color:var(--c-white);border-color:var(--c-white);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74px' height='79px'%3E%3Cpath fill-rule='evenodd' fill='rgb(255, 79, 249)' d='M69.913,1.205 C68.821,0.698 67.582,0.430 66.330,0.430 C63.814,0.430 61.444,1.517 60.129,3.269 L30.171,40.064 L13.608,27.472 C12.225,26.180 10.240,25.441 8.135,25.441 C6.557,25.441 5.053,25.850 3.787,26.624 C0.694,28.514 -0.057,32.057 2.077,34.689 L25.352,63.405 C26.704,65.072 28.969,66.067 31.412,66.067 C31.529,66.067 31.647,66.065 31.765,66.060 C34.312,65.959 36.637,64.752 37.834,62.909 L72.748,9.183 C74.613,6.313 73.368,2.809 69.913,1.205 Z'/%3E%3C/svg%3E")}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'steps',
+  subject: 'sa',
+  title: '제미나이 Notebook으로 PPT 만들기',
+  next: '../sa/15/page09.html',
+  phone: {
+    app: 'notebook',
+    dark: true,
+    time: '9:39',
+    imgBase: '../sa/15/img/',
+    avatar: { bg: '#5a9a2f', label: 'Y' },
+    fabBottom: 140
+  },
+  finish: {
+    pages: [
+      {
+        title: '훌륭한 발표자료가 완성되었어요.',
+        text: '믿을 수 있는 정보로 생성해서, 설득력이 높은 발표자료가 만들어졌어요. 검수까지 완료했어요. 이제 퀴즈를 풀며 배운 내용을 확인해볼까요?',
+        btn: '다음'
+      }
+    ]
+  },
+  state: {},
+  finger: { flat: ['app'] },
+  steps: [
+    { say: '신뢰할 수 있는 문서를 올려<br>PPT를 만들어 볼까요?<br>Gemini Notebook을 클릭!', pose: 'wink_point3', size: 'medium', time: '9:39', screen: 'home', hit: 'app', first: true },
+    { say: '‘+ 새로 만들기’를 클릭하세요.', pose: 'wink_point4', time: '9:39', screen: 'start', hit: 'nb' },
+    { say: '‘PDF’를 클릭해<br>소스로 추가해요.', pose: 'wink_point', time: '9:39', screen: 'sheet', hit: 'file' },
+    { say: '믿을 수 있는 자료 2개를<br>골라 주세요.', pose: 'main', time: '9:41', screen: 'pick' },
+    { say: 'PDF 자료가<br>업로드 중이에요..', pose: 'main', time: '9:42', screen: 'sources', nbTitle: '제목 없는 노트북',
+      sources: [{ spin: true, label: '경찰청 공식' }, { spin: true, label: '교육청' }] },
+    { say: '슬라이드 주제에 맞게<br>이름을 수정해볼까요?', pose: 'wink_point2', time: '9:42', screen: 'sources', nbTitle: '제목 없는 노트북',
+      sources: [{ pdf: true, label: '경찰서 · 우리 동네 안전 시설 안내' }, { pdf: true, label: '교육청 · 인터넷 언어 예절 안내' }] },
+    { say: '이제 슬라이드를 만들어볼까요? ‘스튜디오’를 클릭하세요.', pose: 'wink_point3', time: '9:44', screen: 'sources', nbTitle: '우리 동네 안전 PPT 발표자료',
+      sources: [{ pdf: true, label: '경찰서 · 우리 동네 안전 시설 안내' }, { pdf: true, label: '교육청 · 인터넷 언어 예절 안내' }], hit: 'studio' },
+    { say: '‘슬라이드 자료’를 클릭하세요.', pose: 'wink_point', time: '9:44', screen: 'studio', nbTitle: '우리 동네 안전 PPT 발표자료', hit: 'slide' },
+    { say: '질문에 답하며,<br>프롬프트를 입력해볼까요?', pose: 'main', time: '9:45', screen: 'settings' },
+    { say: '프롬프트가 완성되었어요. ‘생성’을 클릭하세요.', pose: 'wink_point2', time: '9:45', screen: 'settings', showGo: true, hit: 'go' },
+    { say: '생성 중이에요..', pose: 'main', time: '9:45', screen: 'studioGen', nbTitle: '우리 동네 안전 PPT 발표자료', auto: 7000 },
+    { say: '슬라이드가 생성 되었어요!<br>확인해볼까요?', pose: 'wink_point3', time: '9:57', screen: 'studioOut', nbTitle: '우리 동네 안전 PPT 발표자료', hit: 'open' },
+    { say: '발표자료가 완성되었어요.<br>AI가 잘 만들었는지<br>검수해봐야 해요.', pose: 'wink_point3', time: '9:57', screen: 'view', nbTitle: '우리 동네 안전 PPT 발표자료' },
+    { say: '검수를<br>모두 완료했어요.<br>[저장하기]를<br>클릭하면 끝!', pose: 'wink_point2', time: '9:57', screen: 'view', nbTitle: '우리 동네 안전 PPT 발표자료', showSave: true, hit: 'save' },
+    { say: '훌륭한 발표자료가 완성되었어요.', pose: 'happy_jump', time: '9:57', screen: 'view', nbTitle: '우리 동네 안전 PPT 발표자료' }
+  ],
+  fg: { app: [15, -37], nb: [0, 0], file: [70, -30], studio: [-30, -10], slide: [-30, -10], go: [30, -30], open: [-30, -20], save: [50, -40] },
+  hot: { app: [0, 0, 0, 0], nb: [0, 0, 0, 0], file: [0, 0, 0, 0], studio: [0, 0, 0, 0], slide: [0, 0, 0, 0], go: [0, 0, 0, 0], open: [0, 0, 0, 0], save: [0, 0, 0, 0] },
+  hooks: (function () {
+    var FILES = [
+      { k: 'police', img: 'police', org: '경찰청 공식', title: '개인정보보호수칙', ok: true },
+      { k: 'edu', img: 'edu', org: '시 교육청 공식', title: '올바른 인터넷 사용법', ok: true },
+      { k: 'tv', img: 'tv', org: '꿀잼TV', title: '무료다운로드', ok: false },
+      { k: 'com', img: 'board', org: '커뮤니티', title: '알 수 없음', ok: false }
+    ];
+    var QS = [
+      { q: '무엇을 위한 자료인가요?', opts: [{ t: '우리 동네 안전과 디지털 예절 알리기', p: '우리 동네 안전 요소와 디지털 예절을 소개하기 위해' }, { t: '인터넷 경찰서 소개', wrong: 1 }] },
+      { q: '발표를 듣는 사람은 누구인가요?', opts: [{ t: '우리 동네 중고등학생', p: '우리 동네 중고등학생을 위한 발표 자료야.' }, { t: '할아버지, 할머니', p: '할아버지, 할머니를 위한 발표 자료야.' }] },
+      { q: '어떤 말투로 만들까요?', opts: [{ t: '핵심만 깔끔하게 전하는 말투', p: '핵심만 깔끔하게 전하는 말투로 작성해주고,' }, { t: '쉽고 친절한 말투', p: '쉽고 친절한 말투로 작성해주고,' }] },
+      { q: '글과 그림은 어떻게 넣을까요?', opts: [{ t: '그림 최소화, 글은 많이', p: '그림은 최소화하고 글은 많이 넣어서 만들어줘.' }, { t: '그림을 많이, 글은 짧게', p: '글은 적게 그림은 많이 넣어서 만들어줘.' }] }
+    ];
+    var COMBO_DEF = ['teen', 'neat', 'text'];
+    var COMBO_OPT = [null, ['teen', 'senior'], ['neat', 'kind'], ['text', 'pic']];
+    var SLIDES = [['cover', '표지 – 디지털 안전 수칙'], ['1', '페이지 1'], ['2', '페이지 2'], ['3', '페이지 3 – 우리의 약속']];
+    var side, md, mdPh, mdPic, pop, popScroll, popPic, popAdd, popClose;
+
+    function shuffle(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    function restartAnim(node, cls) {
+      node.classList.remove(cls);
+      void node.offsetWidth;
+      node.classList.add(cls);
+    }
+    function msgTip(html, cls) {
+      return '<div class="p07-tip is-msg ' + (cls || '') + '">' + html + '</div>';
+    }
+    function comboKey() {
+      try {
+        var v = JSON.parse(sessionStorage.getItem('sa15Combo'));
+        if (/^(teen|senior)_(neat|kind)_(text|pic)$/.test(v)) return v;
+      } catch (e) {}
+      return COMBO_DEF.join('_');
+    }
+    function slideSrc(s) {
+      return '../sa/15/img/p08_slide_' + comboKey() + '_' + s[0] + '.png';
+    }
+    function renderSlides(c) {
+      c.app.refs.viewBody.innerHTML = SLIDES.map(function (s, i) {
+        return '<button type="button" class="gn-view-slide" data-i="' + i + '"><span>' + s[1] + '</span><img src="' + slideSrc(s) + '" alt="" onerror="this.remove()"></button>';
+      }).join('');
+      Array.prototype.forEach.call(c.app.refs.viewBody.querySelectorAll('.gn-view-slide'), function (btn) {
+        btn.addEventListener('click', function () {
+          c.core.playClick();
+          var s = SLIDES[+btn.dataset.i];
+          mdPh.textContent = '';
+          mdPic.style.display = '';
+          mdPic.onerror = function () { mdPic.style.display = 'none'; mdPh.textContent = s[1]; };
+          mdPic.src = slideSrc(s);
+          md.classList.add('is-on');
+        });
+      });
+    }
+
+    return {
+      init: function (c) {
+        var el = c.core.el;
+        side = el('div', 'p07-side');
+        md = el('div', 'p07-md');
+        md.innerHTML = '<div class="p07-md-panel"><div class="ph"></div><img class="pic" alt=""><button type="button" class="p07-md-x" aria-label="닫기"></button></div>';
+        pop = el('div', 'p07-pop');
+        pop.innerHTML = '<div class="p07-pop-panel"><h3>원문 내용을 확인하세요.</h3><div class="p07-pop-scroll"><img class="p07-pop-pic" alt=""></div><div class="p07-pop-btns"><button type="button" class="card-btn is-popup" data-act="add">소스 추가</button><button type="button" class="card-btn is-popup" data-act="close">닫기</button></div></div>';
+        c.main.appendChild(side);
+        c.main.appendChild(md);
+        c.main.appendChild(pop);
+        mdPh = md.querySelector('.ph');
+        mdPic = md.querySelector('.pic');
+        md.querySelector('.p07-md-x').addEventListener('click', function () {
+          c.core.playClick();
+          md.classList.remove('is-on');
+        });
+        popScroll = pop.querySelector('.p07-pop-scroll');
+        popPic = pop.querySelector('.p07-pop-pic');
+        popAdd = pop.querySelector('[data-act="add"]');
+        popClose = pop.querySelector('[data-act="close"]');
+      },
+      onEnter: function (step, c) {
+        side.innerHTML = '';
+        md.classList.remove('is-on');
+        pop.classList.remove('is-on');
+        var alive = c.alive();
+
+        if (c.index === 3) {
+          c.app.refs.pick.innerHTML = shuffle(FILES).map(function (f) {
+            return '<button type="button" data-k="' + f.k + '"><span class="gn-pdf">PDF</span><span>' + f.org + '<br>' + f.title + '</span></button>';
+          }).join('');
+          c.app.refs.pick.style.pointerEvents = '';
+          side.innerHTML = '<div class="p07-tip"><h4>자료를 고를 때 확인해요!</h4><p><b>누가 만들었나요?</b>만든 기관, 출처를 확인해요.</p><p><b>올바른 행동을 알려 주나요?</b>개인정보를 지키고, 다른 사람을 존중하는 내용인지 살펴봐요.</p><p><b>겁을 주거나 공유를 강요 하나요?</b>확인되지 않은 소문이나 공유를 강요하는 내용은 의심해요.</p><p><b>개인정보 입력이나 모르는 파일 다운로드를 요구하나요?</b>모르는 링크를 누르라는 내용은 주의해요.</p></div><div id="p07PickMsg"></div>';
+          var okCount = 0;
+          var pickDone = false;
+          function choose(b, f) {
+            if (pickDone) return;
+            var msg = side.querySelector('#p07PickMsg');
+            if (!f.ok) {
+              c.core.play('wrong');
+              restartAnim(b, 'is-wrong');
+              if (msg) msg.innerHTML = msgTip('믿을 수 없는 정보가 섞여 있어요. 다시 한 번 살펴볼까요?<br><small style="font-size:28px">제작자, 출처, 내용을 꼼꼼하게 살펴보세요.</small>', 'is-wrong');
+              return;
+            }
+            c.core.play('correct');
+            b.classList.add('is-on');
+            okCount += 1;
+            if (msg) msg.innerHTML = msgTip('믿을 수 있는 정보를 잘 골랐어요!', 'is-right');
+            if (okCount === 2) {
+              pickDone = true;
+              c.app.refs.pick.style.pointerEvents = 'none';
+              c.later(function () { if (alive()) c.advance(); }, 1200);
+            }
+          }
+          Array.prototype.forEach.call(c.app.refs.pick.children, function (b) {
+            b.addEventListener('click', function () {
+              if (pickDone || b.classList.contains('is-on')) return;
+              c.core.playClick();
+              var f = FILES.filter(function (x) { return x.k === b.dataset.k; })[0];
+              popPic.src = '../sa/15/img/p08_src_' + f.img + '.jpg';
+              pop.classList.add('is-on');
+              popScroll.scrollTop = 0;
+              popAdd.onclick = function () { c.core.playClick(); pop.classList.remove('is-on'); choose(b, f); };
+              popClose.onclick = function () { c.core.playClick(); pop.classList.remove('is-on'); };
+            });
+          });
+        } else if (c.index === 4) {
+          c.later(function () {
+            if (!alive()) return;
+            c.app.refs.srcs.innerHTML = c.app.srcRowsHtml([
+              { pdf: true, label: '경찰서 · 우리 동네 안전 시설 안내' },
+              { pdf: true, label: '교육청 · 인터넷 언어 예절 안내' }
+            ]);
+            c.say('PDF 자료가<br>업로드 되었어요!', 'main_wave');
+            c.later(function () { if (alive()) c.advance(); }, 1800);
+          }, 3000);
+        } else if (c.index === 5) {
+          side.innerHTML = '<div class="p07-q"><h5>노트북 제목을 골라 주세요</h5><div style="flex-direction:column"><button type="button" data-ok="1">우리 동네 안전 PPT 발표자료</button><button type="button">우리 동네 경찰서 소개 자료</button><button type="button">올바른 인터넷 언어 예절</button></div></div><div id="p07TtlMsg"></div>';
+          Array.prototype.forEach.call(side.querySelectorAll('.p07-q button'), function (b) {
+            b.addEventListener('click', function () {
+              var msg = side.querySelector('#p07TtlMsg');
+              if (!b.dataset.ok) {
+                c.core.play('wrong');
+                restartAnim(b, 'is-wrong');
+                msg.innerHTML = msgTip('선택한 자료의 제목을 자세히 살펴보고, 모든 자료와 어울리는 제목을 골라보세요.', 'is-wrong');
+                return;
+              }
+              c.core.play('correct');
+              c.app.refs.nbTitle.textContent = b.textContent;
+              msg.innerHTML = msgTip('잘했어요! 선택한 자료의 내용과 어울리는 제목이예요.', 'is-right');
+              c.later(function () { if (alive()) c.advance(); }, 2000);
+            });
+          });
+        } else if (c.index === 8) {
+          c.app.refs.promptText.textContent = '질문에 답하면 프롬프트가 여기에 만들어져요.';
+          side.innerHTML = QS.map(function (x, i) {
+            var list = x.opts.some(function (o) { return o.wrong; }) ? shuffle(x.opts) : x.opts;
+            return '<div class="p07-q" data-i="' + i + '"' + (i ? ' style="display:none"' : '') + '><h5>' + x.q + '</h5><div>' + list.map(function (o) {
+              return '<button type="button" data-o="' + x.opts.indexOf(o) + '">' + o.t + '</button>';
+            }).join('') + '</div></div>';
+          }).join('');
+          var parts = [];
+          var combo = COMBO_DEF.slice();
+          Array.prototype.forEach.call(side.querySelectorAll('.p07-q'), function (box, i) {
+            Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) {
+              b.addEventListener('click', function () {
+                var o = QS[i].opts[+b.dataset.o];
+                if (o.wrong) {
+                  c.core.play('wrong');
+                  restartAnim(b, 'is-wrong');
+                  return;
+                }
+                if (QS[i].opts.some(function (x) { return x.wrong; })) c.core.play('correct'); else c.core.playClick();
+                b.classList.add('is-on');
+                box.classList.add('is-done');
+                Array.prototype.forEach.call(box.querySelectorAll('button'), function (x) { x.disabled = true; });
+                parts[i] = o.p;
+                if (i > 0) {
+                  combo[i - 1] = COMBO_OPT[i][+b.dataset.o];
+                  try { sessionStorage.setItem('sa15Combo', JSON.stringify(combo.join('_'))); } catch (e) {}
+                }
+                c.app.refs.promptText.textContent = parts.filter(Boolean).join(' ');
+                var n = side.querySelector('.p07-q[data-i="' + (i + 1) + '"]');
+                if (n) setTimeout(function () { if (!alive()) return; box.style.display = 'none'; n.style.display = ''; }, 700);
+                else c.later(function () { if (alive()) c.advance(); }, 1200);
+              });
+            });
+          });
+        } else if (c.index === 12) {
+          renderSlides(c);
+          var CH = ['내가 제공한 자료와 내용이 일치하나요?', '듣는 사람을 고려하여 작성되었나요?', '잘못된 정보는 없나요?'];
+          side.innerHTML = '<div>' + CH.map(function (t) { return '<div class="check-row">' + t + '</div>'; }).join('') + '</div>';
+          var n = 0;
+          Array.prototype.forEach.call(side.querySelectorAll('.check-row'), function (row) {
+            row.addEventListener('click', function () {
+              if (row.classList.contains('is-on')) return;
+              c.core.playClick();
+              row.classList.add('is-on');
+              n += 1;
+              if (n === CH.length) c.later(function () { if (alive()) c.advance(); }, 1000);
+            });
+          });
+        } else if (c.index === 13) {
+          renderSlides(c);
+        } else if (c.index === 14) {
+          renderSlides(c);
+          c.core.play('correct');
+          c.later(function () { if (alive()) c.finish(); }, 700);
+        }
+      }
+    };
+  })()
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/apps/notebook.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

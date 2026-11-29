@@ -1,48 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>나의 미래 모습 만들기</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p15-title{position:absolute;left:0;top:670px;width:1920px;margin:0;text-align:center;font-family:'Cafe24 Ssurround';font-size:84px;line-height:120px;letter-spacing:-0.04em;color:var(--c-ink)}
-        .p13-confirm{position:absolute;left:1450px;top:800px}
-        .p15-photo{position:absolute;left:400px;top:110px;width:1121px;height:557px;border-radius:24px;object-fit:cover;border:solid 5px var(--c-ink)}
-        .p15-photo.is-off{display:none}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나의 미래 모습 만들기</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/effects.css">
+<style>
+.p15-title{position:absolute;left:0;top:670px;width:1920px;margin:0;text-align:center;font-family:var(--ff-title);font-size:var(--fs-90);line-height:120px;letter-spacing:-0.04em;color:var(--c-ink)}
+.p13-confirm{position:absolute;left:1450px;top:800px}
+.p15-photo{position:absolute;left:400px;top:110px;width:1121px;height:557px;border-radius:24px;object-fit:cover;border:solid 5px var(--c-ink)}
+.p15-photo.is-off{display:none}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-          <img class="p15-photo is-off" id="p15Photo" alt="나의 미래 모습">
-          <p class="p15-title">나의 미래 모습을 완성했어요!</p>
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'sa', title: '나의 미래 모습 만들기', next: 'page14.html' };
+</script>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var cImg = core.legacy + 'img/common/';
+  var job = 'illust';
+  var gender = 'f';
+  try {
+    job = sessionStorage.getItem('sa01_job') || job;
+    gender = sessionStorage.getItem('sa01_gender') || gender;
+  } catch (e) {}
 
-          <img class="particle-effect" src="../../resources/img/common/img_particle01.png" data-frame1="../../resources/img/common/img_particle01.png" data-frame2="../../resources/img/common/img_particle02.png" data-interval="200" data-duration="2000" alt="">
-          <a href="page14.html" class="js-nav-effect js-sfx p13-confirm">
-            <img src="../../resources/img/common/btn_confirm.png" class="js-img-swap js-sfx" data-src-alt="../../resources/img/common/btn_confirm_on.png" data-src-over="../../resources/img/common/btn_confirm_over.png" data-sound="sound/click.mp3" alt="확인">
-          </a>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+  var photo = core.el('img', 'p15-photo is-off');
+  photo.alt = '나의 미래 모습';
+  photo.onload = function () { photo.classList.remove('is-off'); };
+  photo.src = core.src('img/p15_result_' + job + '_' + gender + '.jpg');
+  main.appendChild(photo);
 
-  <script src="../../resources/js/header.js" data-title="나의 미래 모습 만들기" data-next="page14.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    let job = 'illust';
-    let gender = 'f';
-    try { job = sessionStorage.getItem('sa01_job') || job; gender = sessionStorage.getItem('sa01_gender') || gender; } catch (e) {}
-    const photo = document.getElementById('p15Photo');
-    photo.onload = function () { photo.classList.remove('is-off'); };
-    photo.src = 'img/p15_result_' + job + '_' + gender + '.jpg';
-  })();
-  </script>
+  main.appendChild(core.el('p', 'p15-title', '나의 미래 모습을 완성했어요!'));
+
+  var pt = core.el('img', 'particle-effect');
+  pt.src = cImg + 'img_particle01.png';
+  pt.dataset.frame1 = cImg + 'img_particle01.png';
+  pt.dataset.frame2 = cImg + 'img_particle02.png';
+  pt.dataset.interval = '200';
+  pt.dataset.duration = '2000';
+  pt.alt = '';
+  main.appendChild(pt);
+
+  var link = core.el('a', 'js-nav-effect js-sfx card-btn is-start p13-confirm', '확인');
+  link.href = 'page14.html';
+  link.dataset.sound = 'sound/click.mp3';
+  main.appendChild(link);
+};
+</script>
 </body>
 </html>

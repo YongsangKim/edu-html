@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>카메라와 이미지 인식 퀴즈!</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/ask-stage.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/templates/quiz.css">
+<style>
+:root{
+  --c-r2f-app:#2b66a8;
+  --c-r2f-gold:#f2cf5b;
+}
+.r2f-phone{left:120px;top:175px;width:450px;height:895px;transform:scale(.85);transform-origin:0 0}
+.r2f-app{background:var(--c-gray-1);font-family:var(--ff-body);color:var(--c-gray-8)}
+.r2f-app svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.r2f-top{position:absolute;left:0;top:44px;width:100%;height:56px;box-sizing:border-box;padding:0 20px;display:flex;align-items:center;justify-content:space-between;color:var(--c-gray-7)}
+.r2f-top svg{width:30px;height:30px}
+.r2f-cam{position:absolute;left:0;top:100px;width:450px;height:560px;overflow:hidden;background:var(--c-gray-6)}
+.r2f-photo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:240px;line-height:1;overflow:hidden}
+.r2f-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.r2f-tabs{position:absolute;left:0;top:660px;width:450px;height:90px;box-sizing:border-box;padding-top:8px;display:flex;justify-content:center;gap:12px}
+.r2f-tab{width:128px;height:76px;border:0;border-radius:14px;background:transparent;font-family:inherit;font-size:19px;color:var(--c-gray-7);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.r2f-tab svg{width:30px;height:30px}
+.r2f-tab.is-on{background:var(--c-r2f-app);color:var(--c-white)}
+.r2f-ctrl{position:absolute;left:0;top:743px;width:450px;height:94px}
+.r2f-logo{position:absolute;left:48px;top:20px;width:52px;height:52px}
+.r2f-logo svg{width:52px;height:52px;fill:none;stroke:none}
+.r2f-shutter{position:absolute;left:172px;top:8px;width:78px;height:78px;box-sizing:border-box;border:solid 4px var(--c-r2f-app);border-radius:50%;background:var(--c-r2f-app);box-shadow:inset 0 0 0 4px var(--c-white);display:flex;align-items:center;justify-content:center;color:var(--c-white)}
+.r2f-shutter svg{width:38px;height:38px;stroke-width:2.2}
+.r2f-mic{position:absolute;left:290px;top:30px;width:34px;height:34px;color:var(--c-r2f-app)}
+.r2f-mic svg{width:34px;height:34px}
+.quiz-body.is-side .quiz-audio-opts{position:absolute;left:560px;top:180px;width:1295px;height:420px}
+.quiz-body.is-side .quiz-char-btns{position:absolute;left:560px;bottom:20px;width:1295px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var P = '../gwa/05/img/';
+var S = '../gwa/05/sound/';
+var IC = {
+  menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v6"/><circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none"/></svg>',
+  ai: '<svg viewBox="0 0 24 24"><circle cx="12" cy="4.8" r="2.3"/><circle cx="5.2" cy="17.6" r="2.3"/><circle cx="18.8" cy="17.6" r="2.3"/><path d="M12 7.1v5M12 12.1l-5.1 3.7M12 12.1l5.1 3.7"/></svg>',
+  tt: '<svg viewBox="0 0 24 24"><text x="2.2" y="19" font-size="19" font-weight="800" font-style="italic" font-family="Arial, sans-serif" fill="currentColor" stroke="none">T</text><text x="13.6" y="19" font-size="12" font-weight="800" font-style="italic" font-family="Arial, sans-serif" fill="currentColor" stroke="none">t</text></svg>',
+  face: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12.6" r="8.6"/><path d="M5.2 9.6C8 9.2 10.6 7.6 12 4.6c.8 2.3 3.6 4.4 6.8 5"/><path d="M9.3 13.4h.01M14.7 13.4h.01" stroke-width="2.4"/><path d="M10 16.4c1.2 1 2.8 1 4 0"/></svg>',
+  logo: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="var(--c-r2f-app)"/><path d="M24 2a22 22 0 000 44z" fill="var(--c-r2f-gold)"/><path d="M28 10c8 1 12 6 12 12 0 3-1.6 5-3.4 6.2V33c0 3-3 5-6.6 5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg>'
+};
+function slvHtml(idx, emoji) {
+  return '<div class="phone-status is-dark">1:27</div>' +
+    '<div class="r2f-top">' + IC.menu + IC.info + '</div>' +
+    '<div class="r2f-cam"><div class="r2f-photo"><img src="' + P + 'p13_photo_' + idx + '.jpg" alt="" onerror="this.replaceWith(document.createTextNode(\'' + emoji + '\'))"></div></div>' +
+    '<div class="r2f-tabs"><span class="r2f-tab is-on">' + IC.ai + 'AI 모드</span><span class="r2f-tab">' + IC.tt + '문자 인식</span><span class="r2f-tab">' + IC.face + '얼굴 인식</span></div>' +
+    '<div class="r2f-ctrl"><span class="r2f-logo">' + IC.logo + '</span><span class="r2f-shutter">' + IC.ai + '</span><span class="r2f-mic">' + IC.mic + '</span></div>' +
+    '<div class="phone-nav"></div>';
+}
+function chars(n) {
+  var list = [];
+  for (var i = 1; i <= n; i++) list.push({ base: P + 'p12_char_' + i + '.png', over: P + 'p12_char_' + i + '_over.png' });
+  return list;
+}
+var R = [
+  { emoji: '🍎', opts: ['책상 위에 빨간색 사과가 있습니다', '동그란 모양의 과일입니다', '싱싱한 사과 2개가 놓여 있습니다'], wrong: 2, snd: [S + 'p12_q1_1.mp3', S + 'p12_q1_2.mp3', S + 'p12_q1_3.mp3'] },
+  { emoji: '🍌', opts: ['노란 바나나 3개가 송이로 묶여 있습니다', '선명한 노란색의 바나나입니다', '바나나 표면에 검은 반점이 보입니다'], wrong: 0, snd: [S + 'p12_q2_1.mp3', S + 'p12_q2_2.mp3', S + 'p12_q2_3.mp3'] },
+  { emoji: '📕', opts: ['선명하고 또렷한 글자 이미지 입니다', '교과서 표지에 글자가 인쇄 되어 있습니다', '‘내일의 날씨’ 라는 글자로 분석 됩니다'], wrong: 2, snd: [S + 'p12_q3_1.mp3', S + 'p12_q3_2.mp3', S + 'p12_q3_3.mp3'] },
+  { emoji: '😄', opts: ['입을 벌리고 환하게 웃고 있는 얼굴입니다', '화가 나서 눈살을 잔뜩 찌푸리고 있습니다', '단정하게 머리를 빗은 학생 입니다', '10대 학생의 얼굴로 분석 됩니다'], wrong: 1, snd: [S + 'p12_q4_1.mp3', S + 'p12_q4_2.mp3', S + 'p12_q4_3.mp3', S + 'p12_q4_4.mp3'] },
+  { emoji: '🚌', opts: ['파란색 버스입니다', '커다란 바퀴가 달린 이동수단 입니다', '아스팔트 도로 위를 지나가고 있습니다', '노란색 꼬마 유치원 버스가 달리고 있습니다'], wrong: 3, snd: [S + 'p12_q5_1.mp3', S + 'p12_q5_2.mp3', S + 'p12_q5_3.mp3', S + 'p12_q5_4.mp3'] }
+];
+window.PAGE = {
+  type: 'quiz',
+  subject: 'gwa',
+  title: '카메라와 이미지 인식 퀴즈!',
+  bg: P + 'p12_bg.jpg',
+  askPill: true,
+  side: 'phone',
+  questions: R.map(function (r, idx) {
+    return {
+      stage: '문제 ' + (idx + 1),
+      ask: '잘못된 분석 1개를 골라 주세요.',
+      phone: { cam: true, cls: 'r2f-phone', screenCls: 'r2f-app', html: slvHtml(idx + 1, r.emoji) },
+      choices: r.opts,
+      sounds: r.snd,
+      charBtns: chars(r.opts.length),
+      answer: r.wrong
+    };
+  }),
+  next: 'tokens.html'
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/templates/quiz.js"></script>
+</body>
+</html>

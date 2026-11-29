@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팝업·모달 견본</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<style>
+.pop-demo{position:absolute;inset:0;padding:80px 100px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-content:center}
+.pop-demo .card-btn{width:100%;min-width:0;height:110px;padding:0 24px;font-size:var(--fs-44)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'popupDemo',
+  subject: 'sa',
+  title: '팝업·모달 견본',
+  noNext: true
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script>
+Templates.popupDemo = function (page, main, core) {
+  var box = core.el('div', 'pop-demo');
+  main.appendChild(box);
+  var active = null;
+  function open(opts) {
+    if (active) active.hide();
+    active = core.popup(Object.assign({ parent: main }, opts));
+    active.show();
+  }
+  var cases = [
+    { label: '1. 정답 (사회)', opts: { kind: 'correct', subject: 'sa', text: '정답이에요!' } },
+    { label: '2. 정답 (과학)', opts: { kind: 'correct', subject: 'gwa', text: '정답이에요!' } },
+    { label: '3. 정답 + 보조 문구', opts: { kind: 'correct', subject: 'sa', text: 'GOOD!', sub: '안전한 기사예요' } },
+    { label: '4. 오답 (한 줄)', opts: { kind: 'wrong', text: '문장을 다시 한 번 잘 읽어봐요.' } },
+    { label: '5. 오답 (긴 문구 자동 60)', opts: { kind: 'wrong', text: '이미지와 프롬프트를 다시 한 번 비교해보세요.' } },
+    { label: '6. 오답 (힌트)', opts: { kind: 'wrong', hint: '힌트', text: '문장을 다시 한 번 잘 읽어봐요.' } },
+    { label: '7. 오답 설명 모달', opts: { kind: 'finish', avatar: '../resources/img/common/avatar_incorrect.png', sub: '이 상황에서는 어떤 표지판이 필요할까요?<br>다시 한번 생각해보세요.', buttons: [{ label: '확인' }] } },
+    { label: '8. 완료 카드 (제목+본문)', opts: { kind: 'card', title: '정보 분석 완료!', text: '각각의 음식 하나하나를 데이터 조각으로 볼 수 있고, 이런 음식들이 담긴 접시를 여러 데이터 조각이 담긴 ‘빅데이터’라고 볼 수 있어요.', buttons: [{ label: '→', cls: 'is-arrow' }] } },
+    { label: '9. 완료 카드 (본문만)', opts: { kind: 'card', text: '우리가 살아가는 지역 사회 안의 다양한 장소들을 확인하고, 그곳에서 무슨 일을 할 수 있는지 알아보았어요!', buttons: [{ label: '다음' }] } },
+    { label: '10. 완료 카드 (단계형)', opts: { kind: 'card', title: '과일 수집 완료!', text: '이렇게 필요한 것을 모으는 것을 ‘수집’이라고 해요.', buttons: [{ label: '→', cls: 'is-arrow', onClick: function (p) { p.set({ title: '', text: '이제 수집한 과일들을 가지고 종류별로 분류하러 가볼까요?', buttons: [{ label: '시작하기' }] }); } }] } },
+    { label: '11. 알약형 완료', opts: { kind: 'finish', subject: 'sa', text: '좋아요!', sub: '친구의 감정을 살펴보고 알맞은 표현을 선택했어요!', buttons: [{ label: '다음' }] } },
+    { label: '12. 짧은 안내 (버튼 없음)', opts: { kind: 'finish', avatar: '../resources/img/common/avatar_quiz.png', text: '이모지를 눌러 스스로를 칭찬해봐요.', small: true } }
+  ];
+  cases.forEach(function (c, idx) {
+    var b = core.cardBtn(c.label, '', function () { open(c.opts); }, { parent: box, data: { idx: String(idx) } });
+    b.id = 'popBtn' + idx;
+  });
+  main.addEventListener('click', function (e) {
+    if (active && e.target === active.el) active.hide();
+  });
+};
+</script>
+</body>
+</html>

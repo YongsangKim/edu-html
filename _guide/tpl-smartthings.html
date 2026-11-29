@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스마트홈 앱으로 AI자동화 만들기</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/apps/smartthings.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.st-scene{position:absolute;left:1240px;top:40px;width:650px;height:880px;box-sizing:border-box;border:solid 6px var(--c-purple);border-radius:36px;background:var(--c-gray-1) center/cover no-repeat;overflow:hidden}
+.st-scene[data-scene="t1"]{background-image:url('../gwa/08/img/p10_scene_t1.jpg')}
+.st-scene[data-scene="t1_on"]{background-image:url('../gwa/08/img/p10_scene_t1_on.jpg')}
+.st-scene[data-scene="t2"]{background-image:url('../gwa/08/img/p10_scene_t2.jpg')}
+.st-scene[data-scene="t2_on"]{background-image:url('../gwa/08/img/p10_scene_t2_on.jpg')}
+.st-scene[data-scene="t3"]{background-image:url('../gwa/08/img/p10_scene_t3.jpg')}
+.st-scene[data-scene="t3_on"]{background-image:url('../gwa/08/img/p10_scene_t3_on.jpg')}
+.st-scene[data-scene="final"]{left:1316px;width:498px;background-image:url('../gwa/08/img/p10_scene_t4.jpg');background-size:contain}
+.st-window{position:absolute;left:240px;top:10px;width:180px;height:350px;box-sizing:border-box;border:dashed 6px var(--c-card-yellow-2);border-radius:16px;background:rgba(255,255,255,.4);cursor:pointer;font-family:var(--ff-title);font-size:var(--fs-4);color:var(--c-ink)}
+.st-window.is-off{display:none}
+.st-modal-btn{align-self:flex-end}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'steps',
+  subject: 'gwa',
+  title: '스마트홈 앱으로 AI자동화 만들기',
+  next: '../gwa/08/page11.html',
+  phone: {
+    app: 'smartthings',
+    dark: true,
+    iconBase: '../gwa/08/img/p10_icon_',
+    items: {
+      cctv: { icon: 'cctv', name: '현관 CCTV', sub: '낯선 사람 감지' },
+      alert: { icon: 'alert', name: '스마트폰으로 알림 보내기', sub: '낯선 움직임 감지!' },
+      temp: { icon: 'temp', name: '온습도 센서', sub: '30°C 이상' },
+      aircon: { icon: 'aircon', name: '스마트 에어컨', sub: '전원 켜기' },
+      fan: { icon: 'fan', name: '스마트 선풍기', sub: '전원 켜기' },
+      dust: { icon: 'dust', name: '미세먼지 센서', sub: '나쁨' },
+      window: { icon: 'window', name: '창문 센서', sub: '닫힘' },
+      purifier: { icon: 'purifier', name: '스마트 공기청정기', sub: '전원 켜기' }
+    },
+    routines: {
+      cctv: { icon: 'cctv', name: '현관 CCTV 감지', sub: '1조건 1작동' },
+      temp: { icon: 'temp', name: '온도 30도 이상', sub: '1조건 2작동' },
+      pure: { icon: 'purifier', name: '정화 모드', sub: '2조건 1작동' }
+    }
+  },
+  guide: {
+    bubble: { x: 70, bottom: 580, w: 560, tailX: 200 },
+    char: { x: 20, bottom: 20, w: 520 }
+  },
+  finger: { beside: false },
+  fx: { add: 0.5, save: 0.5, on: 0.5, done: 0.5 },
+  nextPos: { x: 450, y: 800, w: 230 },
+  state: {},
+  steps: [
+    { say: '‘동작추가’ 를 클릭하세요.', pose: 'main', size: 'small', scene: 't1', view: { type: 'routine', conds: ['cctv'], acts: [] }, hit: 'add' },
+    { say: '‘저장’을 눌러 루틴을 저장하세요.', pose: 'wink_point', size: 'small', scene: 't1', view: { type: 'routine', conds: ['cctv'], acts: ['alert'] }, hit: 'save' },
+    { say: '1조건 1작동 성공!<br>CCTV에 낯선 물체가 다가오니<br>경보 알람이 울려요.', pose: 'main', size: 'small', scene: 't1_on', view: { type: 'list', rows: [['cctv', true]], alert: true },
+      modal: '이번에는 하나의 조건으로 두 가지 스마트 가전을 동시에 작동시킬 거에요. 집 안 온도가 30도 이상이 되면 스마트 에어컨과 스마트 선풍기가 함께 켜지도록 자동화 루틴을 만들어 보세요.' },
+    { say: '‘동작추가’ 를 클릭하세요.', pose: 'wink_walk', size: 'small', scene: 't2', view: { type: 'routine', conds: ['temp'], acts: [] }, hit: 'add' },
+    { say: '스마트 선풍기도 추가해서<br>두 기기가 함께 작동하도록<br>설정해요. ‘동작추가’ 를 클릭하세요.', pose: 'wink_point2', size: 'small', scene: 't2', view: { type: 'routine', conds: ['temp'], acts: ['aircon'] }, hit: 'add' },
+    { say: '‘동작 켜기’를 선택 후<br>‘완료’ 를 클릭하세요.', pose: 'wink_present', size: 'small', scene: 't2', view: { type: 'device', key: 'fan' }, hit: 'on' },
+    { say: '‘저장’을 눌러 루틴을 저장하세요.', pose: 'wink_point', size: 'small', scene: 't2', view: { type: 'routine', conds: ['temp'], acts: ['aircon', 'fan'] }, hit: 'save' },
+    { say: '1조건 2작동 성공!<br>온습도 센서가 30도를 감지하니<br>에어컨과 선풍기가 동시에 작동해요.', pose: 'main', size: 'small', scene: 't2_on', view: { type: 'list', rows: [['cctv', true], ['temp', true]] },
+      modal: '이번에는 두 가지 조건을 모두 확인해야 해요. 미세먼지 수치가 ‘나쁨’ 이고 창문이 닫혀 있을 때 스마트 공기청정기가 작동하도록 자동화 루틴을 만들어 보세요.' },
+    { say: '‘동작추가’를 클릭하세요.', pose: 'wink_point3', size: 'small', scene: 't3', view: { type: 'routine', conds: ['dust', 'window'], acts: [], and: true }, hit: 'add' },
+    { say: '‘동작 켜기’를 선택 후<br>‘완료’ 를 클릭하세요.', pose: 'wink_present', size: 'small', scene: 't3', view: { type: 'device', key: 'purifier' }, hit: 'on' },
+    { say: '‘저장’을 눌러 루틴을 저장하세요.', pose: 'wink_point', size: 'small', scene: 't3', view: { type: 'routine', conds: ['dust', 'window'], acts: ['purifier'], and: true }, hit: 'save' },
+    { say: '미세먼지 수치가 ‘나쁨’ 이어도<br>현재 창문이 열려 있어서<br>공기청정기가 작동을 하지 않아요.', pose: 'main', size: 'small', scene: 't3', view: { type: 'list', rows: [['cctv', true], ['temp', true], ['pure', false, true]] }, next: 'button' },
+    { say: '정화제어에서 조건을 설정한대로<br>창문을 닫아볼까요?<br>창문을 클릭해보세요.', pose: 'main_point', size: 'small', scene: 't3', view: { type: 'list', rows: [['cctv', true], ['temp', true], ['pure', false, true]] }, window: true },
+    { say: '2조건 1작동 성공!<br>미세먼지가 ‘나쁨’이고<br>창문이 닫혀 있을 때 공기청정기가 작동해요.', pose: 'smile_point', size: 'small', scene: 't3_on', view: { type: 'list', rows: [['cctv', true], ['temp', true], ['pure', true]] }, auto: 3000 },
+    { say: 'AI허브는 하나의 신호로 여러 가전을 동시에 움직일 수도 있고, 여러 센서의 조건이 모두 맞아떨어지는지 복합적으로 판단해서 작동할 수도 있어요.', pose: 'smile_present', size: 'tiny', scene: 'final', view: { type: 'list', rows: [['cctv', true], ['temp', true], ['pure', true]], done: true },
+      modal: '이제 센서, AI 허브, 스마트 가전이 어떻게 연결되어 작동하는지 퀴즈로 점검해 볼까요?', last: true }
+  ],
+  fg: { add: [20, 0], save: [20, 0], on: [20, 0], done: [20, 0], window: [0, 0] },
+  hot: { add: [0, 0, 0, 0], save: [0, 0, 0, 0], on: [0, 0, 0, 0], done: [0, 0, 0, 0], window: [0, 0, 0, 0] },
+  hooks: (function () {
+    var sceneEl, winEl, modalEl, modalText, modalBtn;
+    var isLast = false;
+
+    function openModal(text, last, c) {
+      isLast = !!last;
+      modalText.textContent = text;
+      modalEl.classList.remove('is-off');
+    }
+
+    return {
+      init: function (c) {
+        sceneEl = c.core.el('div', 'st-scene');
+        winEl = c.core.el('button', 'st-window is-off', '창문');
+        winEl.type = 'button';
+        winEl.addEventListener('click', function () {
+          c.core.playClick();
+          c.core.clearFingers();
+          winEl.classList.add('is-off');
+          c.advance();
+        });
+        sceneEl.appendChild(winEl);
+        c.main.appendChild(sceneEl);
+
+        modalEl = c.core.el('div', 'avatar-popup is-off');
+        var panel = c.core.el('div', 'avatar-popup-panel');
+        var avatar = c.core.el('div', 'avatar-popup-avatar');
+        avatar.appendChild(c.core.picture(c.core.legacy + 'img/common/avatar_finish.png'));
+        var body = c.core.el('div', 'avatar-popup-body');
+        modalText = c.core.el('p', 'avatar-popup-text is-small');
+        modalBtn = c.core.el('button', 'card-btn is-popup st-modal-btn', '확인');
+        modalBtn.type = 'button';
+        modalBtn.addEventListener('click', function () {
+          if (isLast) {
+            c.core.go(c.page.next);
+            return;
+          }
+          c.core.playClick();
+          modalEl.classList.add('is-off');
+          c.advance();
+        });
+        body.appendChild(modalText);
+        body.appendChild(modalBtn);
+        panel.appendChild(avatar);
+        panel.appendChild(body);
+        modalEl.appendChild(panel);
+        c.main.appendChild(modalEl);
+      },
+      onEnter: function (step, c) {
+        modalEl.classList.add('is-off');
+        sceneEl.dataset.scene = step.scene || '';
+        winEl.classList.toggle('is-off', !step.window);
+        if (step.window) {
+          c.core.finger(winEl, { dx: c.page.fg.window[0], dy: c.page.fg.window[1], pulse: true, key: 'window', beside: false });
+        }
+        if (step.auto && !c.core.editMode) {
+          c.core.play('correct');
+        }
+        if (step.modal && !c.core.editMode) {
+          c.core.play('correct');
+          c.later(function () { openModal(step.modal, step.last, c); }, 3000);
+        }
+      },
+      onHit: function (key, c) {
+        if (key === 'on') {
+          c.core.playClick();
+          var btn = c.frame.querySelector('[data-hit="on"]');
+          if (btn) btn.classList.add('is-on');
+          c.arm('done');
+          return true;
+        }
+        return false;
+      }
+    };
+  })()
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/apps/smartthings.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

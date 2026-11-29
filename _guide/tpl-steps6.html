@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>단계형 실습 템플릿 견본 6</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/apps/canva.css">
+<link rel="stylesheet" href="../resources/css/apps/canva-card.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+@font-face{font-family:'KCC-DodamDodam';src:url('../resources/fonts/KCC-DodamDodam.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'KCC-MurukMuruk';src:url('../resources/fonts/KCC-MurukMuruk.woff2') format('woff2');font-display:swap}
+.steps-type{padding:0 16px;font-size:var(--fs-44);line-height:1.2;letter-spacing:-0.05em}
+.steps-cheer{display:block;margin-bottom:6px;font-size:var(--fs-52);line-height:1.1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = (function () {
+  var IMG = '../sa/03/img/';
+  return {
+    type: 'steps',
+    subject: 'sa',
+    title: '마음 카드 디자이너 미션',
+    next: '../sa/03/page08.html',
+    warnAvatar: 'avatar_quiz',
+    swipe: { x: 1120 },
+    phone: {
+      app: 'canvaCard',
+      types: {
+        comfort: { name: '위로', friend: '속상한 친구에게 보내는', text: '힘내. 괜찮을 거야!', illust: IMG + 'p07_illust_comfort.png' },
+        congrats: { name: '축하', friend: '상을 받은 친구에게 보내는', text: '정말 축하해!', illust: IMG + 'p07_illust_congrats.png' },
+        sorry: { name: '사과', friend: '마음이 상한 친구에게 보내는', text: '미안해. 다음부터 조심할게.', illust: IMG + 'p07_illust_sorry.png' }
+      },
+      colors: [
+        { name: '무지개', bg: 'conic-gradient(red,orange,yellow,green,blue,purple,red)', off: true },
+        { name: '색없음', bg: 'linear-gradient(135deg,#fff 45%,#e8203a 45% 55%,#fff 55%)', off: true },
+        { name: '분홍색', value: '#ffc9dc', ink: '#1b1738' },
+        { name: '노란색', value: '#fff1a8', ink: '#1b1738' },
+        { name: '흰색', value: '#ffffff', ink: '#1b1738' },
+        { name: '녹색', value: '#2e8b57', ink: '#ffffff' },
+        { name: '남색', value: '#1f2a6b', ink: '#ffffff' }
+      ],
+      fonts: [
+        { name: 'KCC도담도담체', family: "'KCC-DodamDodam','Cafe24 Ssurround'" },
+        { name: 'KCC무럭무럭체', family: "'KCC-MurukMuruk','Pretendard'" }
+      ],
+      oops: '앗, 다른 곳을 선택했어요!<br>안내된 부분을 선택해주세요.'
+    },
+    finger: { maxTop: 850 },
+    state: {},
+    btns: {
+      comfort: { label: '속상한 친구에게<br>보내는 위로 카드', x: 1277, y: 137.7, w: 547, h: 185, cls: 'steps-type' },
+      congrats: { label: '상을 받은 친구에게<br>보내는 축하 카드', x: 1277, y: 372, w: 547, h: 185, cls: 'steps-type' },
+      sorry: { label: '마음이 상한 친구에게<br>보내는 사과 카드', x: 1277, y: 606.3, w: 547, h: 185, cls: 'steps-type' }
+    },
+    steps: [
+      { say: '친구에게 어떤 마음을 전달해볼까요?', pose: 'wink_present', btn: ['comfort', 'congrats', 'sorry'], set: { type: 'comfort', friend: '속상한 친구에게 보내는', tname: '위로' } },
+      { say: '먼저, 배경색을 설정해봐요. 배경 부분을 클릭해요.', pose: 'main', hit: 'card' },
+      { say: '색상을 클릭해요.', pose: 'wink_point4', bar: 'bg', hit: 'color' },
+      { say: '{friend} {tname} 카드라면 어떤 색이 좋을까요? 원하는 색을 아래에서 골라봐요.', size: 'medium long', pose: 'main', bar: 'bg', on: 'color', sub: 'palette', next: 'after' },
+      { say: '글자도 바꿔볼까요? 글자 부분을 클릭해요.', pose: 'wink_point3', hit: 'text' },
+      { say: '아래의 글꼴 버튼을 클릭해요.', pose: 'wink_point4', picked: true, bar: 'text', hit: 'font' },
+      { say: '{tname} 카드에 어울리는 글씨체는 무엇일까요?', pose: 'main', picked: true, bar: 'text', on: 'font', sub: 'fonts', next: 'after' },
+      { say: '이번에는 전하고 싶은 마음이 잘 보이도록 글자 크기를 조절해봐요. 글꼴 크기 버튼을 클릭해요.', size: 'medium long', pose: 'wink_point4', picked: true, bar: 'text', hit: 'size' },
+      { say: '게이지를 좌우로 움직이거나 오른쪽의 - +버튼을 눌러 글씨 크기를 바꿀 수 있어요.', size: 'medium long', pose: 'main', picked: true, bar: 'text', on: 'size', sub: 'size', next: 'button' },
+      { say: '마지막으로, {tname} 카드에 어울리게 글자를 꾸며봐요. 도구창을 왼쪽으로 슬라이드해요.', size: 'medium long', pose: 'wink_present', picked: true, bar: 'text', swipe: true },
+      { say: '형식 버튼을 클릭해요.', pose: 'wink_point4', picked: true, bar: 'text', page2: true, hit: 'fmt' },
+      { say: '굵게, 기울임, 밑줄 버튼을 눌러 효과를 넣을 수 있어요. 원하는 효과의 버튼을 클릭해요.', size: 'medium long', pose: 'wink_present', picked: true, format: true, next: 'after' },
+      { say: '<span><span class="steps-cheer">멋져요!</span>이 기능들을 활용하면 친구의 눈에 잘 띄는 예쁜 카드를 만들 수 있어요.</span>', html: true, size: 'large long', pose: 'wink_jump', next: 'button', href: '../sa/03/page08.html' }
+    ],
+    fg: { card: [150, -130], color: [0, 0], text: [120, -30], font: [0, 0], size: [0, 0], fmt: [0, 0] },
+    hot: { card: [0, 0, 0, 0], color: [0, 0, 0, 0], text: [0, 0, 0, 0], font: [0, 0, 0, 0], size: [0, 0, 0, 0], fmt: [0, 0, 0, 0] },
+    hooks: {
+      init: function (c) {
+        var refs = c.app.refs;
+        var sx = null;
+        if (document.fonts && document.fonts.load) {
+          document.fonts.load("40px 'KCC-DodamDodam'");
+          document.fonts.load("40px 'KCC-MurukMuruk'");
+        }
+        c.frame.addEventListener('click', function (e) {
+          if (c.core.editMode) return;
+          var keys = [];
+          for (var n = e.target; n && n !== c.frame; n = n.parentElement) if (n.dataset && n.dataset.hit) keys.push(n.dataset.hit);
+          var wrong = c.step.hit ? keys.indexOf(c.step.hit) < 0 : !!e.target.closest('.cvc-tool');
+          if (wrong) {
+            e.stopPropagation();
+            c.warn(c.page.phone.oops, { html: true });
+          }
+        }, true);
+        refs.bar.addEventListener('pointerdown', function (e) { if (c.step.swipe) sx = e.clientX; });
+        refs.bar.addEventListener('pointerup', function (e) {
+          if (sx === null || !c.step.swipe) return;
+          var moved = Math.abs(e.clientX - sx);
+          sx = null;
+          if (moved < 30 || c.core.editMode) return;
+          c.main.querySelector('.steps-swipe').classList.add('is-off');
+          refs.bar.classList.add('is-page2');
+          var ok = c.alive();
+          setTimeout(function () { if (ok()) c.advance(); }, 350);
+        });
+      },
+      onEnter: function (step, c) {
+        Object.keys(c.btns).forEach(function (k) { c.btns[k].classList.remove('is-selected'); });
+      },
+      onBtn: function (key, c) {
+        var t = c.page.phone.types[key];
+        if (!t) return false;
+        c.state.type = key;
+        c.state.friend = t.friend;
+        c.state.tname = t.name;
+        c.btns[key].classList.add('is-selected');
+        if (!c.core.editMode) {
+          var ok = c.alive();
+          setTimeout(function () { if (ok()) c.advance(); }, 500);
+        }
+        return true;
+      }
+    }
+  };
+})();
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/apps/canva-card.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

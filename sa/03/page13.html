@@ -1,272 +1,281 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>마음 배달 작전</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        main{overflow:hidden}
-
-        .p12-panel{position:absolute;left:513px;top:40px;width:1349px;height:888px;box-sizing:border-box;background:#266cc8;border:solid 4px var(--c-ink);border-radius:20px}
-        .p12-field{position:absolute;left:545px;top:158px;width:1285px;height:675px;background:#def4ff;border-radius:6px}
-        .p12-gauge{left:600px;top:64px;width:1225px;height:70px;--gi-x:-125px;--gi-y:-66px;--ge-r:-97px;--ge-t:-55px}
-        .p12-gauge .gauge-fill{transition:width .4s}
-        .p12-gauge-heart{position:absolute;left:0;top:50%;width:120px;height:auto;margin:-52px 0 0 -60px;z-index:2;transition:left .4s;pointer-events:none}
-
-        .p12-student{position:absolute;left:43px;top:35px;width:447px;height:893px;box-sizing:border-box;border:solid 5px var(--c-purple);border-radius:16px;padding-top:285px;background:var(--c-pale) center bottom / cover no-repeat;background-origin:content-box;background-clip:padding-box}
-        .p12-bubble{left:43px;top:35px;bottom:auto;width:447px;height:290px;margin:0;padding:10px 12px;border-radius:16px;font-size:46px;line-height:1.2;z-index:5}
-        .p12-bubble::before{left:auto;right:45px}
-
-        #p12Cards{position:absolute;inset:0;clip-path:inset(158px 90px 127px 545px);pointer-events:none}
-        .p12-card{position:absolute;top:0;left:0;width:395px;height:162px;box-sizing:border-box;padding:0 24px;display:flex;align-items:center;justify-content:center;text-align:center;border:solid 4px #2a6ecf;border-radius:16px;background:var(--c-white);box-shadow:0 8px 14px rgba(27,23,56,.16);
-          font-family:'Cafe24 Ssurround';font-size:36px;line-height:1.25;color:var(--c-indigo);letter-spacing:-0.05em;word-break:keep-all;will-change:transform;z-index:6;pointer-events:none}
-        .p12-basket{position:absolute;left:1033px;top:607px;width:472px;height:324px;z-index:7;touch-action:none;cursor:grab}
-        .p12-basket-bowl{position:absolute;left:0;top:0;width:377px;height:324px;background:left top / contain no-repeat}
-        .p12-basket-bowl.no-img{height:103px;box-sizing:border-box;border:solid 6px var(--c-purple);border-radius:14px 14px 84px 84px;background:var(--c-sky)}
-        .p12-heart-bubble{position:absolute;left:287px;top:48px;width:185px;height:115px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:solid 4px var(--c-purple);border-radius:14px;background:var(--c-white);box-shadow:0 6px 10px rgba(27,23,56,.12)}
-        .p12-heart-bubble:after{content:'';position:absolute;left:13px;bottom:-29px;width:33px;height:29px;background:var(--c-purple);clip-path:polygon(0 0,100% 0,0 100%)}
-        .p12-heart-bubble:before{content:'';position:absolute;left:18px;bottom:-19px;width:20px;height:20px;background:var(--c-white);clip-path:polygon(0 0,100% 0,0 100%);z-index:1}
-        .p12-heart{font-size:80px;line-height:1;color:#ff8fb1;transition:transform .2s}
-        .p12-heart.is-good{color:#ff4f8b;transform:scale(1.2)}
-        .p12-heart.is-bad{transform:scale(1.05) rotate(-8deg);opacity:.85}
-
-        .p12-banner{position:absolute;left:545px;top:385px;width:1285px;margin:0;text-align:center;z-index:20}
-        .p12-banner span{display:inline-block;min-width:655px;box-sizing:border-box;padding:14px 60px;border:solid 9px #e4f4ff;border-radius:80px;background:#043f9b;font-family:'Cafe24 Ssurround';font-size:76px;color:var(--c-white);letter-spacing:-0.03em}
-
-        #p12Retry{z-index:120}
-        .p12 .is-off{display:none}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마음 배달 작전</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/gauge.css">
+<link rel="stylesheet" href="../../resources/css/parts/character.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<style>
+main{overflow:hidden}
+.is-disabled{opacity:.4;pointer-events:none}
+.card-btn.is-selected{color:var(--c-orchid);border:solid 3px var(--c-btn-bg);box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line);text-shadow:0 0 6px #ecbeff,0 0 6px #ecbeff;translate:0 8px}
+.card-btn.is-purple{box-shadow:0 10px 0 0 var(--c-btn-shade),0 10px 0 10px #6b03d6;color:var(--c-purple)}
+.card-btn.is-purple.is-short{letter-spacing:0.2em;padding-left:60px}
+.card-btn.is-purple:not(:disabled):not(.is-disabled):active{translate:0 8px;box-shadow:0 2px 0 0 var(--c-btn-shade),0 2px 0 10px #6b03d6}
+.ask-pill.is-medium{font-size:var(--fs-60);line-height:1.2}
+.p12-panel{position:absolute;left:513px;top:40px;width:1349px;height:888px;box-sizing:border-box;background:var(--c-primary);border:solid 4px var(--c-ink);border-radius:20px}
+.p12-field{position:absolute;left:545px;top:158px;width:1285px;height:675px;background:var(--c-bg-soft);border-radius:6px}
+.p12-gauge{left:600px;top:64px;width:1225px;height:70px;--gi-x:-125px;--gi-y:-66px;--ge-r:-97px;--ge-t:-55px}
+.p12-gauge .gauge-fill{transition:width .4s}
+.p12-gauge-heart{position:absolute;left:0;top:50%;width:120px;height:auto;margin:-52px 0 0 -60px;z-index:2;transition:left .4s;pointer-events:none}
+.p12-student{position:absolute;left:43px;top:35px;width:447px;height:893px;box-sizing:border-box;border:solid 5px var(--c-purple);border-radius:var(--sp-2);padding-top:285px;background:var(--c-bg-soft) center bottom / cover no-repeat;background-origin:content-box;background-clip:padding-box}
+.p12-bubble{left:43px;top:35px;bottom:auto;width:447px;height:290px;margin:0;padding:10px 12px;border-radius:var(--sp-2);font-size:var(--fs-48);line-height:1.2;z-index:5}
+.p12-bubble::before{left:auto;right:45px}
+#p12Cards{position:absolute;inset:0;clip-path:inset(158px 90px 127px 545px);pointer-events:none}
+.p12-card{position:absolute;top:0;left:0;width:395px;height:162px;box-sizing:border-box;padding:0 24px;display:flex;align-items:center;justify-content:center;text-align:center;border:solid 4px #2a6ecf;border-radius:var(--sp-2);background:var(--c-white);box-shadow:0 8px 14px rgba(27,23,56,.16);
+  font-family:var(--ff-title);font-size:var(--fs-36);line-height:1.25;color:var(--c-indigo);letter-spacing:-0.05em;word-break:keep-all;will-change:transform;z-index:6;pointer-events:none}
+.p12-basket{position:absolute;left:1033px;top:607px;width:472px;height:324px;z-index:7;touch-action:none;cursor:grab}
+.p12-basket-bowl{position:absolute;left:0;top:0;width:377px;height:324px;background:left top / contain no-repeat}
+.p12-basket-bowl.no-img{height:103px;box-sizing:border-box;border:solid 6px var(--c-purple);border-radius:14px 14px 84px 84px;background:var(--c-sky)}
+.p12-heart-bubble{position:absolute;left:287px;top:48px;width:185px;height:115px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:solid 4px var(--c-purple);border-radius:14px;background:var(--c-white);box-shadow:0 6px 10px rgba(27,23,56,.12)}
+.p12-heart-bubble:after{content:'';position:absolute;left:13px;bottom:-29px;width:33px;height:29px;background:var(--c-purple);clip-path:polygon(0 0,100% 0,0 100%)}
+.p12-heart-bubble:before{content:'';position:absolute;left:18px;bottom:-19px;width:20px;height:20px;background:var(--c-white);clip-path:polygon(0 0,100% 0,0 100%);z-index:1}
+.p12-heart{font-size:var(--fs-80);line-height:1;color:#ff8fb1;transition:transform .2s}
+.p12-heart.is-good{color:var(--c-pulse);transform:scale(1.2)}
+.p12-heart.is-bad{transform:scale(1.05) rotate(-8deg);opacity:.85}
+.p12-banner{position:absolute;left:545px;top:385px;width:1285px;margin:0;text-align:center;z-index:20}
+.p12-banner span{display:inline-block;min-width:655px;box-sizing:border-box;padding:14px 60px;border:solid 9px #e4f4ff;border-radius:80px;background:#043f9b;font-family:var(--ff-title);font-size:var(--fs-76);color:var(--c-white);letter-spacing:-0.03em}
+.p12 .is-off{display:none}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default p12" id="p12Main">
-          <div class="p12-panel"></div>
-          <div class="p12-field"></div>
-          <div class="gauge is-thin is-robot p12-gauge"><div class="gauge-fill" id="p12Fill"></div><img class="p12-gauge-heart" id="p12GaugeHeart" src="img/p13_gauge_heart.png" alt="" onerror="this.remove()"></div>
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'sa', title: '마음 배달 작전', next: 'page14.html' };
+</script>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  main.classList.add('p12');
+  var ROUNDS = [
+    { say: '열심히 준비한 시험에서<br>생각보다 점수가<br>낮게 나왔어',
+      good: ['많이 속상했겠다.<br>정말 열심히 했잖아.', '다음에는 더 잘할 수<br>있을 거야. 힘내!', '열심히 준비한 거 알아.<br>너무 속상해하지 마!', '괜찮아 다음 시험에<br>다시 도전해보자!', '원하는 점수는 아니지만<br>끝까지 노력한 게 멋져!'],
+      bad: ['시험 잘 봤구나! 좋은<br>점수 받은 거 축하해!', '점수가 낮은 게 뭐 어때?<br>별일 아니잖아.', '그러게 공부를 더<br>열심히 했어야지.', '나는 시험 점수 잘 나왔어.<br>기분이 정말 좋아!', '시험은 이미 끝났으니까<br>이제 생각하지 마.'] },
+    { say: '열심히 노력해서<br>대회에서 상을 받았어!',
+      good: ['상 받은 거 정말 축하해!<br>열심히 노력했구나.', '그동안 열심히 연습했잖아.<br>정말 잘했어!', '좋은 결과가 나와서 기쁘겠다.<br>정말 축하해!', '끝까지 노력해서 상을 받았구나.<br>정말 멋지다!', '열심히 준비한 만큼 좋은<br>결과가 나왔네. 축하해!'],
+      bad: ['상을 못 받아서 속상하겠다.<br>다음에는 잘할 거야!', '상 하나 받은 게 뭐가 대단해?<br>별거 아니잖아.', '다음에는 더 열심히 해서<br>더 좋은 상을 받아야 해.', '나는 대회에서 상을<br>받지 못해서 속상해.', '그게 대단한 건가?<br>잘 모르겠어.'] },
+    { say: '내일은 내가 처음<br>발표하는 날이야.<br>너무 긴장돼!',
+      good: ['처음이라 긴장되겠다.<br>그래도 넌 잘할 수 있어!', '너무 걱정하지 마. 차분히<br>발표하면 괜찮을 거야.', '열심히 준비했잖아!<br>자신 있게 발표해 봐!', '긴장해도 괜찮아.<br>내가 옆에서 응원할게!', '조금 실수해도 괜찮아.<br>편하게 발표해 봐!'],
+      bad: ['발표를 정말 잘했구나!<br>멋진 발표였어.', '발표하는 게 뭐가 긴장돼?<br>하나도 어렵지 않잖아.', '사람들 앞에서 실수하면<br>정말 창피할 것 같아.', '나는 발표할 때<br>하나도 긴장하지 않아!', '긴장되면 그냥 발표하지<br>않는 게 좋을 것 같아.'] }
+  ];
+  var TOTAL_GOOD = 15;
+  var AREA = { left: 545, right: 1830, top: 158, catchY: 627 };
+  var FALL_SPEED = 95;
+  var SPAWN_GAP = 3200;
+  var BASKET_W = 377;
 
-          <div class="p12-student" id="p12Student"></div>
-          <p class="guide-bubble is-center p12-bubble" id="p12Bubble"></p>
+  main.appendChild(core.el('div', 'p12-panel'));
+  main.appendChild(core.el('div', 'p12-field'));
 
-          <div id="p12Cards"></div>
-          <div class="p12-basket" id="p12Basket">
-            <div class="p12-basket-bowl no-img" id="p12Bowl"></div>
-            <div class="p12-heart-bubble"><span class="p12-heart" id="p12Heart">&#9829;</span></div>
-          </div>
+  var gauge = core.el('div', 'gauge is-thin is-robot p12-gauge');
+  var fill = core.el('div', 'gauge-fill');
+  var gaugeHeart = core.el('img', 'p12-gauge-heart');
+  gaugeHeart.src = core.src('img/p13_gauge_heart.png');
+  gaugeHeart.alt = '';
+  gaugeHeart.onerror = function () { this.remove(); };
+  gauge.appendChild(fill);
+  gauge.appendChild(gaugeHeart);
+  main.appendChild(gauge);
 
-          <p class="p12-banner is-off" id="p12Banner"><span id="p12BannerText"></span></p>
+  var stu = core.el('div', 'p12-student');
+  var bubble = core.el('p', 'guide-bubble is-center p12-bubble');
+  main.appendChild(stu);
+  main.appendChild(bubble);
 
-          <div class="avatar-modal is-off" id="p12Retry">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text is-small">친구에게 힘이 되는 말을 모두 받지 못했어요.</p>
-                <button type="button" class="avatar-popup-next card-btn is-popup js-sfx" id="p12RetryBtn" data-sound="sound/click.mp3">다시 해보기</button>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+  var cardsBox = core.el('div');
+  cardsBox.id = 'p12Cards';
+  main.appendChild(cardsBox);
 
-  <script src="../../resources/js/header.js" data-title="마음 배달 작전" data-next="page14.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const ROUNDS = [
-      { say: '열심히 준비한 시험에서<br>생각보다 점수가<br>낮게 나왔어',
-        good: ['많이 속상했겠다.<br>정말 열심히 했잖아.', '다음에는 더 잘할 수<br>있을 거야. 힘내!', '열심히 준비한 거 알아.<br>너무 속상해하지 마!', '괜찮아 다음 시험에<br>다시 도전해보자!', '원하는 점수는 아니지만<br>끝까지 노력한 게 멋져!'],
-        bad: ['시험 잘 봤구나! 좋은<br>점수 받은 거 축하해!', '점수가 낮은 게 뭐 어때?<br>별일 아니잖아.', '그러게 공부를 더<br>열심히 했어야지.', '나는 시험 점수 잘 나왔어.<br>기분이 정말 좋아!', '시험은 이미 끝났으니까<br>이제 생각하지 마.'] },
-      { say: '열심히 노력해서<br>대회에서 상을 받았어!',
-        good: ['상 받은 거 정말 축하해!<br>열심히 노력했구나.', '그동안 열심히 연습했잖아.<br>정말 잘했어!', '좋은 결과가 나와서 기쁘겠다.<br>정말 축하해!', '끝까지 노력해서 상을 받았구나.<br>정말 멋지다!', '열심히 준비한 만큼 좋은<br>결과가 나왔네. 축하해!'],
-        bad: ['상을 못 받아서 속상하겠다.<br>다음에는 잘할 거야!', '상 하나 받은 게 뭐가 대단해?<br>별거 아니잖아.', '다음에는 더 열심히 해서<br>더 좋은 상을 받아야 해.', '나는 대회에서 상을<br>받지 못해서 속상해.', '그게 대단한 건가?<br>잘 모르겠어.'] },
-      { say: '내일은 내가 처음<br>발표하는 날이야.<br>너무 긴장돼!',
-        good: ['처음이라 긴장되겠다.<br>그래도 넌 잘할 수 있어!', '너무 걱정하지 마. 차분히<br>발표하면 괜찮을 거야.', '열심히 준비했잖아!<br>자신 있게 발표해 봐!', '긴장해도 괜찮아.<br>내가 옆에서 응원할게!', '조금 실수해도 괜찮아.<br>편하게 발표해 봐!'],
-        bad: ['발표를 정말 잘했구나!<br>멋진 발표였어.', '발표하는 게 뭐가 긴장돼?<br>하나도 어렵지 않잖아.', '사람들 앞에서 실수하면<br>정말 창피할 것 같아.', '나는 발표할 때<br>하나도 긴장하지 않아!', '긴장되면 그냥 발표하지<br>않는 게 좋을 것 같아.'] }
-    ];
-    const TOTAL_GOOD = 15;
-    const AREA = { left: 545, right: 1830, top: 158, catchY: 627 };
-    const FALL_SPEED = 95;
-    const SPAWN_GAP = 3200;
-    const BASKET_W = 377;
+  var basket = core.el('div', 'p12-basket');
+  var bowl = core.el('div', 'p12-basket-bowl no-img');
+  var hb = core.el('div', 'p12-heart-bubble');
+  var heart = core.el('span', 'p12-heart');
+  heart.innerHTML = '&#9829;';
+  hb.appendChild(heart);
+  basket.appendChild(bowl);
+  basket.appendChild(hb);
+  main.appendChild(basket);
 
-    const main = $('p12Main');
-    const cardsBox = $('p12Cards');
-    const basket = $('p12Basket');
-    const heart = $('p12Heart');
-    const fill = $('p12Fill');
-    const stage = document.getElementById('stage');
+  var bannerEl = core.el('p', 'p12-banner is-off');
+  var bannerText = core.el('span');
+  bannerEl.appendChild(bannerText);
+  main.appendChild(bannerEl);
 
-    let round = 0;
-    let basketX = 1033;
-    let caughtTotal = 0;
-    let roundGood = 0;
-    let running = false;
-    let queue = [];
-    let falling = [];
-    let lastSpawn = 0;
-    let lastT = 0;
-    const keys = { left: false, right: false };
+  var cImg = core.legacy + 'img/common/';
+  var retry = core.el('div', 'avatar-modal is-off');
+  retry.id = 'p12Retry';
+  retry.innerHTML = '<div class="avatar-popup-panel"><div class="avatar-popup-avatar"><img src="' + cImg + 'avatar_incorrect.png" alt=""></div><div class="avatar-popup-body"><p class="avatar-popup-text is-small">친구에게 힘이 되는 말을 모두 받지 못했어요.</p><button type="button" class="avatar-popup-next card-btn is-popup js-sfx" data-sound="sound/click.mp3">다시 해보기</button></div></div>';
+  var retryBtn = retry.querySelector('button');
+  main.appendChild(retry);
 
-    function setBasket(x) {
-      basketX = Math.max(AREA.left, Math.min(AREA.right - BASKET_W, x));
-      basket.style.left = basketX + 'px';
+  var round = 0;
+  var basketX = 1033;
+  var caughtTotal = 0;
+  var roundGood = 0;
+  var running = false;
+  var queue = [];
+  var falling = [];
+  var lastSpawn = 0;
+  var lastT = 0;
+  var keys = { left: false, right: false };
+
+  function setBasket(x) {
+    basketX = Math.max(AREA.left, Math.min(AREA.right - BASKET_W, x));
+    basket.style.left = basketX + 'px';
+  }
+  function setGauge() {
+    var pct = caughtTotal >= TOTAL_GOOD ? 100 : caughtTotal / TOTAL_GOOD * 100;
+    fill.style.width = pct + '%';
+    if (gaugeHeart.isConnected) {
+      gaugeHeart.style.left = pct + '%';
+      gaugeHeart.style.visibility = pct ? 'visible' : 'hidden';
     }
-    function setGauge() {
-      const pct = caughtTotal >= TOTAL_GOOD ? 100 : caughtTotal / TOTAL_GOOD * 100;
-      fill.style.width = pct + '%';
-      const gh = $('p12GaugeHeart');
-      if (gh) { gh.style.left = pct + '%'; gh.style.visibility = pct ? 'visible' : 'hidden'; }
+  }
+  function makeQueue(r) {
+    var cards = r.good.map(function (t) { return { t: t, good: true }; }).concat(r.bad.map(function (t) { return { t: t, good: false }; }));
+    for (var tries = 0; tries < 200; tries++) {
+      var q = core.shuffle(cards);
+      var hasThree = q.some(function (c, i) { return i >= 2 && c.good === q[i - 1].good && c.good === q[i - 2].good; });
+      if (!hasThree) return q;
     }
-
-    function makeQueue(r) {
-      const cards = r.good.map((t) => ({ t, good: true })).concat(r.bad.map((t) => ({ t, good: false })));
-      for (let tries = 0; tries < 200; tries++) {
-        const q = shuffleArray(cards);
-        if (!q.some((c, i) => i >= 2 && c.good === q[i - 1].good && c.good === q[i - 2].good)) return q;
-      }
-      return shuffleArray(cards);
-    }
-
-    function banner(text, ms, then) {
-      $('p12BannerText').textContent = text;
-      $('p12Banner').classList.remove('is-off');
-      setTimeout(() => { $('p12Banner').classList.add('is-off'); if (then) then(); }, ms);
-    }
-
-    function startRound() {
-      const r = ROUNDS[round];
-      $('p12Bubble').innerHTML = r.say;
-      const stu = $('p12Student');
-      const show = (src) => { stu.style.backgroundImage = "url('" + src + "')"; };
-      stu.style.backgroundImage = '';
-      const probe = new Image();
-      probe.onload = () => show(probe.src);
-      probe.onerror = () => { const fb = new Image(); fb.onload = () => show(fb.src); fb.src = 'img/p13_guest1.png'; };
-      probe.src = 'img/p13_guest' + (round + 1) + '.png';
-      cardsBox.innerHTML = '';
-      falling = [];
-      roundGood = 0;
-      queue = makeQueue(r);
-      banner((round + 1) + '라운드 시작!', 2000, () => {
-        running = true;
-        lastSpawn = 0;
-        lastT = performance.now();
-        requestAnimationFrame(tick);
-      });
-    }
-
-    function spawn() {
-      const c = queue.shift();
-      const el = document.createElement('div');
-      el.className = 'p12-card';
-      el.innerHTML = c.t;
-      cardsBox.appendChild(el);
-      const x = AREA.left + Math.random() * (AREA.right - AREA.left - 395);
-      falling.push({ el, x, y: AREA.top - 162, good: c.good });
-    }
-
-    function flashHeart(cls) {
-      heart.classList.remove('is-good', 'is-bad');
-      heart.innerHTML = cls === 'is-bad' ? '&#128148;' : '&#9829;';
-      heart.classList.add(cls);
-      setTimeout(() => { heart.classList.remove(cls); heart.innerHTML = '&#9829;'; }, 600);
-    }
-
-    function tick(now) {
-      if (!running) return;
-      const dt = Math.min((now - lastT) / 1000, 0.05);
-      lastT = now;
-      if (keys.left) setBasket(basketX - 900 * dt);
-      if (keys.right) setBasket(basketX + 900 * dt);
-      if (queue.length && now - lastSpawn > SPAWN_GAP) { spawn(); lastSpawn = now; }
-
-      falling = falling.filter((f) => {
-        const prevBottom = f.y + 162;
-        f.y += FALL_SPEED * dt;
-        const bottom = f.y + 162;
-        if (prevBottom < AREA.catchY && bottom >= AREA.catchY) {
-          const overlap = Math.min(f.x + 395, basketX + BASKET_W) - Math.max(f.x, basketX);
-          if (overlap >= 395 / 2) {
-            f.el.remove();
-            if (f.good) {
-              roundGood += 1;
-              caughtTotal += 1;
-              setGauge();
-              playCorrect();
-              flashHeart('is-good');
-            } else {
-              playWrong();
-              flashHeart('is-bad');
-            }
-            return false;
-          }
-        }
-        if (f.y > 960) { f.el.remove(); return false; }
-        f.el.style.transform = 'translate(' + f.x + 'px,' + f.y + 'px)';
-        return true;
-      });
-
-      if (!queue.length && !falling.length) {
-        running = false;
-        endRound();
-        return;
-      }
+    return core.shuffle(cards);
+  }
+  function banner(text, ms, then) {
+    bannerText.textContent = text;
+    bannerEl.classList.remove('is-off');
+    setTimeout(function () { bannerEl.classList.add('is-off'); if (then) then(); }, ms);
+  }
+  function startRound() {
+    var r = ROUNDS[round];
+    bubble.innerHTML = r.say;
+    stu.style.backgroundImage = '';
+    var probe = new Image();
+    probe.onload = function () { stu.style.backgroundImage = "url('" + probe.src + "')"; };
+    probe.onerror = function () {
+      var fb = new Image();
+      fb.onload = function () { stu.style.backgroundImage = "url('" + fb.src + "')"; };
+      fb.src = core.src('img/p13_guest1.png');
+    };
+    probe.src = core.src('img/p13_guest' + (round + 1) + '.png');
+    cardsBox.innerHTML = '';
+    falling = [];
+    roundGood = 0;
+    queue = makeQueue(r);
+    banner((round + 1) + '라운드 시작!', 2000, function () {
+      running = true;
+      lastSpawn = 0;
+      lastT = performance.now();
       requestAnimationFrame(tick);
-    }
+    });
+  }
+  function spawn() {
+    var c = queue.shift();
+    var node = core.el('div', 'p12-card');
+    node.innerHTML = c.t;
+    cardsBox.appendChild(node);
+    var x = AREA.left + Math.random() * (AREA.right - AREA.left - 395);
+    falling.push({ el: node, x: x, y: AREA.top - 162, good: c.good });
+  }
+  function flashHeart(cls) {
+    heart.classList.remove('is-good', 'is-bad');
+    heart.innerHTML = cls === 'is-bad' ? '&#128148;' : '&#9829;';
+    heart.classList.add(cls);
+    setTimeout(function () { heart.classList.remove(cls); heart.innerHTML = '&#9829;'; }, 600);
+  }
+  function tick(now) {
+    if (!running) return;
+    var dt = Math.min((now - lastT) / 1000, 0.05);
+    lastT = now;
+    if (keys.left) setBasket(basketX - 900 * dt);
+    if (keys.right) setBasket(basketX + 900 * dt);
+    if (queue.length && now - lastSpawn > SPAWN_GAP) { spawn(); lastSpawn = now; }
 
-    function endRound() {
-      if (roundGood < 5) {
-        caughtTotal -= roundGood;
-        setGauge();
-        $('p12Retry').classList.remove('is-off');
-        return;
+    falling = falling.filter(function (f) {
+      var prevBottom = f.y + 162;
+      f.y += FALL_SPEED * dt;
+      var bottom = f.y + 162;
+      if (prevBottom < AREA.catchY && bottom >= AREA.catchY) {
+        var overlap = Math.min(f.x + 395, basketX + BASKET_W) - Math.max(f.x, basketX);
+        if (overlap >= 395 / 2) {
+          f.el.remove();
+          if (f.good) {
+            roundGood += 1;
+            caughtTotal += 1;
+            setGauge();
+            core.playCorrect();
+            flashHeart('is-good');
+          } else {
+            core.playWrong();
+            flashHeart('is-bad');
+          }
+          return false;
+        }
       }
-      banner((round + 1) + '라운드 종료!', 1000, () => {
-        round += 1;
-        if (round < ROUNDS.length) startRound();
-        else setTimeout(() => navigateTo('page14.html'), 300);
-      });
+      if (f.y > 960) { f.el.remove(); return false; }
+      f.el.style.transform = 'translate(' + f.x + 'px,' + f.y + 'px)';
+      return true;
+    });
+
+    if (!queue.length && !falling.length) {
+      running = false;
+      endRound();
+      return;
     }
-
-    $('p12RetryBtn').addEventListener('click', () => {
-      $('p12Retry').classList.add('is-off');
-      startRound();
+    requestAnimationFrame(tick);
+  }
+  function endRound() {
+    if (roundGood < 5) {
+      caughtTotal -= roundGood;
+      setGauge();
+      retry.classList.remove('is-off');
+      return;
+    }
+    banner((round + 1) + '라운드 종료!', 1000, function () {
+      round += 1;
+      if (round < ROUNDS.length) startRound();
+      else setTimeout(function () { core.go('page14.html', { silent: true }); }, 300);
     });
+  }
 
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') { keys.left = true; e.preventDefault(); }
-      if (e.key === 'ArrowRight') { keys.right = true; e.preventDefault(); }
-    });
-    window.addEventListener('keyup', (e) => {
-      if (e.key === 'ArrowLeft') keys.left = false;
-      if (e.key === 'ArrowRight') keys.right = false;
-    });
-    basket.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      const s = currentScale;
-      const sx = e.clientX;
-      const bx = basketX;
-      basket.setPointerCapture(e.pointerId);
-      const move = (ev) => setBasket(bx + (ev.clientX - sx) / s);
-      const up = () => { basket.removeEventListener('pointermove', move); basket.removeEventListener('pointerup', up); };
-      basket.addEventListener('pointermove', move);
-      basket.addEventListener('pointerup', up);
-    });
-
-    const bowlProbe = new Image();
-    bowlProbe.onload = () => { const bw = $('p12Bowl'); bw.classList.remove('no-img'); bw.style.backgroundImage = "url('img/p13_basket.png')"; };
-    bowlProbe.src = 'img/p13_basket.png';
-
-    setGauge();
+  retryBtn.addEventListener('click', function () {
+    retry.classList.add('is-off');
     startRound();
-  })();
-  </script>
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { keys.left = true; e.preventDefault(); }
+    if (e.key === 'ArrowRight') { keys.right = true; e.preventDefault(); }
+  });
+  window.addEventListener('keyup', function (e) {
+    if (e.key === 'ArrowLeft') keys.left = false;
+    if (e.key === 'ArrowRight') keys.right = false;
+  });
+  basket.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    var s = core.stageScale();
+    var sx = e.clientX;
+    var bx = basketX;
+    basket.setPointerCapture(e.pointerId);
+    var move = function (ev) { setBasket(bx + (ev.clientX - sx) / s); };
+    var up = function () { basket.removeEventListener('pointermove', move); basket.removeEventListener('pointerup', up); };
+    basket.addEventListener('pointermove', move);
+    basket.addEventListener('pointerup', up);
+  });
+
+  var bowlProbe = new Image();
+  bowlProbe.onload = function () {
+    bowl.classList.remove('no-img');
+    bowl.style.backgroundImage = "url('" + core.src('img/p13_basket.png') + "')";
+  };
+  bowlProbe.src = core.src('img/p13_basket.png');
+
+  setGauge();
+  startRound();
+};
+</script>
 </body>
 </html>

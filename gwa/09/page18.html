@@ -1,168 +1,210 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>블록 코딩 순서대로 캐릭터 움직이기</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .gm-panel{position:absolute;left:30px;top:115px;width:1860px;height:823px;box-sizing:border-box;background:#e4f3fb;border:4px solid var(--c-ink);border-radius:14px}
-        .ask-pill.gm-msg{left:150px;top:30px;width:1620px;height:165px;max-width:none;transform:none;padding:4px 40px;font-size:58px;letter-spacing:-0.05em;background:var(--c-cream)}
-        .gm-msg img{width:64px;height:64px;vertical-align:-14px}
-
-        .gm-board{position:absolute;left:45px;top:198px;width:940px;height:732px}
-        .gm-aro{position:absolute;width:245px;height:295px;z-index:3;transition:left .6s ease,top .6s ease}
-        .gm-aro:before{content:'';position:absolute;left:50%;bottom:8px;width:146px;height:24px;transform:translateX(-50%);border-radius:50%;background:rgba(20,30,80,.28);filter:blur(4px);pointer-events:none}
-        .gm-aro img{position:relative;z-index:1;display:block;width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(255,255,255,.95)) drop-shadow(0 0 18px rgba(255,212,0,.75)) drop-shadow(0 8px 6px rgba(20,30,80,.28));animation:gm-vibe .32s ease-in-out infinite}
-        @keyframes gm-vibe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-        .gm-aro.is-no{animation:fix-word-shake .35s ease}
-        .gm-aro.is-cheer{animation:gm-cheer .5s ease-in-out 4}
-        @keyframes gm-cheer{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
-
-        .gm-device{position:absolute;left:1040px;top:210px;width:810px;height:718px}
-        .gm-blocks{position:absolute;left:1208px;top:242px;width:475px;display:flex;flex-direction:column}
-        .gm-block{position:relative;box-sizing:border-box;width:475px;height:85px;padding:0 20px 0 100px;display:flex;align-items:center;font-family:'Cafe24 Ssurround';font-size:40px;letter-spacing:-0.05em;color:var(--c-ink);-webkit-text-stroke:7px #fff;paint-order:stroke fill;white-space:nowrap}
-        .gm-block:nth-child(1){z-index:3}
-        .gm-block:nth-child(2){z-index:2}
-        .gm-block:nth-child(3){z-index:1}
-        .gm-block .pz-svg{position:absolute;left:0;top:0;width:475px;height:110px;pointer-events:none;z-index:0}
-        .gm-block-txt{position:relative;z-index:2;pointer-events:none}
-        .gm-block .gm-no{position:absolute;left:28px;top:50%;width:52px;height:52px;margin-top:-26px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:50%;font-size:40px;padding-top:4px;color:#2a6fd6;-webkit-text-stroke:0;z-index:2}
-        .gm-star{position:absolute;left:1128px;top:287px;z-index:20;pointer-events:none;width:70px;height:70px;margin-top:-35px;background:url('../../resources/img/common/icon_star_on.png') center / contain no-repeat;filter:drop-shadow(0 6px 0 #d6dee8);transition:top .5s ease-in-out,opacity .3s}
-        .gm-block.is-now{animation:blk-glow 1s ease-in-out infinite}
-        .gm-block.is-blink{animation:blk-glow .35s ease-in-out 3}
-
-        .gm-key{position:absolute;padding:0;border:0;background:none;cursor:pointer}
-        .gm-key img{display:block}
-        .gm-key[data-dir="up"]{left:1378px;top:561px}
-        .gm-key[data-dir="left"]{left:1201px;top:664px}
-        .gm-key[data-dir="right"]{left:1554px;top:664px}
-        .gm-key[data-dir="down"]{left:1378px;top:758px}
-        .particle-effect{z-index:30}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>블록 코딩 순서대로 캐릭터 움직이기</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/effects.css">
+<style>
+.gm-panel{position:absolute;left:30px;top:115px;width:1860px;height:823px;box-sizing:border-box;background:#e4f3fb;border:4px solid var(--c-ink);border-radius:14px}
+.ask-pill.gm-msg{left:150px;top:30px;width:1620px;height:165px;max-width:none;transform:none;padding:4px 40px;font-size:58px;letter-spacing:-0.05em;background:var(--c-white)}
+.gm-msg img{width:64px;height:64px;vertical-align:-14px}
+.gm-board{position:absolute;left:45px;top:198px;width:940px;height:732px}
+.gm-aro{position:absolute;width:245px;height:295px;z-index:3;transition:left .6s ease,top .6s ease}
+.gm-aro:before{content:'';position:absolute;left:50%;bottom:8px;width:146px;height:24px;transform:translateX(-50%);border-radius:50%;background:rgba(20,30,80,.28);filter:blur(4px);pointer-events:none}
+.gm-aro img{position:relative;z-index:1;display:block;width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(255,255,255,.95)) drop-shadow(0 0 18px rgba(255,212,0,.75)) drop-shadow(0 8px 6px rgba(20,30,80,.28));animation:gm-vibe .32s ease-in-out infinite}
+@keyframes gm-vibe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes fix-word-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes blk-glow{0%,100%{filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}50%{filter:drop-shadow(0 0 0 rgba(255,216,61,0)) drop-shadow(0 0 10px rgba(255,200,0,1)) drop-shadow(0 0 4px rgba(255,200,0,1))}}
+.gm-aro.is-no{animation:fix-word-shake .35s ease}
+.gm-aro.is-cheer{animation:gm-cheer .5s ease-in-out 4}
+@keyframes gm-cheer{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+.gm-device{position:absolute;left:1040px;top:210px;width:810px;height:718px}
+.gm-blocks{position:absolute;left:1208px;top:242px;width:475px;display:flex;flex-direction:column}
+.gm-block{position:relative;box-sizing:border-box;width:475px;height:85px;padding:0 20px 0 100px;display:flex;align-items:center;font-family:var(--ff-title);font-size:40px;letter-spacing:-0.05em;color:var(--c-ink);-webkit-text-stroke:7px #fff;paint-order:stroke fill;white-space:nowrap}
+.gm-block:nth-child(1){z-index:3}
+.gm-block:nth-child(2){z-index:2}
+.gm-block:nth-child(3){z-index:1}
+.gm-block .pz-svg{position:absolute;left:0;top:0;width:475px;height:110px;pointer-events:none;z-index:0}
+.gm-block-txt{position:relative;z-index:2;pointer-events:none}
+.gm-block .gm-no{position:absolute;left:28px;top:50%;width:52px;height:52px;margin-top:-26px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:50%;font-size:40px;padding-top:4px;color:#2a6fd6;-webkit-text-stroke:0;z-index:2}
+.gm-star{position:absolute;left:1128px;top:287px;z-index:20;pointer-events:none;width:70px;height:70px;margin-top:-35px;background:url('../../resources/img/common/icon_star_on.png') center / contain no-repeat;filter:drop-shadow(0 6px 0 #d6dee8);transition:top .5s ease-in-out,opacity .3s}
+.gm-block.is-now{animation:blk-glow 1s ease-in-out infinite}
+.gm-block.is-blink{animation:blk-glow .35s ease-in-out 3}
+.gm-key{position:absolute;padding:0;border:0;background:none;cursor:pointer}
+.gm-key img{display:block}
+.gm-key[data-dir="up"]{left:1378px;top:561px}
+.gm-key[data-dir="left"]{left:1201px;top:664px}
+.gm-key[data-dir="right"]{left:1554px;top:664px}
+.gm-key[data-dir="down"]{left:1378px;top:758px}
+.particle-effect{z-index:30}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default" id="gmMain">
-          <div class="gm-panel"></div>
-          <p class="ask-pill is-fit gm-msg" id="gmMsg"></p>
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'gwa', title: '블록 코딩 순서대로 캐릭터 움직이기', next: 'page19.html' };
+</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var CX = [310, 513, 728];
+  var CY = [370, 545, 725];
+  var cellPos = function (c, r) { return [CX[c] - 155, CY[r] - 225]; };
+  var STAR = '<img src="' + core.legacy + 'img/common/icon_star_on.png" alt="별">';
+  var DIR = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  var BLOCK_PATH = 'M 20,4 L 220,4 A 18,18 0 0,0 255,4 L 455,4 Q 471,4 471,20 L 471,32 A 14.5,14.5 0 0,0 471,61 L 471,73 Q 471,89 455,89 L 255,89 A 18,18 0 0,1 220,89 L 20,89 Q 4,89 4,73 L 4,61 A 14.5,14.5 0 0,0 4,32 L 4,20 Q 4,4 20,4 Z';
 
-          <img class="gm-board" src="img/p_board.png" alt="">
-          <img class="gm-device" src="img/p18_device.png" alt="">
-          <i class="gm-star" id="gmStar"></i>
-          <div class="gm-blocks" id="gmBlocks">
-            <div class="gm-block" data-dir="right"><span class="gm-no">1</span><span class="gm-block-txt">오른쪽으로 1칸 가기</span></div>
-            <div class="gm-block" data-dir="up"><span class="gm-no">2</span><span class="gm-block-txt">위로 1칸 가기</span></div>
-            <div class="gm-block" data-dir="right"><span class="gm-no">3</span><span class="gm-block-txt">오른쪽으로 1칸 가기</span></div>
-          </div>
+  function makeBlockSvg(id, theme) {
+    return core.puzzleSvg(id, theme, null, { viewBox: '0 0 475 110', path: BLOCK_PATH });
+  }
 
-          <div class="gm-aro" id="gmAro"><img src="img/p18_aro.png" alt="아로"></div>
+  main.appendChild(core.el('div', 'gm-panel'));
+  var msgEl = core.el('p', 'ask-pill is-fit gm-msg');
+  main.appendChild(msgEl);
 
-          <button class="gm-key" data-dir="up" aria-label="위"><img class="js-img-swap" src="img/p18_key_up.png" data-src-alt="img/p18_key_up_on.png" data-src-over="img/p18_key_up_over.png" data-swap-reset="200" alt=""></button>
-          <button class="gm-key" data-dir="left" aria-label="왼쪽"><img class="js-img-swap" src="img/p18_key_left.png" data-src-alt="img/p18_key_left_on.png" data-src-over="img/p18_key_left_over.png" data-swap-reset="200" alt=""></button>
-          <button class="gm-key" data-dir="right" aria-label="오른쪽"><img class="js-img-swap" src="img/p18_key_right.png" data-src-alt="img/p18_key_right_on.png" data-src-over="img/p18_key_right_over.png" data-swap-reset="200" alt=""></button>
-          <button class="gm-key" data-dir="down" aria-label="아래"><img class="js-img-swap" src="img/p18_key_down.png" data-src-alt="img/p18_key_down_on.png" data-src-over="img/p18_key_down_over.png" data-swap-reset="200" alt=""></button>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+  var board = core.picture('img/p_board.png');
+  board.className = 'gm-board';
+  main.appendChild(board);
 
-  <script src="../../resources/js/header.js" data-title="블록 코딩 순서대로 캐릭터 움직이기" data-next="page19.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const CX = [310, 513, 728];
-    const CY = [370, 545, 725];
-    const cellPos = (c, r) => [CX[c] - 155, CY[r] - 225];
-    const STAR = '<img src="../../resources/img/common/icon_star_on.png" alt="별">';
-    const DIR = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-    const aro = $('gmAro');
-    const blocks = Array.from(document.querySelectorAll('#gmBlocks .gm-block'));
-    const GM_OPTS = {
-      w: 475, h: 110,
-      path: 'M 20,4 L 220,4 A 18,18 0 0,0 255,4 L 455,4 Q 471,4 471,20 L 471,32 A 14.5,14.5 0 0,0 471,61 L 471,73 Q 471,89 455,89 L 255,89 A 18,18 0 0,1 220,89 L 20,89 Q 4,89 4,73 L 4,61 A 14.5,14.5 0 0,0 4,32 L 4,20 Q 4,4 20,4 Z'
-    };
-    const GM_THEMES = [PUZZLE_THEMES.yellow, PUZZLE_THEMES.blue, PUZZLE_THEMES.coral];
-    blocks.forEach((b, i) => b.prepend(makePuzzleSvg('gmb' + i, GM_THEMES[i], GM_OPTS)));
-    let pos = [0, 2];
-    let step = 0;
-    let busy = false;
+  var device = core.picture('img/p18_device.png');
+  device.className = 'gm-device';
+  main.appendChild(device);
 
-    const place = (el, c, r) => { const p = cellPos(c, r); el.style.left = p[0] + 'px'; el.style.top = p[1] + 'px'; };
-    place(aro, 0, 2);
-    const msg = (t, hint) => { $('gmMsg').innerHTML = '<span>' + t + '</span>'; $('gmMsg').classList.toggle('is-hint', !!hint); };
-    const star = $('gmStar');
-    const mark = () => {
-      blocks.forEach((b, i) => b.classList.toggle('is-now', i === step));
-      const cur = blocks[step];
-      star.style.opacity = cur ? 1 : 0;
-      if (cur) star.style.top = ($('gmBlocks').offsetTop + cur.offsetTop + cur.offsetHeight / 2) + 'px';
-    };
-    mark();
-    msg('오른쪽에 있는 블록이 아로가 따라야 할 알고리즘이에요.<br>노란 별(' + STAR + ')이 붙은 블록부터 하나씩 차례대로 따라가봐요.');
+  var star = core.el('i', 'gm-star');
+  main.appendChild(star);
 
-    function press(dir) {
-      if (busy || step >= blocks.length) return;
-      if (dir !== blocks[step].dataset.dir) {
-        playWrong();
-        restartAnim(aro, 'is-no');
-        restartAnim(blocks[step], 'is-blink');
-        msg('우리는 블록에 적힌 순서대로 가야 해요!<br>별이 있는 블록이 가리키는 방향으로 가 볼까요?', true);
-        return;
-      }
-      playDrag();
-      pos = [pos[0] + DIR[dir][0], pos[1] + DIR[dir][1]];
-      place(aro, pos[0], pos[1]);
-      blocks[step].classList.remove('is-now', 'is-blink');
-      step += 1;
-      if (step < blocks.length) {
-        mark();
-        msg('잘했어요! 노란 별(' + STAR + ')이 붙은 블록부터<br>하나씩 차례대로 따라가봐요.');
-        return;
-      }
-      busy = true;
-      star.style.transition = 'none';
-      star.style.opacity = 0;
-      setTimeout(arrive, 700);
+  var blocksWrap = core.el('div', 'gm-blocks');
+  var BLOCKS = [
+    { dir: 'right', no: '1', text: '오른쪽으로 1칸 가기', theme: core.puzzleThemes.yellow },
+    { dir: 'up', no: '2', text: '위로 1칸 가기', theme: core.puzzleThemes.blue },
+    { dir: 'right', no: '3', text: '오른쪽으로 1칸 가기', theme: core.puzzleThemes.coral }
+  ];
+  var blocks = BLOCKS.map(function (b, i) {
+    var div = core.el('div', 'gm-block');
+    div.dataset.dir = b.dir;
+    div.appendChild(makeBlockSvg('gmb' + i, b.theme));
+    div.appendChild(core.el('span', 'gm-no', b.no));
+    div.appendChild(core.el('span', 'gm-block-txt', b.text));
+    blocksWrap.appendChild(div);
+    return div;
+  });
+  main.appendChild(blocksWrap);
+
+  var aro = core.el('div', 'gm-aro');
+  var aroImg = core.picture('img/p18_aro.png');
+  aroImg.alt = '아로';
+  aro.appendChild(aroImg);
+  main.appendChild(aro);
+
+  [
+    { dir: 'up', label: '위' },
+    { dir: 'left', label: '왼쪽' },
+    { dir: 'right', label: '오른쪽' },
+    { dir: 'down', label: '아래' }
+  ].forEach(function (k) {
+    var btn = core.el('button', 'gm-key');
+    btn.type = 'button';
+    btn.dataset.dir = k.dir;
+    btn.setAttribute('aria-label', k.label);
+    var im = core.el('img', 'js-img-swap');
+    im.src = '../../gwa/09/img/p18_key_' + k.dir + '.png';
+    im.dataset.srcAlt = '../../gwa/09/img/p18_key_' + k.dir + '_on.png';
+    im.dataset.srcOver = '../../gwa/09/img/p18_key_' + k.dir + '_over.png';
+    im.dataset.swapReset = '200';
+    im.alt = '';
+    btn.appendChild(im);
+    btn.addEventListener('click', function () { press(k.dir); });
+    main.appendChild(btn);
+  });
+
+  var pos = [0, 2];
+  var step = 0;
+  var busy = false;
+
+  function place(node, c, r) {
+    var p = cellPos(c, r);
+    node.style.left = p[0] + 'px';
+    node.style.top = p[1] + 'px';
+  }
+  place(aro, 0, 2);
+
+  function msg(t, hint) {
+    msgEl.innerHTML = '<span>' + t + '</span>';
+    msgEl.classList.toggle('is-hint', !!hint);
+  }
+
+  function mark() {
+    blocks.forEach(function (b, i) { b.classList.toggle('is-now', i === step); });
+    var cur = blocks[step];
+    star.style.opacity = cur ? 1 : 0;
+    if (cur) star.style.top = (blocksWrap.offsetTop + cur.offsetTop + cur.offsetHeight / 2) + 'px';
+  }
+  mark();
+  msg('오른쪽에 있는 블록이 아로가 따라야 할 알고리즘이에요.<br>노란 별(' + STAR + ')이 붙은 블록부터 하나씩 차례대로 따라가봐요.');
+
+  var cheerSfx = core.sfx(core.src('sound/9차시_축하 효과음.mp3'));
+  function arrive() {
+    aro.classList.add('is-cheer');
+    star.style.opacity = 0;
+    cheerSfx();
+    var fx = core.el('img', 'particle-effect');
+    fx.src = core.legacy + 'img/common/img_particle01.png';
+    fx.dataset.frame1 = core.legacy + 'img/common/img_particle01.png';
+    fx.dataset.frame2 = core.legacy + 'img/common/img_particle02.png';
+    fx.dataset.interval = '200';
+    fx.dataset.duration = '2500';
+    fx.alt = '';
+    main.appendChild(fx);
+    core.bind(main);
+    msg('도착완료! 블록이 정해진 순서대로 움직였더니 잘 도착했어요.');
+    setTimeout(function () {
+      msg('이렇게 명령을 위에서 아래로 차례대로 실행하는 것을<br>‘순차’라고 해요.');
+    }, 3000);
+    setTimeout(function () {
+      core.go('page19.html', { silent: true });
+    }, 7000);
+  }
+
+  function press(dir) {
+    if (busy || step >= blocks.length) return;
+    if (dir !== blocks[step].dataset.dir) {
+      core.playWrong();
+      core.restartAnim(aro, 'is-no');
+      core.restartAnim(blocks[step], 'is-blink');
+      msg('우리는 블록에 적힌 순서대로 가야 해요!<br>별이 있는 블록이 가리키는 방향으로 가 볼까요?', true);
+      return;
     }
-
-    const cheerSfx = makeSfx('sound/9차시_축하 효과음.mp3', true);
-    function arrive() {
-      aro.classList.add('is-cheer');
-      star.style.opacity = 0;
-      cheerSfx();
-      const fx = document.createElement('img');
-      fx.className = 'particle-effect';
-      fx.src = '../../resources/img/common/img_particle01.png';
-      fx.dataset.frame1 = '../../resources/img/common/img_particle01.png';
-      fx.dataset.frame2 = '../../resources/img/common/img_particle02.png';
-      fx.dataset.interval = '200';
-      fx.dataset.duration = '2500';
-      fx.alt = '';
-      $('gmMain').appendChild(fx);
-      initParticleEffect();
-      msg('도착완료! 블록이 정해진 순서대로 움직였더니 잘 도착했어요.');
-      setTimeout(() => msg('이렇게 명령을 위에서 아래로 차례대로 실행하는 것을<br>‘순차’라고 해요.'), 3000);
-      setTimeout(() => navigateTo('page19.html'), 7000);
+    core.play('drag');
+    pos = [pos[0] + DIR[dir][0], pos[1] + DIR[dir][1]];
+    place(aro, pos[0], pos[1]);
+    blocks[step].classList.remove('is-now', 'is-blink');
+    step += 1;
+    if (step < blocks.length) {
+      mark();
+      msg('잘했어요! 노란 별(' + STAR + ')이 붙은 블록부터<br>하나씩 차례대로 따라가봐요.');
+      return;
     }
+    busy = true;
+    star.style.transition = 'none';
+    star.style.opacity = 0;
+    setTimeout(arrive, 700);
+  }
 
-    document.querySelectorAll('.gm-key').forEach((k) => k.addEventListener('click', () => press(k.dataset.dir)));
-    document.addEventListener('keydown', (e) => {
-      const m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
-      if (m) {
-        e.preventDefault();
-        const im = document.querySelector('.gm-key[data-dir="' + m + '"] img');
-        im.src = im.dataset.srcAlt;
-        setTimeout(() => { im.src = im.dataset.originalSrc; }, 200);
-        press(m);
-      }
-    });
-  })();
-  </script>
+  document.addEventListener('keydown', function (e) {
+    var m = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+    if (m) {
+      e.preventDefault();
+      var im = main.querySelector('.gm-key[data-dir="' + m + '"] img');
+      im.src = core.src(im.dataset.srcAlt);
+      setTimeout(function () { im.src = im.dataset.originalSrc; }, 200);
+      press(m);
+    }
+  });
+};
+</script>
 </body>
 </html>

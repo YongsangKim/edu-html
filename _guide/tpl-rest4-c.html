@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>여행 계획 순서 맞추기</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/apps/navermap.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.p08-ask{position:absolute;left:75px;top:50px;width:1252px;height:360px;margin:0;box-sizing:border-box;padding:15px 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--c-bg-soft);border:solid 5px var(--c-priv-navy);border-radius:14px;font-family:var(--ff-title);font-size:var(--fs-70);line-height:1.2;color:var(--c-ink);text-align:center;letter-spacing:-0.05em;word-break:keep-all}
+.p08-ask.is-sub{font-size:var(--fs-52)}
+.p08-ok{display:block;margin-bottom:6px;font-size:var(--fs-70);line-height:1.1;font-weight:normal;color:var(--c-primary)}
+.p08-cards{position:absolute;left:75px;top:437px;width:1252px;height:475px;box-sizing:border-box;padding:45px 48px 0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:175px;gap:30px 25px;align-content:start;background:var(--c-primary);border-radius:14px}
+.p08-card.card-btn{min-width:0;width:100%;height:175px;padding:0 12px;font-size:var(--fs-52);line-height:1.15;white-space:normal;word-break:keep-all}
+.p08-card.is-selected{translate:0 8px;box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line);color:var(--c-orchid);text-shadow:0 0 6px color-mix(in srgb,var(--c-orchid) 40%,var(--c-white)),0 0 6px color-mix(in srgb,var(--c-orchid) 40%,var(--c-white))}
+.p08-card.is-wrong{animation:nm-shake .3s ease}
+.p08-card.is-hint{box-shadow:0 0 0 8px var(--c-pink),0 0 40px 14px color-mix(in srgb,var(--c-pink) 80%,transparent),0 13px 0 0 var(--c-btn-shade);transform:scale(1.05);z-index:2}
+.p08-cards.is-locked{pointer-events:none}
+.p08-done{position:absolute;left:75px;top:437px;width:1252px;height:475px;box-sizing:border-box;overflow:hidden;background:var(--c-primary);border-radius:10px}
+.p08-done .card-btn.is-start{position:absolute;right:34%;bottom:39%;letter-spacing:0.2em;text-indent:0.2em}
+.p08-final{position:absolute;left:57px;top:105px;width:1806px;height:802px;box-sizing:border-box;background:var(--c-gray-0);border:solid 6px var(--c-ink);border-radius:14px}
+.p08-final-title{position:absolute;left:335px;top:-70px;--rb-w:1135px;--rb-h:160px;--rb-fs:var(--fs-70);--rb-ls:-0.04em;--rb-bdw:5px;--rb-bg:var(--c-bg-soft);--rb-tail:var(--c-sky);--rb-fold:var(--c-rb-fold);--rb-tw:170px;--rb-th:126px;--rb-ext:90px;--rb-drop:20px;--rb-sd-y:14px;z-index:2;line-height:1.1;text-align:center}
+.p08-summary{position:absolute;left:42px;top:138px;width:1709px;height:473px;box-sizing:border-box;margin:0;padding:68px 63px 0;list-style:none;display:grid;grid-template-columns:repeat(3,493px);grid-auto-rows:140px;gap:51px 58px;align-content:start;background:var(--c-bg-soft);border:solid 5px var(--c-primary);border-radius:20px;counter-reset:s}
+.p08-summary li{position:relative;box-sizing:border-box;padding:0 16px 0 64px;display:flex;align-items:center;justify-content:center;background:var(--c-navy);border-radius:12px;box-shadow:0 8px 0 0 color-mix(in srgb,var(--c-navy) 28%,transparent);font-family:var(--ff-title);font-size:var(--fs-52);line-height:1.1;color:var(--c-white);letter-spacing:-0.05em;word-break:keep-all;counter-increment:s}
+.p08-summary li:before{content:counter(s);position:absolute;left:-41px;top:27px;width:86px;height:86px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:50%;background:var(--c-violet);color:var(--c-white);font-size:var(--fs-60)}
+.p08-final .is-start.card-btn{position:absolute;right:40%;bottom:20px;letter-spacing:0.2em;text-indent:0.2em}
+.p08-ask.is-off,.p08-cards.is-off,.p08-done.is-off,.p08-final.is-off{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = (function () {
+  var CARDS = {
+    search: '여행 지역 검색',
+    popular: '인기 장소 확인',
+    info: '장소 정보 살펴보기',
+    reserve: '예약 가능 여부 확인',
+    route: '이동 코스 확인',
+    save: '장소 저장하기'
+  };
+  var headed = function (t) { return t.replace(/^(맞아요!|좋아요!)\s*/, '<b class="p08-ok">$1</b>'); };
+  var shuffle = function (arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  };
+  var askEl, cardsEl, doneEl, finalEl, hintTimer;
+
+  return {
+    type: 'steps',
+    subject: 'sa',
+    title: '여행 계획 순서 맞추기',
+    next: '../sa/08/page09.html',
+    phone: {
+      app: 'navermap',
+      frame: { x: 1400, y: 36 },
+      imgBase: '../sa/08/img/'
+    },
+    steps: [
+      { say: '', screen: 'p08', answer: 'search', ask: '‘전주’로 여행을 갈 거예요!<br>가장 먼저 무엇을 해야 할까요?' },
+      { say: '', screen: 'p08', map: 'p08_map_2.jpg', sub: true, answer: 'popular', ask: '맞아요! 먼저 네이버 지도에서 여행 지역을 검색했어요.<br>이제 사람들이 많이 찾는 곳을 알아보고,<br>여행할 장소를 골라봐요. 무엇을 해야 할까요?' },
+      { say: '', screen: 'p08', map: 'p08_map_3.jpg', sub: true, answer: 'info', ask: '좋아요! 네이버 지도에서 가고 싶은 장소를 골랐어요.<br>이 장소가 언제 문을 여는지, 어디에 있는지,<br>사람들이 어떻게 다녀왔는지 자세히 알아보려고 해요.<br>무엇을 해야 할까요?' },
+      { say: '', screen: 'p08', map: 'p08_map_4.jpg', sub: true, answer: 'reserve', ask: '맞아요! 네이버 지도에서 가고 싶은 식당을 골랐어요.<br>이곳은 사람들이 많이 찾는 식당이에요.<br>원하는 시간에 식사하려면 무엇을 해야 할까요?' },
+      { say: '', screen: 'p08', map: 'p08_map_5.jpg', sub: true, answer: 'route', ask: '좋아요! 내가 원하는 시간대에 방문하기 위해 예약도 완료했어요.<br>이제 그 장소까지 어떻게 가야 하는지,<br>어떤 교통수단을 이용할 수 있는지, 시간은 얼마나 걸리는지 알아보려고 해요. 무엇을 해야 할까요?' },
+      { say: '', screen: 'p08', map: 'p08_map_6.jpg', sub: true, answer: 'save', ask: '맞아요! 가고 싶은 장소를 정했다면 출발지에서<br>어떻게 가야 하는지 확인하는 것도 필수예요.<br>이 장소를 나중에 다시 볼 수 있도록<br>내 지도에 표시해 두려고 해요. 무엇을 해야 할까요?' },
+      { say: '', screen: 'p08', map: 'p08_map_7.jpg', sub: true, done: true, ask: '좋아요! 네이버 지도의 저장하기 기능을 사용해서<br>여행 계획을 마무리해요!' },
+      { say: '', screen: 'p08', final: true }
+    ],
+    hooks: {
+      init: function (c) {
+        var gs = c.main.querySelector('.guide-set');
+        if (gs) gs.style.display = 'none';
+        c.main.insertAdjacentHTML('beforeend',
+          '<p class="p08-ask"></p>' +
+          '<div class="p08-cards"></div>' +
+          '<div class="p08-done is-off"><button type="button" class="card-btn is-start">다음</button></div>' +
+          '<div class="p08-final is-off">' +
+            '<p class="ribbon p08-final-title">AI 추천 장소는 참고하고,<br>실제 여행 정보는 다시 확인해야 해요!</p>' +
+            '<ol class="p08-summary">' +
+              '<li>여행 지역 검색</li><li>인기 장소 확인</li><li>장소 정보 살펴보기</li>' +
+              '<li>예약 가능 여부 확인</li><li>이동 코스 확인</li><li>장소 저장하기</li>' +
+            '</ol>' +
+            '<button type="button" class="card-btn is-start">다음</button>' +
+          '</div>');
+        askEl = c.main.querySelector('.p08-ask');
+        cardsEl = c.main.querySelector('.p08-cards');
+        doneEl = c.main.querySelector('.p08-done');
+        finalEl = c.main.querySelector('.p08-final');
+        doneEl.querySelector('.card-btn').addEventListener('click', function () {
+          Core.playClick();
+          c.later(function () { c.advance(); }, 300);
+        });
+        finalEl.querySelector('.card-btn').addEventListener('click', function () {
+          Core.playClick();
+          Core.go('../sa/08/page09.html');
+        });
+      },
+      onEnter: function (s, c) {
+        clearTimeout(hintTimer);
+        var isFinal = !!s.final;
+        var isDone = !!s.done;
+        c.frame.style.display = isFinal ? 'none' : '';
+        askEl.classList.toggle('is-off', isFinal);
+        finalEl.classList.toggle('is-off', !isFinal);
+        doneEl.classList.toggle('is-off', !isDone);
+        cardsEl.classList.toggle('is-off', isDone || isFinal);
+        if (isFinal) return;
+        askEl.className = 'p08-ask' + (s.sub ? ' is-sub' : '');
+        askEl.innerHTML = headed(s.ask);
+        if (isDone) return;
+        cardsEl.textContent = '';
+        cardsEl.classList.remove('is-locked');
+        shuffle(Object.keys(CARDS)).forEach(function (key) {
+          var b = Core.el('button', 'p08-card card-btn', CARDS[key]);
+          b.type = 'button';
+          b.dataset.key = key;
+          b.addEventListener('click', function () {
+            if (key !== s.answer) {
+              Core.play('wrong');
+              b.classList.remove('is-wrong');
+              void b.offsetWidth;
+              b.classList.add('is-wrong');
+              var hint = cardsEl.querySelector('[data-key="' + s.answer + '"]');
+              if (hint) {
+                hint.classList.add('is-hint');
+                clearTimeout(hintTimer);
+                hintTimer = setTimeout(function () { hint.classList.remove('is-hint'); }, 2000);
+              }
+              return;
+            }
+            Core.play('correct');
+            b.classList.add('is-selected');
+            cardsEl.classList.add('is-locked');
+            c.later(function () { c.advance(); }, 1000);
+          });
+          cardsEl.appendChild(b);
+        });
+      }
+    }
+  };
+})();
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/apps/navermap.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>

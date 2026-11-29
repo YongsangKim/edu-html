@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>드래그 퀴즈 견본</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/templates/quiz.css">
+<style>
+.q10-flow.quiz-flow{top:430px}
+.q10-slot{position:relative;width:360px}
+.q10-slot:not(:has(.quiz-card))::after{content:'?'}
+.q10-no{position:absolute;left:-18px;top:-26px;width:56px;height:56px;line-height:60px;border-radius:50%;background:var(--c-violet);color:var(--c-white);font-style:normal;font-size:var(--fs-36);text-align:center;z-index:10}
+.q10-cards.quiz-cards{top:680px;gap:60px}
+.q10-cards .quiz-card.multi-option{width:460px;height:186px;padding:0 22px 0 18px;justify-content:flex-start;gap:14px;font-size:var(--fs-52);line-height:1.15;letter-spacing:-0.08em;color:var(--c-ink);border:solid 4px #fff;border-radius:18px;box-shadow:0 8px 0 rgba(13,16,77,.25)}
+.q10-cards .quiz-card.multi-option::after{content:'';position:absolute;inset:5px;border:dashed 4px rgba(255,255,255,.85);border-radius:12px;pointer-events:none}
+.q10-cards .quiz-card[data-key="study"],.quiz-blank .quiz-card[data-key="study"]{background:#ffc50d}
+.q10-cards .quiz-card[data-key="look"],.quiz-blank .quiz-card[data-key="look"]{background:#25d192}
+.q10-cards .quiz-card[data-key="answer"],.quiz-blank .quiz-card[data-key="answer"]{background:#ffa454}
+.q10-cards .quiz-card img{width:146px;height:140px;padding:10px 14px;box-sizing:border-box;background:#fff;border-radius:10px;object-fit:contain;flex:none;display:block}
+.q10-cards .quiz-card span{flex:1;text-align:center;white-space:nowrap}
+.quiz-blank .quiz-card.multi-option,.q10-cards .quiz-card.multi-option.is-dragging{width:372px;height:142px;padding:0;justify-content:center;border:solid 4px #fff;border-radius:24px;box-shadow:0 6px 0 rgba(13,16,77,.2)}
+.q10-cards .quiz-card.multi-option.is-dragging{margin:22px 44px}
+.quiz-blank .quiz-card.multi-option{width:calc(100% + 12px);height:calc(100% + 12px)}
+.quiz-blank .quiz-card.multi-option::after,.q10-cards .quiz-card.multi-option.is-dragging::after{content:'';position:absolute;inset:5px;border:dashed 4px rgba(255,255,255,.85);border-radius:18px;pointer-events:none}
+.quiz-blank .quiz-card img,.q10-cards .quiz-card.is-dragging img{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'quiz',
+  subject: 'gwa',
+  title: '퀴즈 풀기',
+  questions: [
+    {
+      kind: 'drag',
+      ask: 'AI가 무엇인지 알아내는 순서대로 카드를 놓아 보세요.',
+      flowCls: 'q10-flow',
+      slotCls: 'q10-slot',
+      cardsCls: 'q10-cards',
+      slots: [
+        { key: 'study' },
+        { key: 'look' },
+        { key: 'answer' }
+      ],
+      cards: [
+        { key: 'look', img: '../gwa/13/img/p10_card_look.png', label: '알아보기' },
+        { key: 'answer', img: '../gwa/13/img/p10_card_answer.png', label: '정답 찾기' },
+        { key: 'study', img: '../gwa/13/img/p10_card_study.png', label: '공부하기' }
+      ]
+    }
+  ],
+  next: 'tokens.html'
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/templates/quiz.js"></script>
+<script>
+document.addEventListener('pointerdown', function (e) {
+  var card = e.target.closest && e.target.closest('.q10-cards .quiz-card');
+  if (!card || card.dataset.placed) return;
+  card.classList.add('is-dragging');
+  card.style.left = '';
+  card.style.top = '';
+  var r = card.getBoundingClientRect();
+  var stage = document.getElementById('stage');
+  var s = stage ? stage.getBoundingClientRect().width / 1920 : 1;
+  card.style.left = (e.clientX - (r.left + r.width / 2)) / s + 'px';
+  card.style.top = (e.clientY - (r.top + r.height / 2)) / s + 'px';
+}, true);
+['pointerup', 'pointercancel'].forEach(function (evName) {
+  document.addEventListener(evName, function () {
+    [].forEach.call(document.querySelectorAll('.q10-cards .quiz-card'), function (card) {
+      card.style.left = '';
+      card.style.top = '';
+    });
+  });
+});
+</script>
+</body>
+</html>

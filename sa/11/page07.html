@@ -1,175 +1,206 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>인권 존중 포스터 프롬프트</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p07-ask{top:23px;line-height:1.2;z-index:2;width:1700px}
-        .p07-ask b{color:#2d5ee6}
-        .p07-photo{position:absolute;left:52px;top:106px;width:1824px;height:609px;box-sizing:border-box;border:solid 6px var(--c-navy);border-radius:30px;background:url('img/p07_bg.jpg') center / cover no-repeat}
-        .p07-belt{position:absolute;left:0;top:365px;width:1920px;height:220px;background:url('img/p07_belt.png') no-repeat}
-        .p07-panel{position:absolute;left:117px;top:540px;width:1686px;height:387px;box-sizing:border-box;border:solid 10px var(--c-white);border-radius:24px;background:var(--c-navy)}
-        .p07-blocks{position:absolute;left:70px;top:226px;width:1780px;height:280px}
-        .p07-blocks.is-slide{animation:p07-in .7s cubic-bezier(.2,.8,.2,1)}
-        @keyframes p07-in{from{transform:translateX(-1900px)}to{transform:none}}
-
-        .p07-block{--t:16px;position:absolute;top:26px;height:185px;box-sizing:border-box;padding:6px 14px 0;cursor:grab;touch-action:none;z-index:5;
-          display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Cafe24 Ssurround';font-size:42px;line-height:1.2;color:#211d44;letter-spacing:-0.04em;word-break:keep-all;-webkit-text-stroke:10px #fff;paint-order:stroke fill}
-        .p07-block.is-dragging{cursor:grabbing;z-index:60}
-        .p07-block.is-wrong{animation:fix-word-shake .3s ease}
-        .p07-block > .jig,.p07-slot > .jig{left:-40px;top:-40px}
-        .p07-block > .jig{z-index:-1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2))}
-        .p07-block .jig path,.p07-slot .jig path{stroke:var(--c-ink);stroke-width:8}
-        .p07-slot:not(.is-filled) .jig path{fill:var(--sf)!important}
-        .p07-block{padding-left:calc(var(--t) + 14px)}
-
-        .p07-slots{position:absolute;left:227px;top:680px;width:1436px;height:216px;display:flex;gap:0}
-        .p07-slot{--t:30px;--sf:#476589;position:relative;flex:1 1 0}
-        .p07-slot.is-over{--sf:#7f9fd0;outline:0}
-        .p07-slot{transition:transform .4s}
-        .p07-slot + .p07-slot{margin-left:40px}
-        .p07-slots.is-joined .p07-slot:nth-child(1){transform:translateX(40px)}
-        .p07-slots.is-joined .p07-slot:nth-child(3){transform:translateX(-40px)}
-        .p07-slot > .jig{z-index:1}
-        .p07-slot > .p07-block{position:absolute;left:0!important;top:0!important;width:100%!important;height:100%;cursor:default;font-size:52px}
-        .p07-slot > .p07-block > .jig{display:none}
-        .p07-label{position:absolute;top:-118px;left:16px;width:420px;height:97px;margin:0;box-sizing:border-box;padding-top:6px;display:flex;align-items:center;justify-content:center;border-radius:49px;background:#dff6ff;font-family:'Cafe24 Ssurround';font-size:58px;color:#2d5ee6;letter-spacing:-0.05em}
-
-        #p07Done{z-index:120}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인권 존중 포스터 프롬프트</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/match-drag.css">
+<style>
+@keyframes fix-word-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes p07-in{from{transform:translateX(-1900px)}to{transform:none}}
+.p07-ask{top:23px;line-height:1.2;z-index:2;width:1700px}
+.p07-ask b{color:#2d5ee6}
+.p07-photo{position:absolute;left:52px;top:106px;width:1824px;height:609px;box-sizing:border-box;border:solid 6px var(--c-navy);border-radius:30px;background:url('../../sa/11/img/p07_bg.jpg') center / cover no-repeat}
+.p07-belt{position:absolute;left:0;top:365px;width:1920px;height:220px;background:url('../../sa/11/img/p07_belt.png') no-repeat}
+.p07-panel{position:absolute;left:117px;top:540px;width:1686px;height:387px;box-sizing:border-box;border:solid 10px var(--c-white);border-radius:24px;background:var(--c-navy)}
+.p07-blocks{position:absolute;left:70px;top:226px;width:1780px;height:280px}
+.p07-blocks.is-slide{animation:p07-in .7s cubic-bezier(.2,.8,.2,1)}
+.jig{position:absolute;left:0;top:0;display:block;overflow:visible}
+.jig path{stroke-linejoin:round}
+.p07-block{--t:16px;position:absolute;top:26px;height:185px;box-sizing:border-box;padding:0 14px 0 calc(var(--t) + 14px);cursor:grab;touch-action:none;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--ff-title);font-size:var(--fs-44);line-height:1.2;color:#211d44;letter-spacing:-0.04em;word-break:keep-all;-webkit-text-stroke:10px var(--c-white);paint-order:stroke fill}
+.p07-block.is-dragging{cursor:grabbing;z-index:60}
+.p07-block.is-wrong{animation:fix-word-shake .3s ease}
+.p07-block > .jig,.p07-slot > .jig{left:-40px;top:-40px}
+.p07-block > .jig{z-index:-1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.2))}
+.p07-block .jig path,.p07-slot .jig path{stroke:var(--c-ink);stroke-width:8}
+.p07-slot:not(.is-filled) .jig path{fill:var(--sf)!important}
+.p07-slots{position:absolute;left:227px;top:680px;width:1436px;height:216px;display:flex;gap:0}
+.p07-slot{--t:30px;--sf:#476589;position:relative;flex:1 1 0;transition:transform .4s}
+.p07-slot.is-over{--sf:#7f9fd0;outline:0}
+.p07-slot + .p07-slot{margin-left:40px}
+.p07-slots.is-joined .p07-slot:nth-child(1){transform:translateX(40px)}
+.p07-slots.is-joined .p07-slot:nth-child(3){transform:translateX(-40px)}
+.p07-slot > .jig{z-index:1}
+.p07-slot > .p07-block{position:absolute;left:0!important;top:0!important;width:100%!important;height:100%;cursor:default;font-size:var(--fs-52)}
+.p07-slot > .p07-block > .jig{display:none}
+.p07-label{position:absolute;top:-118px;left:16px;width:420px;height:97px;margin:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:49px;background:var(--c-bg-soft);font-family:var(--ff-title);font-size:var(--fs-60);color:#2d5ee6;letter-spacing:-0.05em}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-          <p class="ask-pill p07-ask"><span><b>[누가, 어디서, 무엇을 하는지]</b> 구조에 맞춰<br>단어 블록을 알맞은 위치에 드래그해 보세요.</span></p>
-          <div class="p07-photo"></div>
-          <div class="p07-belt"></div>
-          <div class="p07-panel"></div>
-          <div class="p07-blocks" id="p07Blocks"></div>
-          <div class="p07-slots" id="p07Slots">
-            <div class="p07-slot" data-slot="who"><p class="p07-label">누가</p></div>
-            <div class="p07-slot" data-slot="where"><p class="p07-label">어디서</p></div>
-            <div class="p07-slot" data-slot="what"><p class="p07-label">무엇을 하는지</p></div>
-          </div>
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'sa', title: '인권 존중 포스터 프롬프트', next: 'page08.html' };
+</script>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var ROUNDS = [
+    [
+      { t: '놀이터에서', slot: 'where' },
+      { t: '싸우는<br>모습을' },
+      { t: '다양한<br>친구들이', slot: 'who' },
+      { t: '손잡고<br>웃는 모습을', slot: 'what' },
+      { t: '운동장에서', slot: 'where' }
+    ],
+    [
+      { t: '휠체어를 탄<br>학생과 친구들이', slot: 'who' },
+      { t: '경사로로', slot: 'where' },
+      { t: '서로 놀리는<br>모습을' },
+      { t: '함께 학교에<br>들어가는 모습을', slot: 'what' },
+      { t: '모른 척하는<br>모습을' }
+    ],
+    [
+      { t: '친구의 말을<br>무시하는 모습을' },
+      { t: '교실에서', slot: 'where' },
+      { t: '동아리실에서', slot: 'where' },
+      { t: '다양한<br>친구들이', slot: 'who' },
+      { t: '친구의 말을<br>잘 들어주는 모습을', slot: 'what' }
+    ]
+  ];
+  var PAL = [['#ffcf0e', '#ffb70e'], ['#4e97ff', '#7272fe'], ['#b463ca', '#a043ed'], ['#fb8b16', '#ef6a59'], ['#4bcc24', '#19aa73'], ['#da5ba6', '#bf4573']];
+  var EDGES = [0, 1, 0, -1];
+  var KNOB = [[0.36, 0, 0.38, 0, 0.38, 0.02], [0.38, 0.0863, 0.4337, 0.14, 0.5, 0.14], [0.5663, 0.14, 0.62, 0.0863, 0.62, 0.02], [0.62, 0, 0.64, 0, 0.67, 0]];
 
-          <div class="avatar-modal is-off" id="p07Done">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_correct.png" alt=""></div>
-              <div class="avatar-popup-body is-finish">
-                <p class="avatar-popup-text">인권 존중 포스터를 위한<br>프롬프트를 완성했어요!</p>
-                <p class="avatar-popup-sub" id="p07Sentence"></p>
-                <button class="avatar-popup-next card-btn is-popup js-sfx" id="p07Next" data-sound="sound/click.mp3">다음</button>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="인권 존중 포스터 프롬프트" data-next="page08.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const ROUNDS = [
-      [
-        { t: '놀이터에서', slot: 'where' },
-        { t: '싸우는<br>모습을' },
-        { t: '다양한<br>친구들이', slot: 'who' },
-        { t: '손잡고<br>웃는 모습을', slot: 'what' },
-        { t: '운동장에서', slot: 'where' }
-      ],
-      [
-        { t: '휠체어를 탄<br>학생과 친구들이', slot: 'who' },
-        { t: '경사로로', slot: 'where' },
-        { t: '서로 놀리는<br>모습을' },
-        { t: '함께 학교에<br>들어가는 모습을', slot: 'what' },
-        { t: '모른 척하는<br>모습을' }
-      ],
-      [
-        { t: '친구의 말을<br>무시하는 모습을' },
-        { t: '교실에서', slot: 'where' },
-        { t: '동아리실에서', slot: 'where' },
-        { t: '다양한<br>친구들이', slot: 'who' },
-        { t: '친구의 말을<br>잘 들어주는 모습을', slot: 'what' }
-      ]
-    ];
-    const plain = (t) => t.replace(/<br>/g, ' ');
-    const PAL = [['#ffcf0e', '#ffb70e'], ['#4e97ff', '#7272fe'], ['#b463ca', '#a043ed'], ['#fb8b16', '#ef6a59'], ['#4bcc24', '#19aa73'], ['#da5ba6', '#bf4573']];
-    const EDGES = [0, 1, 0, -1];
-    const drawSlot = (sl, colors) => {
-      const old = sl.querySelector(':scope > .jig');
-      if (old) old.remove();
-      sl.insertAdjacentHTML('afterbegin', jigSvgRect(452, 216, 40, EDGES, colors || null, 'slot-' + sl.dataset.slot));
-    };
-    const box = $('p07Blocks');
-    const slots = Array.from(document.querySelectorAll('.p07-slot'));
-    let round = 0;
-    slots.forEach((sl) => drawSlot(sl));
-
-    function show() {
-      $('p07Slots').classList.remove('is-joined');
-      slots.forEach((s) => {
-        s.classList.remove('is-filled', 'is-over');
-        delete s.dataset.filled;
-        Array.from(s.querySelectorAll('.p07-block')).forEach((b) => b.remove());
-        drawSlot(s);
-      });
-      box.innerHTML = '';
-      const items = shuffleArray(ROUNDS[round]);
-      const gap = 1780 / items.length;
-      const pal = shuffleArray(PAL);
-      const cards = items.map((it, i) => {
-        const el = document.createElement('div');
-        el.className = 'p07-block';
-        el.innerHTML = it.t;
-        el.dataset.slot = it.slot || '';
-        const colors = pal[i];
-        el.dataset.colors = JSON.stringify(colors);
-        el.dataset.text = plain(it.t);
-        const w = Math.min(gap - 48, 380);
-        el.style.width = w + 'px';
-        el.style.left = Math.round(gap * i + (gap - w) / 2) + 'px';
-        el.insertAdjacentHTML('afterbegin', jigSvgRect(w, 185, 40, EDGES, colors, 'blk-' + i));
-        box.appendChild(el);
-        return el;
-      });
-      restartAnim(box, 'is-slide');
-      initMatchDrag({
-        cards, zones: slots, slop: 30,
-        match: (card, zone) => card.dataset.slot === zone.dataset.slot,
-        onRight: (card, zone) => {
-          zone.classList.add('is-filled');
-          drawSlot(zone, JSON.parse(card.dataset.colors));
-        },
-        onWrong: (card) => {
-          playWrong();
-          restartAnim(card, 'is-wrong');
-        },
-        onDone: () => {
-          $('p07Slots').classList.add('is-joined');
-          const w = slots.map((s) => '[' + s.querySelector('.p07-block').dataset.text + ']');
-          $('p07Sentence').innerHTML = w[0] + '+' + w[1] + '<br>+' + w[2] + ' 그려줘';
-          setTimeout(() => $('p07Done').classList.remove('is-off'), 900);
-        }
-      });
-    }
-
-    $('p07Next').addEventListener('click', () => {
-      if (round === ROUNDS.length - 1) { navigateTo('page08.html'); return; }
-      $('p07Done').classList.add('is-off');
-      round += 1;
-      show();
+  function jigPathRect(w, h, m, edges) {
+    var D = Math.min(w, h);
+    var len = [w, h, w, h];
+    var corners = [[m, m], [m + w, m], [m + w, m + h], [m, m + h]];
+    var dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    var R = 0.075 * D;
+    var d = 'M' + (m + R) + ' ' + m;
+    edges.forEach(function (e, k) {
+      var x0 = corners[k][0], y0 = corners[k][1];
+      var dx = dirs[k][0], dy = dirs[k][1];
+      var L = len[k];
+      var pt = function (a, v) { return (x0 + a * dx + v * e * D * dy).toFixed(1) + ' ' + (y0 + a * dy - v * e * D * dx).toFixed(1); };
+      if (e) {
+        d += ' L' + pt(0.33 * L, 0);
+        KNOB.forEach(function (c) { d += ' C' + pt(c[0] * L, c[1]) + ' ' + pt(c[2] * L, c[3]) + ' ' + pt(c[4] * L, c[5]); });
+      }
+      var nx = corners[(k + 1) % 4][0], ny = corners[(k + 1) % 4][1];
+      var ndx = dirs[(k + 1) % 4][0], ndy = dirs[(k + 1) % 4][1];
+      d += ' L' + pt(L - R, 0) + ' Q' + nx + ' ' + ny + ' ' + (nx + ndx * R).toFixed(1) + ' ' + (ny + ndy * R).toFixed(1);
     });
-    show();
-  })();
-  </script>
+    return d + ' Z';
+  }
+
+  function jigSvgRect(sw, sh, m, edges, colors, id) {
+    return core.jigSvg({ w: sw, h: sh, m: m, d: jigPathRect(sw, sh, m, edges), colors: colors, id: id });
+  }
+
+  var ask = core.el('p', 'ask-pill p07-ask');
+  ask.innerHTML = '<span><b>[누가, 어디서, 무엇을 하는지]</b> 구조에 맞춰<br>단어 블록을 알맞은 위치에 드래그해 보세요.</span>';
+  main.appendChild(ask);
+  main.appendChild(core.el('div', 'p07-photo'));
+  main.appendChild(core.el('div', 'p07-belt'));
+  main.appendChild(core.el('div', 'p07-panel'));
+
+  var box = core.el('div', 'p07-blocks');
+  var slotsWrap = core.el('div', 'p07-slots');
+  var slots = [
+    { key: 'who', label: '누가' },
+    { key: 'where', label: '어디서' },
+    { key: 'what', label: '무엇을 하는지' }
+  ].map(function (info) {
+    var sl = core.el('div', 'p07-slot');
+    sl.dataset.slot = info.key;
+    sl.appendChild(core.el('p', 'p07-label', info.label));
+    slotsWrap.appendChild(sl);
+    return sl;
+  });
+  main.appendChild(box);
+  main.appendChild(slotsWrap);
+
+  var round = 0;
+  var donePop = core.popup({
+    kind: 'finish',
+    text: '인권 존중 포스터를 위한<br>프롬프트를 완성했어요!',
+    buttons: [{
+      label: '다음',
+      onClick: function () {
+        if (round === ROUNDS.length - 1) { core.go('page08.html', { silent: true }); return; }
+        donePop.hide();
+        round += 1;
+        show();
+      }
+    }]
+  });
+
+  function drawSlot(sl, colors) {
+    var old = sl.querySelector(':scope > .jig');
+    if (old) old.remove();
+    sl.insertAdjacentHTML('afterbegin', jigSvgRect(452, 216, 40, EDGES, colors || null, 'slot-' + sl.dataset.slot));
+  }
+
+  function show() {
+    slotsWrap.classList.remove('is-joined');
+    slots.forEach(function (s) {
+      s.classList.remove('is-filled', 'is-over');
+      delete s.dataset.filled;
+      Array.prototype.forEach.call(s.querySelectorAll('.p07-block'), function (b) { b.remove(); });
+      drawSlot(s);
+    });
+    box.innerHTML = '';
+    var items = core.shuffle(ROUNDS[round]);
+    var gap = 1780 / items.length;
+    var pal = core.shuffle(PAL);
+    var cards = items.map(function (it, i) {
+      var el = core.el('div', 'p07-block');
+      el.innerHTML = it.t;
+      el.dataset.slot = it.slot || '';
+      var colors = pal[i];
+      el.dataset.colors = JSON.stringify(colors);
+      el.dataset.text = it.t.replace(/<br>/g, ' ');
+      var w = Math.min(gap - 48, 380);
+      el.style.width = w + 'px';
+      el.style.left = Math.round(gap * i + (gap - w) / 2) + 'px';
+      el.insertAdjacentHTML('afterbegin', jigSvgRect(w, 185, 40, EDGES, colors, 'blk-' + i));
+      box.appendChild(el);
+      return el;
+    });
+    core.restartAnim(box, 'is-slide');
+    core.matchDrag({
+      cards: cards,
+      zones: slots,
+      slop: 30,
+      match: function (card, zone) { return card.dataset.slot === zone.dataset.slot; },
+      onRight: function (card, zone) {
+        zone.classList.add('is-filled');
+        drawSlot(zone, JSON.parse(card.dataset.colors));
+      },
+      onWrong: function (card, zone) {
+        if (!zone) core.playWrong();
+        core.restartAnim(card, 'is-wrong');
+      },
+      onDone: function () {
+        slotsWrap.classList.add('is-joined');
+        var w = slots.map(function (s) { return '[' + s.querySelector('.p07-block').dataset.text + ']'; });
+        setTimeout(function () {
+          donePop.set({ sub: w[0] + '+' + w[1] + '<br>+' + w[2] + ' 그려줘' }).show();
+        }, 900);
+      }
+    });
+  }
+
+  show();
+  core.shown.then(function () {
+    if (round === 0) core.restartAnim(box, 'is-slide');
+  });
+};
+</script>
 </body>
 </html>

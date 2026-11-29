@@ -1,569 +1,546 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>퀵 드로우로 AI와 그림 대결</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p09-qd{position:absolute;left:40px;top:20px;width:1840px;height:920px;box-sizing:border-box;border:solid 6px var(--c-navy);border-radius:24px;background:#fff;overflow:hidden;font-family:'Pretendard',sans-serif}
-        .p09-bar{position:absolute;left:0;top:0;right:0;height:96px;background:#fdd13a;border-bottom:solid 6px #e2e2e2;z-index:1}
-        .p09-bar .t{position:absolute;left:30px;top:50%;transform:translateY(-50%);font-size:34px;color:#a07a1a}
-        .p09-bar .tm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:140px;height:60px;background:#fff;display:flex;align-items:center;justify-content:center;font-family:Consolas,monospace;font-size:30px;color:#222}
-        .p09-bar .ic{position:absolute;top:14px;width:64px;height:62px;border-radius:6px;background:#efe6cf;box-shadow:inset 0 -12px 0 #d9cba6;display:flex;align-items:center;justify-content:center;padding-bottom:10px;box-sizing:border-box;font-size:30px;color:#fff}
-        .p09-cv{position:absolute;left:0;top:102px;width:1828px;height:608px;z-index:1;touch-action:none}
-        .p09-cv.is-free{cursor:crosshair}
-        .p09-cv path,.p09-cv polyline{fill:none;stroke:#111;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
-        .p09-cv path{stroke-dasharray:1.05 2;stroke-dashoffset:1.05;transition:none}
-        .p09-cv path:not(.is-on){visibility:hidden}
-        .p09-cv path.is-on{stroke-dashoffset:0}
-        .p09-ai{position:absolute;left:50%;top:620px;transform:translateX(-50%);min-width:120px;height:66px;padding:0 30px;box-sizing:border-box;border-radius:8px;background:#f2f2f2;display:flex;align-items:center;justify-content:center;font-size:34px;color:#333;white-space:nowrap;z-index:1}
-        .p09-ai:after{content:'';position:absolute;left:50%;bottom:-20px;margin-left:-14px;border:14px solid transparent;border-top:20px solid #f2f2f2;border-bottom:0}
-        .p09-fc{position:absolute;top:384px;height:110px;padding:0 50px;box-sizing:border-box;display:flex;align-items:center;border:solid 5px var(--c-purple);border-radius:20px;background:#fff;font-family:'Cafe24 Ssurround';font-size:46px;color:var(--c-purple);z-index:1;opacity:0;animation:p09Pop .5s ease-out forwards}
-        @keyframes p09Pop{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
-        .p09-start{position:absolute;left:0;top:0;right:0;bottom:0;background:#fdd13a;z-index:2;text-align:center;color:#111}
-        .p09-start[hidden]{display:none}
-        .p09-intro{position:absolute;left:0;top:0;right:0;bottom:200px;background:#fff;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 80px;box-sizing:border-box;text-align:center}
-        .p09-intro[hidden]{display:none}
-        .p09-intro-logo{height:390px;width:auto;object-fit:contain;display:block}
-        .p09-intro-title{margin:8px 0 0;font-size:38px;font-weight:700;color:#222;letter-spacing:-0.02em}
-        .p09-intro-desc{margin:0;font-size:26px;line-height:1.5;color:#333;letter-spacing:-0.02em}
-        .p09-intro-desc span{color:#e6a800;font-weight:700;border-bottom:2px solid #e6a800;padding-bottom:1px}
-        .p09-start .n{position:absolute;left:0;right:0;top:60px;margin:0;font-size:34px;color:#a07a1a}
-        .p09-start .m{position:absolute;left:0;right:0;top:180px;margin:0;font-size:44px}
-        .p09-start .it{position:absolute;left:0;right:0;top:260px;margin:0;font-size:96px;line-height:1.1}
-        .p09-start .s{position:absolute;left:0;right:0;top:410px;margin:0;font-size:44px}
-        .p09-ok{position:absolute;left:50%;top:500px;transform:translateX(-50%);width:300px;height:76px;box-sizing:content-box;display:flex;align-items:center;justify-content:center;background:#2fa84f;border-bottom:solid 10px #1d7a37;box-shadow:10px 10px 0 #e2b92c;font-size:40px;color:#fff;text-decoration:none;cursor:pointer}
-        .p09-gd{position:absolute;left:0;right:0;bottom:0;height:200px;background:var(--c-pale);border-top:solid 5px var(--c-navy);z-index:5}
-        .p09-ch{position:absolute;left:0;bottom:0;height:360px;z-index:6}
-        .p09-tx{position:absolute;left:300px;right:460px;top:0;bottom:0;margin:0;display:flex;align-items:center;font-family:'Cafe24 Ssurround';font-size:46px;line-height:1.25;color:var(--c-purple);letter-spacing:-0.04em;word-break:keep-all}
-        .p09-tx.is-small{font-size:46px;letter-spacing:-0.06em}
-        .p09-btn{position:absolute;right:40px;top:50%;transform:translateY(-50%);margin:0;white-space:nowrap}
-        .p09-btn[hidden]{display:none}
-        .p09-ai[hidden]{display:none}
-        .p09-guide{display:none}
-        .p09-cv.is-fish .p09-guide{display:inline}
-        .p09-cv .p09-guide path{visibility:visible;stroke:#c9c9d6;stroke-width:6;stroke-dasharray:14 14;stroke-dashoffset:0;fill:none;stroke-linecap:round}
-        .p09-cv path.p09-trace-guide{display:none;visibility:visible;stroke:#c9c9d6;stroke-width:10;stroke-dasharray:14 14;stroke-dashoffset:0;fill:none;stroke-linecap:round;stroke-linejoin:round}
-        .p09-cv.is-trace path.p09-trace-guide{display:inline}
-        .p09-pk{width:1700px;max-width:1700px;padding:60px 50px 60px}
-        .p09-pk .avatar-card-title{margin-bottom:30px}
-        .p09-pk .avatar-card-text{font-size:66px}
-        .p09-row{display:flex;flex-wrap:wrap;justify-content:center;gap:40px;margin-top:50px}
-        .p09-row .card-btn{margin:0;min-width:0;width:500px;height:100px;font-size:60px;display:flex;align-items:center;justify-content:center;padding:5px 0 0 0}
-        .ox-result-wrong.is-avatar.p09-wrong{z-index:120}
-    </style>
-</head>
-<body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default" id="p09Main">
-          <div class="p09-qd">
-            <div class="p09-bar"><span class="t" id="p09Title"></span><span class="tm">00:20</span><span class="ic" style="right:162px">✎</span><span class="ic" style="right:90px">»</span><span class="ic" style="right:18px">✕</span></div>
-            <svg class="p09-cv" id="p09Cv" viewBox="0 0 1828 608">
-              <path id="p09TraceGuide" class="p09-trace-guide"/>
-              <path id="p09Circle" transform="translate(0 54)" pathLength="1" d="M914 52 C1010 42 1075 117 1068 207 C1062 297 990 354 905 352 C815 350 755 287 760 200 C765 117 825 62 920 54 C940 53 950 58 960 64"/>
-              <path id="p09Stem" transform="translate(0 54)" pathLength="1" d="M905 50 C912 25 922 5 936 -8"/>
-              <path id="p09Banana" transform="translate(-20 90)" pathLength="1" d="M760 110 C790 235 920 325 1100 140 C1112 127 1096 110 1082 117 C940 235 840 195 800 95 C792 77 764 90 760 110"/>
-              <path id="p09Scribble" pathLength="1" d="M740 310 C680 230 760 150 880 180 C1020 215 1090 140 970 120 C840 100 790 260 930 285 C1060 310 1120 210 1010 175 C910 145 810 220 850 320 C885 405 1020 390 1060 310 C1095 240 980 210 920 250"/>
-              <g id="p09Fish" class="p09-guide">
-                <path id="p09FishBody" d="M634 260 a190 130 0 1 0 380 0 a190 130 0 1 0 -380 0 Z"/>
-                <path id="p09FishTail" d="M994 260 L1194 130 L1194 390 Z"/>
-                <path id="p09FishEye" d="M714 225 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z"/>
-              </g>
-              <g id="p09Free"></g>
-            </svg>
-            <div class="p09-ai" id="p09Ai" hidden></div>
-            <div id="p09Cards"></div>
-            <div class="p09-intro" id="p09Intro">
-              <img class="p09-intro-logo" src="img/p09_qd_logo.png" alt="QUICK, DRAW!">
-              <p class="p09-intro-title">머신 러닝 기술이 학습을 통해 낙서를 인식할 수 있을까요?</p>
-              <p class="p09-intro-desc">여러분의 그림으로 머신 러닝의 학습을 도와주세요. Google은 머신 러닝 연구를 위해<br><span>세계 최대의 낙서 데이터 세트</span>를 오픈소스로 공유합니다</p>
-            </div>
-            <div class="p09-start" id="p09Start" hidden>
-              <p class="n" id="p09StartN"></p>
-              <p class="m">다음을 그리세요</p>
-              <p class="it" id="p09Item"></p>
-              <p class="s">20초 이내</p>
-              <a href="javascript:;" class="p09-ok js-sfx" id="p09Ok" data-sound="sound/click.mp3">알겠어요!</a>
-            </div>
-            <div class="p09-gd"><p class="p09-tx" id="p09Tx"></p><a href="javascript:;" class="card-btn is-popup p09-btn js-sfx" id="p09Btn" data-sound="sound/click.mp3" hidden></a></div>
-            <img class="p09-ch" src="../img/character/gwa_main_point.png" alt="">
-          </div>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>퀵 드로우로 AI와 그림 대결</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/step-flow.css">
+<style>
+.p09-qd{position:absolute;left:40px;top:20px;width:1840px;height:920px;box-sizing:border-box;border:solid 6px var(--c-navy);border-radius:var(--r-m);background:var(--c-white);overflow:hidden;font-family:var(--ff-body)}
+.p09-bar{position:absolute;left:0;top:0;right:0;height:96px;background:#fdd13a;border-bottom:solid 6px #e2e2e2;z-index:1}
+.p09-bar .t{position:absolute;left:30px;top:50%;transform:translateY(-50%);font-size:var(--fs-32);color:#a07a1a}
+.p09-bar .tm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:140px;height:60px;background:var(--c-white);display:flex;align-items:center;justify-content:center;font-family:Consolas,monospace;font-size:30px;color:var(--c-gray-8)}
+.p09-bar .ic{position:absolute;top:14px;width:64px;height:62px;border-radius:6px;background:#efe6cf;box-shadow:inset 0 -12px 0 #d9cba6;display:flex;align-items:center;justify-content:center;padding-bottom:10px;box-sizing:border-box;font-size:var(--fs-32);color:var(--c-white)}
+.p09-cv{position:absolute;left:0;top:102px;width:1828px;height:608px;z-index:1;touch-action:none}
+.p09-cv.is-free{cursor:crosshair}
+.p09-cv path,.p09-cv polyline{fill:none;stroke:#111;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.p09-cv path{stroke-dasharray:1.05 2;stroke-dashoffset:1.05;transition:none}
+.p09-cv path:not(.is-on){visibility:hidden}
+.p09-cv path.is-on{stroke-dashoffset:0}
+.p09-ai{position:absolute;left:50%;top:620px;transform:translateX(-50%);min-width:120px;height:66px;padding:0 30px;box-sizing:border-box;border-radius:8px;background:#f2f2f2;display:flex;align-items:center;justify-content:center;font-size:var(--fs-32);color:#333;white-space:nowrap;z-index:1}
+.p09-ai:after{content:'';position:absolute;left:50%;bottom:-20px;margin-left:-14px;border:14px solid transparent;border-top:20px solid #f2f2f2;border-bottom:0}
+.p09-fc{position:absolute;top:384px;height:110px;padding:0 50px;box-sizing:border-box;display:flex;align-items:center;border:solid 5px var(--c-purple);border-radius:20px;background:var(--c-white);font-family:var(--ff-title);font-size:var(--fs-44);color:var(--c-purple);z-index:1;opacity:0;animation:p09Pop .5s ease-out forwards}
+@keyframes p09Pop{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
+.p09-start{position:absolute;left:0;top:0;right:0;bottom:0;background:#fdd13a;z-index:2;text-align:center;color:#111}
+.p09-start[hidden]{display:none}
+.p09-intro{position:absolute;left:0;top:0;right:0;bottom:200px;background:var(--c-white);z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 80px;box-sizing:border-box;text-align:center}
+.p09-intro[hidden]{display:none}
+.p09-intro-logo{height:390px;width:auto;object-fit:contain;display:block}
+.p09-intro-title{margin:8px 0 0;font-size:var(--fs-36);font-weight:700;color:var(--c-gray-8);letter-spacing:-0.02em}
+.p09-intro-desc{margin:0;font-size:26px;line-height:1.5;color:#333;letter-spacing:-0.02em}
+.p09-intro-desc span{color:#e6a800;font-weight:700;border-bottom:2px solid #e6a800;padding-bottom:1px}
+.p09-start .n{position:absolute;left:0;right:0;top:60px;margin:0;font-size:var(--fs-32);color:#a07a1a}
+.p09-start .m{position:absolute;left:0;right:0;top:180px;margin:0;font-size:var(--fs-44)}
+.p09-start .it{position:absolute;left:0;right:0;top:260px;margin:0;font-size:var(--fs-90);line-height:1.1}
+.p09-start .s{position:absolute;left:0;right:0;top:410px;margin:0;font-size:var(--fs-44)}
+.p09-ok{position:absolute;left:50%;top:500px;transform:translateX(-50%);width:300px;height:76px;box-sizing:content-box;display:flex;align-items:center;justify-content:center;background:#2fa84f;border-bottom:solid 10px #1d7a37;box-shadow:10px 10px 0 #e2b92c;font-size:var(--fs-40);color:var(--c-white);text-decoration:none;cursor:pointer}
+.p09-gd{position:absolute;left:0;right:0;bottom:0;height:200px;background:#eef3fb;border-top:solid 5px var(--c-navy);z-index:5}
+.p09-ch{position:absolute;left:0;bottom:0;height:360px;z-index:6}
+.p09-tx{position:absolute;left:300px;right:460px;top:0;bottom:0;margin:0;display:flex;align-items:center;font-family:var(--ff-title);font-size:var(--fs-44);line-height:1.25;color:var(--c-purple);letter-spacing:-0.04em;word-break:keep-all}
+.p09-tx.is-small{font-size:var(--fs-44);letter-spacing:-0.06em}
+.p09-btn{position:absolute;right:40px;top:50%;transform:translateY(-50%);margin:0;white-space:nowrap}
+.p09-btn[hidden]{display:none}
+.p09-ai[hidden]{display:none}
+.p09-guide{display:none}
+.p09-cv.is-fish .p09-guide{display:inline}
+.p09-cv .p09-guide path{visibility:visible;stroke:#c9c9d6;stroke-width:6;stroke-dasharray:14 14;stroke-dashoffset:0;fill:none;stroke-linecap:round}
+.p09-cv path.p09-trace-guide{display:none;visibility:visible;stroke:#c9c9d6;stroke-width:10;stroke-dasharray:14 14;stroke-dashoffset:0;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.p09-cv.is-trace path.p09-trace-guide{display:inline}
+.p09-pk{width:1700px;max-width:1700px;padding:60px 50px 60px}
+.p09-pk .avatar-card-title{margin-bottom:30px}
+.p09-pk .avatar-card-text{font-size:var(--fs-66)}
+.p09-row{display:flex;flex-wrap:wrap;justify-content:center;gap:40px;margin-top:50px}
+.p09-row .card-btn{margin:0;min-width:0;width:500px;height:100px;font-size:var(--fs-60);display:flex;align-items:center;justify-content:center;padding:5px 0 0 0}
+.p09-row .card-btn.is-selected{color:var(--c-orchid);box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line)}
+.avatar-modal.is-wrong{z-index:120}
+.card-btn.is-popup{font-size:var(--fs-48)}
+</style>
+</head><body><div id="app"></div>
+<script>window.PAGE = { type: 'custom', subject: 'gwa', title: '퀵 드로우로 AI와 그림 대결', next: 'page10.html' };</script>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var qd = core.el('div', 'p09-qd');
+  var bar = core.el('div', 'p09-bar');
+  var titleEl = core.el('span', 't');
+  var tmEl = core.el('span', 'tm', '00:20');
+  bar.appendChild(titleEl);
+  bar.appendChild(tmEl);
+  [['162', '✎'], ['90', '»'], ['18', '✕']].forEach(function (ic) {
+    var s = core.el('span', 'ic', ic[1]);
+    s.style.right = ic[0] + 'px';
+    bar.appendChild(s);
+  });
+  qd.appendChild(bar);
 
-          <div class="avatar-modal is-off" id="p09Pick" style="z-index:30">
-            <div class="avatar-card p09-pk"><p class="avatar-card-title" id="p09PkTitle"></p><p class="avatar-card-text" id="p09PkText"></p><div class="p09-row" id="p09PkRow"></div></div>
-          </div>
+  var ns = 'http://www.w3.org/2000/svg';
+  var cv = document.createElementNS(ns, 'svg');
+  cv.setAttribute('class', 'p09-cv');
+  cv.setAttribute('viewBox', '0 0 1828 608');
+  cv.innerHTML = '<path id="p09TraceGuide" class="p09-trace-guide"/><path id="p09Circle" transform="translate(0 54)" pathLength="1" d="M914 52 C1010 42 1075 117 1068 207 C1062 297 990 354 905 352 C815 350 755 287 760 200 C765 117 825 62 920 54 C940 53 950 58 960 64"/><path id="p09Stem" transform="translate(0 54)" pathLength="1" d="M905 50 C912 25 922 5 936 -8"/><path id="p09Banana" transform="translate(-20 90)" pathLength="1" d="M760 110 C790 235 920 325 1100 140 C1112 127 1096 110 1082 117 C940 235 840 195 800 95 C792 77 764 90 760 110"/><path id="p09Scribble" pathLength="1" d="M740 310 C680 230 760 150 880 180 C1020 215 1090 140 970 120 C840 100 790 260 930 285 C1060 310 1120 210 1010 175 C910 145 810 220 850 320 C885 405 1020 390 1060 310 C1095 240 980 210 920 250"/><g id="p09Fish" class="p09-guide"><path id="p09FishBody" d="M634 260 a190 130 0 1 0 380 0 a190 130 0 1 0 -380 0 Z"/><path id="p09FishTail" d="M994 260 L1194 130 L1194 390 Z"/><path id="p09FishEye" d="M714 225 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z"/></g><g id="p09Free"></g>';
+  qd.appendChild(cv);
+  var freeG = cv.querySelector('#p09Free');
 
-          <div class="ox-result-wrong is-avatar is-off p09-wrong" id="p09Wrong">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body"><p class="avatar-popup-text" id="p09WrongTx"></p></div>
-            </div>
-          </div>
+  var ai = core.el('div', 'p09-ai'); ai.hidden = true;
+  var cardsBox = core.el('div');
+  qd.appendChild(ai);
+  qd.appendChild(cardsBox);
 
-          <div class="avatar-modal is-off" id="p09Done">
-            <div class="avatar-card">
-              <img class="avatar-card-avatar" src="../../resources/img/common/avatar_finish.png" alt="">
-              <div class="step-flow">
-                <div class="step-panel">
-                  <div class="avatar-card-body">
-                    <p class="avatar-card-text">오늘 배운 두 가지를 기억해요! 첫 번째, 퀵 드로우는 많은 그림을 공부해서 그림 속의 특징을 보고 정답을 찾아요.</p>
-                  </div>
-                  <a href="javascript:;" class="avatar-card-btn card-btn is-popup js-nav-effect js-sfx" data-sound="sound/click.mp3">다음</a>
-                </div>
-                <div class="step-panel is-hidden">
-                  <div class="avatar-card-body">
-                    <p class="avatar-card-text">두 번째, AI는 특징을 보고 정답을 찾기 때문에 특징이 보이지 않으면 알아 보지 못해요.</p>
-                  </div>
-                  <a href="javascript:;" class="avatar-card-btn card-btn is-popup js-nav-effect js-sfx" data-sound="sound/click.mp3">다음</a>
-                </div>
-                <div class="step-panel is-hidden">
-                  <div class="avatar-card-body">
-                    <p class="avatar-card-text">이제 퀴즈를 풀며 배운 내용을 확인해볼까요?</p>
-                  </div>
-                  <a href="page10.html" class="avatar-card-btn card-btn is-popup js-nav-effect js-sfx" data-sound="sound/click.mp3">다음</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
+  var introEl = core.el('div', 'p09-intro');
+  var logo = core.picture('img/p09_qd_logo.png'); logo.className = 'p09-intro-logo'; logo.alt = 'QUICK, DRAW!';
+  introEl.appendChild(logo);
+  introEl.appendChild(core.el('p', 'p09-intro-title', '머신 러닝 기술이 학습을 통해 낙서를 인식할 수 있을까요?'));
+  var desc = core.el('p', 'p09-intro-desc');
+  desc.innerHTML = '여러분의 그림으로 머신 러닝의 학습을 도와주세요. Google은 머신 러닝 연구를 위해<br><span>세계 최대의 낙서 데이터 세트</span>를 오픈소스로 공유합니다';
+  introEl.appendChild(desc);
+  qd.appendChild(introEl);
 
-  <script src="../../resources/js/header.js" data-title="퀵 드로우로 AI와 그림 대결" data-next="page10.html"></script>
-  <script src="../../resources/js/toc-gwa.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const FISH_GUIDE_ON = false;
-    const FISH = FISH_GUIDE_ON || /[?&]fish(=|&|$)/.test(location.search);
-    const INTRO = [
-      '퀵 드로우는 그림을 보고 무엇인지 알아맞히는 AI예요.<br>전 세계 사람들이 그린 그림을 아주 많이 공부 했다고 해요.',
-      '문제가 나오면 특징이 무엇인지 잘 생각해보세요.',
-      '그림을 잘 그리지 못해도, 물건의 특징이 잘 드러나면 AI가 알아볼 수 있어요!'
-    ];
-    const INTRO_BTN = ['다음', '다음', '시작하기'];
-    const PICKS = {
-      apple: {
-        title: '사과',
-        text: 'AI가 사과인 걸 알아보려면 어떤 특징을 그려야 할까요? 알맞은 특징 카드를 2장 골라보세요.',
-        cards: [['동그란 모양', 1], ['줄무늬', 0], ['위에 짧은 꼭지', 1], ['길쭉한 모양', 0], ['콕콕 박힌 씨앗', 0]],
-        wrong: '사과가 어떻게 생겼을까요?<br>사과의 모양과 특징을 생각해 보세요.', next: 3
-      },
-      banana: {
-        title: '바나나',
-        text: 'AI가 바나나인 걸 알아보려면 어떤 특징을 그려야 할까요? 알맞은 특징 카드를 2장 골라보세요.',
-        cards: [['길쭉한 모양', 1], ['똑바로 된 모양', 0], ['휘어진 모양', 1], ['점박이', 0], ['별 모양', 0]],
-        wrong: '바나나가 어떻게 생겼을까요?<br>바나나의 모양과 특징을 생각해 보세요.', next: 9
-      }
-    };
-    const STEPS = {
-      1: { screen: 'start', n: '그림 1/6', item: '사과', text: '먼저, 사과를 그려볼까요? ‘알겠어요!’ 버튼을 클릭하세요.', to: 2 },
-      2: { pick: 'apple' },
-      3: { title: '사과 그리기', ai: '...', draws: [], text: '화이트보드에 사과를 그려보세요. 먼저 동그라미를 그려볼까요?', trace: { id: 'p09Circle', tx: 0, ty: 54, tol: 44, next: 4, ai: [[0.2, '동그라미?'], [0.45, '동그라미? 공?'], [0.65, '동그라미? 공? 시계?']] } },
-      4: { title: '사과 그리기', ai: '동그라미? 공? 시계?', draws: ['p09Circle'], text: '이제 동그라미 위에 짧은 꼭지를 그려보세요.', trace: { id: 'p09Stem', tx: 0, ty: 54, tol: 48, next: 5 } },
-      5: { title: '사과 그리기', ai: '아, 사과예요! 맞았어요.', draws: ['p09Circle', 'p09Stem'], text: '두 가지 특징을 그리니까 바로 맞혔어요!', btn: '다음', act: () => go(6, true) },
-      6: { title: '사과 그리기', ai: '아, 사과예요! 맞았어요.', draws: ['p09Circle', 'p09Stem'], cards: true, text: '동그란 모양과 꼭지가 함께 보이면, 미리 공부한 사과의 특징과 같아서 정답을 찾을 수 있어요.', btn: '다음', act: () => go(7) },
-      7: { screen: 'start', n: '그림 2/6', item: '바나나', text: '이번에는 특징을 생각하며 바나나를 그려볼까요?', to: 8 },
-      8: { pick: 'banana' },
-      9: { title: '바나나 그리기', ai: '...', draws: [], text: '화이트보드에 바나나를 그려보세요.', trace: { id: 'p09Banana', tx: -20, ty: 90, tol: 44, next: 10, ai: [[0.25, '막대기?'], [0.55, '자?']] } },
-      10: { title: '바나나 그리기', ai: '아, 바나나예요!', draws: ['p09Banana'], text: '두 가지 특징을 그리니까 바로 맞혔어요!', btn: '다음', act: () => go(11) },
-      11: { screen: 'start', n: '그림 3/6', item: '아무 선이나 마구 그려 보세요', text: '만약 특징이 없는 그림을 그리면 퀵 드로우는 알아 맞힐 수 있을까요?', to: 12 },
-      12: { title: '아무 선 그리기', ai: '...', draws: [], text: '아무 선이나 마구 그려 보세요.', btn: '아무 선 그리기', act: () => drawScribble() },
-      13: { done: true }
-    };
-    if (FISH) {
-      STEPS[11].item = '물고기를 따라 그려 보세요';
-      STEPS[11].text = '이번에는 점선을 따라 물고기를 그려 볼까요?';
-      STEPS[12].title = '물고기를 따라 그려 보세요';
-      STEPS[12].text = '점선을 따라 물고기를 그려 보세요.';
+  var startEl = core.el('div', 'p09-start'); startEl.hidden = true;
+  var startN = core.el('p', 'n');
+  var itemEl = core.el('p', 'it');
+  startEl.appendChild(startN);
+  startEl.appendChild(core.el('p', 'm', '다음을 그리세요'));
+  startEl.appendChild(itemEl);
+  startEl.appendChild(core.el('p', 's', '20초 이내'));
+  var okBtn = core.el('a', 'p09-ok js-sfx', '알겠어요!');
+  okBtn.href = 'javascript:;';
+  okBtn.dataset.sound = 'sound/click.mp3';
+  startEl.appendChild(okBtn);
+  qd.appendChild(startEl);
+
+  var gd = core.el('div', 'p09-gd');
+  var tx = core.el('p', 'p09-tx');
+  var btn = core.el('a', 'card-btn is-popup p09-btn js-sfx');
+  btn.href = 'javascript:;';
+  btn.dataset.sound = 'sound/click.mp3';
+  btn.hidden = true;
+  gd.appendChild(tx);
+  gd.appendChild(btn);
+  qd.appendChild(gd);
+
+  var chImg = core.el('img', 'p09-ch');
+  chImg.src = core.characterUrl('gwa', 'main_point');
+  chImg.alt = '';
+  qd.appendChild(chImg);
+  main.appendChild(qd);
+
+  var pickModal = core.el('div', 'avatar-modal is-off');
+  pickModal.style.zIndex = '30';
+  var pkCard = core.el('div', 'avatar-card p09-pk');
+  var pkTitle = core.el('p', 'avatar-card-title');
+  var pkText = core.el('p', 'avatar-card-text');
+  var pkRow = core.el('div', 'p09-row');
+  pkCard.appendChild(pkTitle);
+  pkCard.appendChild(pkText);
+  pkCard.appendChild(pkRow);
+  pickModal.appendChild(pkCard);
+  main.appendChild(pickModal);
+
+  var wrongPop = core.popup({
+    subject: 'gwa',
+    kind: 'wrong',
+    text: '',
+    autoClose: 2000,
+    parent: main
+  });
+
+  var doneModal = core.el('div', 'avatar-modal is-off');
+  var doneCard = core.el('div', 'avatar-card');
+  var doneAv = core.el('img', 'avatar-card-avatar');
+  doneAv.src = core.legacy + 'img/common/avatar_finish.png';
+  doneAv.alt = '';
+  doneCard.appendChild(doneAv);
+  var flow = core.el('div', 'step-flow');
+  [
+    '오늘 배운 두 가지를 기억해요! 첫 번째, 퀵 드로우는 많은 그림을 공부해서 그림 속의 특징을 보고 정답을 찾아요.',
+    '두 번째, AI는 특징을 보고 정답을 찾기 때문에 특징이 보이지 않으면 알아 보지 못해요.',
+    '이제 퀴즈를 풀며 배운 내용을 확인해볼까요?'
+  ].forEach(function (t) {
+    var sp = core.el('div', 'step-panel');
+    var bd = core.el('div', 'avatar-card-body');
+    bd.appendChild(core.el('p', 'avatar-card-text', t));
+    sp.appendChild(bd);
+    var a = core.el('a', 'avatar-card-btn card-btn is-popup js-nav-effect js-sfx', '다음');
+    a.href = 'page10.html';
+    a.dataset.sound = 'sound/click.mp3';
+    sp.appendChild(a);
+    flow.appendChild(sp);
+  });
+  doneCard.appendChild(flow);
+  doneModal.appendChild(doneCard);
+  main.appendChild(doneModal);
+  core.stepFlow(flow);
+
+  var FISH = /[?&]fish(=|&|$)/.test(location.search);
+  var INTRO = [
+    '퀵 드로우는 그림을 보고 무엇인지 알아맞히는 AI예요.<br>전 세계 사람들이 그린 그림을 아주 많이 공부 했다고 해요.',
+    '문제가 나오면 특징이 무엇인지 잘 생각해보세요.',
+    '그림을 잘 그리지 못해도, 물건의 특징이 잘 드러나면 AI가 알아볼 수 있어요!'
+  ];
+  var INTRO_BTN = ['다음', '다음', '시작하기'];
+  var PICKS = {
+    apple: {
+      title: '사과',
+      text: 'AI가 사과인 걸 알아보려면 어떤 특징을 그려야 할까요? 알맞은 특징 카드를 2장 골라보세요.',
+      cards: [['동그란 모양', 1], ['줄무늬', 0], ['위에 짧은 꼭지', 1], ['길쭉한 모양', 0], ['콕콕 박힌 씨앗', 0]],
+      wrong: '사과가 어떻게 생겼을까요?<br>사과의 모양과 특징을 생각해 보세요.', next: 3
+    },
+    banana: {
+      title: '바나나',
+      text: 'AI가 바나나인 걸 알아보려면 어떤 특징을 그려야 할까요? 알맞은 특징 카드를 2장 골라보세요.',
+      cards: [['길쭉한 모양', 1], ['똑바로 된 모양', 0], ['휘어진 모양', 1], ['점박이', 0], ['별 모양', 0]],
+      wrong: '바나나가 어떻게 생겼을까요?<br>바나나의 모양과 특징을 생각해 보세요.', next: 9
     }
-    const FEATURES = [['동그란 모양', 250], ['위에 짧은 꼭지', 1240]];
-    const FREE_WORDS = ['구름? 실?', '잘 모르겠어요…', '?'];
+  };
+  var STEPS = {
+    1: { screen: 'start', n: '그림 1/6', item: '사과', text: '먼저, 사과를 그려볼까요? ‘알겠어요!’ 버튼을 클릭하세요.', to: 2 },
+    2: { pick: 'apple' },
+    3: { title: '사과 그리기', ai: '...', draws: [], text: '화이트보드에 사과를 그려보세요. 먼저 동그라미를 그려볼까요?', trace: { id: 'p09Circle', tx: 0, ty: 54, tol: 44, next: 4, ai: [[0.2, '동그라미?'], [0.45, '동그라미? 공?'], [0.65, '동그라미? 공? 시계?']] } },
+    4: { title: '사과 그리기', ai: '동그라미? 공? 시계?', draws: ['p09Circle'], text: '이제 동그라미 위에 짧은 꼭지를 그려보세요.', trace: { id: 'p09Stem', tx: 0, ty: 54, tol: 48, next: 5 } },
+    5: { title: '사과 그리기', ai: '아, 사과예요! 맞았어요.', draws: ['p09Circle', 'p09Stem'], text: '두 가지 특징을 그리니까 바로 맞혔어요!', btn: '다음', act: function () { go(6, true); } },
+    6: { title: '사과 그리기', ai: '아, 사과예요! 맞았어요.', draws: ['p09Circle', 'p09Stem'], cards: true, text: '동그란 모양과 꼭지가 함께 보이면, 미리 공부한 사과의 특징과 같아서 정답을 찾을 수 있어요.', btn: '다음', act: function () { go(7); } },
+    7: { screen: 'start', n: '그림 2/6', item: '바나나', text: '이번에는 특징을 생각하며 바나나를 그려볼까요?', to: 8 },
+    8: { pick: 'banana' },
+    9: { title: '바나나 그리기', ai: '...', draws: [], text: '화이트보드에 바나나를 그려보세요.', trace: { id: 'p09Banana', tx: -20, ty: 90, tol: 44, next: 10, ai: [[0.25, '막대기?'], [0.55, '자?']] } },
+    10: { title: '바나나 그리기', ai: '아, 바나나예요!', draws: ['p09Banana'], text: '두 가지 특징을 그리니까 바로 맞혔어요!', btn: '다음', act: function () { go(11); } },
+    11: { screen: 'start', n: '그림 3/6', item: '아무 선이나 마구 그려 보세요', text: '만약 특징이 없는 그림을 그리면 퀵 드로우는 알아 맞힐 수 있을까요?', to: 12 },
+    12: { title: '아무 선 그리기', ai: '...', draws: [], text: '아무 선이나 마구 그려 보세요.', btn: '아무 선 그리기', act: function () { drawScribble(); } },
+    13: { done: true }
+  };
+  if (FISH) {
+    STEPS[11].item = '물고기를 따라 그려 보세요';
+    STEPS[11].text = '이번에는 점선을 따라 물고기를 그려 볼까요?';
+    STEPS[12].title = '물고기를 따라 그려 보세요';
+    STEPS[12].text = '점선을 따라 물고기를 그려 보세요.';
+  }
+  var FEATURES = [['동그란 모양', 250], ['위에 짧은 꼭지', 1240]];
+  var FREE_WORDS = ['구름? 실?', '잘 모르겠어요…', '?'];
+  var timers = [], cur = 0, sub = 0, act = null, locked = false, picked = {}, free = null, trace = null;
+  var tmLeft = 20, tmId = null;
 
-    const cv = $('p09Cv');
-    const tx = $('p09Tx');
-    const btn = $('p09Btn');
-    const ai = $('p09Ai');
-    const freeG = $('p09Free');
-    const timers = [];
-    let cur = 0;
-    let sub = 0;
-    let act = null;
-    let locked = false;
-    let picked = {};
-    let free = null;
-    let trace = null;
-
-    const later = (fn, ms) => { timers.push(setTimeout(fn, ms)); };
-    const tmEl = document.querySelector('.p09-bar .tm');
-    let tmLeft = 20;
-    let tmId = null;
-    const showTm = () => { tmEl.textContent = '00:' + String(tmLeft).padStart(2, '0'); };
-    const stopTm = () => { if (tmId) clearInterval(tmId); tmId = null; };
-    const startTm = () => {
-      stopTm();
-      tmId = setInterval(() => {
-        if (tmLeft > 0) tmLeft--;
-        showTm();
-        if (tmLeft === 0) {
-          stopTm();
-          if (FISH && free && !free.done && !free.judged) freeWord(2);
-        }
-      }, 1000);
-    };
-    const clearTimers = () => { while (timers.length) clearTimeout(timers.pop()); stopTm(); };
-    const setText = (t) => {
-      tx.innerHTML = '<span>' + t + '</span>';
-      tx.classList.toggle('is-small', t.length > 45);
-    };
-    const setBtn = (label, fn) => {
-      act = fn || null;
-      btn.hidden = !label;
-      btn.textContent = label || '';
-    };
-    const setAi = (t) => {
-      ai.hidden = !t;
-      ai.textContent = t || '';
-    };
-    const resetDraws = () => {
-      ['p09Circle', 'p09Stem', 'p09Banana', 'p09Scribble'].forEach((id) => {
-        const p = $(id);
-        p.style.transition = 'none';
-        p.classList.remove('is-on');
-      });
-      freeG.innerHTML = '';
-      $('p09Cards').innerHTML = '';
-      cv.classList.remove('is-free');
-      cv.classList.remove('is-fish');
-      cv.classList.remove('is-trace');
-    };
-    const showDraws = (ids) => ids.forEach((id) => {
-      const p = $(id);
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function showTm() { tmEl.textContent = '00:' + String(tmLeft).padStart(2, '0'); }
+  function stopTm() { if (tmId) clearInterval(tmId); tmId = null; }
+  function startTm() {
+    stopTm();
+    tmId = setInterval(function () {
+      if (tmLeft > 0) tmLeft--;
+      showTm();
+      if (tmLeft === 0) {
+        stopTm();
+        if (FISH && free && !free.done && !free.judged) freeWord(2);
+      }
+    }, 1000);
+  }
+  function clearTimers() { while (timers.length) clearTimeout(timers.pop()); stopTm(); }
+  function setText(t) { tx.innerHTML = '<span>' + t + '</span>'; tx.classList.toggle('is-small', t.length > 45); }
+  function setBtn(label, fn) { act = fn || null; btn.hidden = !label; btn.textContent = label || ''; }
+  function setAi(t) { ai.hidden = !t; ai.textContent = t || ''; }
+  function resetDraws() {
+    ['p09Circle', 'p09Stem', 'p09Banana', 'p09Scribble'].forEach(function (id) {
+      var p = cv.querySelector('#' + id);
+      p.style.transition = 'none';
+      p.classList.remove('is-on');
+    });
+    freeG.innerHTML = '';
+    cardsBox.innerHTML = '';
+    cv.classList.remove('is-free', 'is-fish', 'is-trace');
+  }
+  function showDraws(ids) {
+    ids.forEach(function (id) {
+      var p = cv.querySelector('#' + id);
       p.style.transition = 'none';
       p.classList.add('is-on');
     });
-    const strokeIn = (id, ms) => {
-      const p = $(id);
-      p.getBoundingClientRect();
-      p.style.transition = 'stroke-dashoffset ' + ms + 'ms ease-in-out';
-      p.classList.add('is-on');
-    };
-
-    const drawScribble = () => {
-      setBtn(null);
-      strokeIn('p09Scribble', 3200);
-      later(() => setAi('구름? 실?'), 500);
-      later(() => setAi('잘 모르겠어요…'), 1700);
-      later(() => {
-        setAi('?');
-        stopTm();
-        setText('특징이 없으면 AI도 정답을 찾을 수 없어요.');
-        setBtn('다음', () => go(13));
-      }, 3300);
-    };
-    const startTrace = (cfg) => {
-      const src = $(cfg.id);
-      const gd = $('p09TraceGuide');
-      gd.setAttribute('d', src.getAttribute('d'));
-      gd.setAttribute('transform', src.getAttribute('transform') || '');
-      cv.classList.add('is-trace');
-      const len = src.getTotalLength();
-      const count = Math.max(8, Math.round(len / 10));
-      const pts = [];
-      for (let i = 0; i <= count; i++) {
-        const q = src.getPointAtLength((len * i) / count);
-        pts.push([q.x + (cfg.tx || 0), q.y + (cfg.ty || 0)]);
+  }
+  function strokeIn(id, ms) {
+    var p = cv.querySelector('#' + id);
+    p.getBoundingClientRect();
+    p.style.transition = 'stroke-dashoffset ' + ms + 'ms ease-in-out';
+    p.classList.add('is-on');
+  }
+  function drawScribble() {
+    setBtn(null);
+    strokeIn('p09Scribble', 3200);
+    later(function () { setAi('구름? 실?'); }, 500);
+    later(function () { setAi('잘 모르겠어요…'); }, 1700);
+    later(function () {
+      setAi('?');
+      stopTm();
+      setText('특징이 없으면 AI도 정답을 찾을 수 없어요.');
+      setBtn('다음', function () { go(13); });
+    }, 3300);
+  }
+  function startTrace(cfg) {
+    var srcEl = cv.querySelector('#' + cfg.id);
+    var gdEl = cv.querySelector('#p09TraceGuide');
+    gdEl.setAttribute('d', srcEl.getAttribute('d'));
+    gdEl.setAttribute('transform', srcEl.getAttribute('transform') || '');
+    cv.classList.add('is-trace', 'is-free');
+    var len = srcEl.getTotalLength();
+    var count = Math.max(8, Math.round(len / 10));
+    var pts = [];
+    for (var i = 0; i <= count; i++) {
+      var q = srcEl.getPointAtLength((len * i) / count);
+      pts.push([q.x + (cfg.tx || 0), q.y + (cfg.ty || 0)]);
+    }
+    trace = { cfg: cfg, pts: pts, hit: new Array(pts.length).fill(false), lines: [], line: null, down: false, judged: false, done: false, aiIdx: 0 };
+  }
+  function clearTraceStrokes() {
+    if (!trace || !trace.lines) return;
+    trace.lines.forEach(function (ln) { if (ln.parentNode) ln.parentNode.removeChild(ln); });
+    trace.lines = [];
+  }
+  function finishTrace() {
+    if (!trace || trace.done) return;
+    trace.done = true;
+    trace.down = false;
+    cv.classList.remove('is-trace', 'is-free');
+    later(function () { go(trace.cfg.next, true); }, 400);
+  }
+  function xy(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1828 / r.width, (e.clientY - r.top) * 608 / r.height]; }
+  function handleTracePoint(e) {
+    if (!trace || trace.done) return;
+    var pos = xy(e), tol = trace.cfg.tol || 42, inside = false;
+    for (var i = 0; i < trace.pts.length; i++) {
+      if (Math.hypot(pos[0] - trace.pts[i][0], pos[1] - trace.pts[i][1]) <= tol) {
+        inside = true;
+        trace.hit[i] = true;
       }
-      trace = { cfg: cfg, pts: pts, hit: new Array(pts.length).fill(false), line: null, down: false, judged: false, done: false, aiIdx: 0 };
-      cv.classList.add('is-trace');
-      cv.classList.add('is-free');
-    };
-    const finishTrace = () => {
-      if (!trace || trace.done) return;
-      trace.done = true;
-      trace.down = false;
-      cv.classList.remove('is-trace');
-      cv.classList.remove('is-free');
-      later(() => go(trace.cfg.next, true), 400);
-    };
-    const handleTracePoint = (e) => {
-      if (!trace || trace.done) return;
-      const pos = xy(e);
-      const tol = trace.cfg.tol || 42;
-      let inside = false;
-      for (let i = 0; i < trace.pts.length; i++) {
-        if (Math.hypot(pos[0] - trace.pts[i][0], pos[1] - trace.pts[i][1]) <= tol) {
-          inside = true;
-          trace.hit[i] = true;
-        }
+    }
+    if (!inside) {
+      if (trace.line && !trace.judged) {
+        trace.hit.fill(false);
+        trace.aiIdx = 0;
+        clearTraceStrokes();
+        if (trace.cfg.ai) setAi('...');
       }
-      if (!inside) {
-        trace.line = null;
-        return;
+      trace.line = null;
+      return;
+    }
+    if (!trace.line) {
+      trace.line = document.createElementNS(ns, 'polyline');
+      trace.line.setAttribute('points', pos[0].toFixed(1) + ',' + pos[1].toFixed(1));
+      trace.lines.push(trace.line);
+      freeG.appendChild(trace.line);
+    } else {
+      trace.line.setAttribute('points', trace.line.getAttribute('points') + ' ' + pos[0].toFixed(1) + ',' + pos[1].toFixed(1));
+    }
+    var ratio = trace.hit.filter(Boolean).length / trace.hit.length;
+    var aiList = trace.cfg.ai;
+    if (aiList) {
+      while (trace.aiIdx < aiList.length && ratio >= aiList[trace.aiIdx][0]) {
+        setAi(aiList[trace.aiIdx][1]);
+        trace.aiIdx += 1;
       }
-      if (!trace.line) {
-        trace.line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-        trace.line.setAttribute('points', pos[0].toFixed(1) + ',' + pos[1].toFixed(1));
-        freeG.appendChild(trace.line);
-      } else {
-        trace.line.setAttribute('points', trace.line.getAttribute('points') + ' ' + pos[0].toFixed(1) + ',' + pos[1].toFixed(1));
-      }
-      const ratio = trace.hit.filter(Boolean).length / trace.hit.length;
-      const aiList = trace.cfg.ai;
-      if (aiList) {
-        while (trace.aiIdx < aiList.length && ratio >= aiList[trace.aiIdx][0]) {
-          setAi(aiList[trace.aiIdx][1]);
-          trace.aiIdx += 1;
-        }
-      }
-      if (!trace.judged && ratio >= 0.8) {
-        trace.judged = true;
-        if (!trace.down) finishTrace();
-      }
-    };
-
-    const showCards = () => {
-      const box = $('p09Cards');
-      FEATURES.forEach((f, i) => {
-        const d = document.createElement('div');
-        d.className = 'p09-fc';
-        d.textContent = f[0];
-        d.style.left = f[1] + 'px';
-        d.style.animationDelay = (i * 0.5) + 's';
-        box.appendChild(d);
-      });
-    };
-
-    const openPick = (key) => {
-      const d = PICKS[key];
-      picked = {};
-      locked = false;
-      $('p09PkTitle').textContent = d.title;
-      $('p09PkText').innerHTML = d.text;
-      const row = $('p09PkRow');
-      row.innerHTML = '';
-      d.cards.forEach((c, i) => {
-        const a = makeCardBtn(c[0], '', () => {
-          if (locked || picked[i]) return;
-          if (c[1]) {
-            picked[i] = true;
-            a.classList.add('is-selected');
-            playCorrect();
-            if (Object.keys(picked).length === 2) {
-              locked = true;
-              later(() => go(d.next), 800);
-            }
-          } else {
+    }
+    if (!trace.judged && ratio >= 0.8) {
+      trace.judged = true;
+      if (!trace.down) finishTrace();
+    }
+  }
+  function showCards() {
+    FEATURES.forEach(function (f, i) {
+      var d = core.el('div', 'p09-fc', f[0]);
+      d.style.left = f[1] + 'px';
+      d.style.animationDelay = (i * 0.5) + 's';
+      cardsBox.appendChild(d);
+    });
+  }
+  function openPick(key) {
+    var d = PICKS[key];
+    picked = {}; locked = false;
+    pkTitle.textContent = d.title;
+    pkText.innerHTML = d.text;
+    pkRow.innerHTML = '';
+    d.cards.forEach(function (c, i) {
+      var a = core.cardBtn(c[0], '', function () {
+        if (locked || picked[i]) return;
+        if (c[1]) {
+          picked[i] = true;
+          a.classList.add('is-selected');
+          core.playCorrect();
+          if (Object.keys(picked).length === 2) {
             locked = true;
-            playWrong();
-            $('p09WrongTx').innerHTML = d.wrong;
-            flashLayer($('p09Wrong'), 'is-off', 2000);
-            later(() => { locked = false; }, 2000);
+            later(function () { go(d.next); }, 800);
           }
-        }, { tag: 'a', parent: row });
-        a.href = 'javascript:;';
-      });
-      $('p09Pick').classList.remove('is-off');
-    };
-
-    const startFree = () => {
-      free = { stage: 0, ms: 0, last: 0, line: null, down: false, done: false };
-      cv.classList.add('is-free');
-      if (FISH) {
-        cv.classList.add('is-fish');
-        free.pts = [];
-        free.lemon = false;
-        free.gd = {};
-        ['Body', 'Tail', 'Eye'].forEach((k) => {
-          const p = $('p09Fish' + k);
-          const len = p.getTotalLength();
-          const n = Math.max(2, Math.round(len / 12));
-          const a = [];
-          for (let i = 0; i < n; i++) { const q = p.getPointAtLength(len * i / n); a.push([q.x, q.y]); }
-          free.gd[k] = a;
-        });
-      }
-    };
-    const xy = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 1828 / r.width, (e.clientY - r.top) * 608 / r.height]; };
-    const near = (a, list, d) => list.some((q) => Math.hypot(a[0] - q[0], a[1] - q[1]) <= d);
-    const cover = (list) => list.filter((q) => near(q, free.pts, 40)).length / list.length;
-    const fishEval = () => {
-      const all = free.gd.Body.concat(free.gd.Tail, free.gd.Eye);
-      const body = cover(free.gd.Body);
-      const tail = cover(free.gd.Tail);
-      const prec = free.pts.filter((a) => near(a, all, 50)).length / free.pts.length;
-      const offCount = free.pts.filter((a) => !near(a, all, 50)).length;
-      if (offCount > 25) free.failed = true;
-      if (!free.failed && body >= 0.8 && tail >= 0.8 && prec >= 0.6) {
-        setAi('아, 물고기예요!');
-        playCorrect();
-        free.judged = true;
-        stopTm();
-        setText('특징을 따라 그리니 AI가 물고기를 알아봤어요!');
-        setBtn('다음', () => go(13));
-        return;
-      }
-      if (free.pts.length >= 30 && prec < 0.5) free.failed = true;
-      if (free.failed) {
-        if (free.stage === 0) freeWord(0);
-        else if (free.stage === 1 && free.ms > 1500) freeWord(1);
-        else if (free.stage === 2 && free.ms > 3000) freeWord(2);
-      } else if (body >= 0.6 && !free.lemon && free.stage <= 1) {
-        free.lemon = true;
-        setAi('동그라미? 레몬?');
-      }
-    };
-    const pt = (e) => {
-      const r = cv.getBoundingClientRect();
-      return ((e.clientX - r.left) * 1828 / r.width).toFixed(1) + ',' + ((e.clientY - r.top) * 608 / r.height).toFixed(1);
-    };
-    const freeWord = (i) => {
-      free.stage = i + 1;
-      setAi(FREE_WORDS[i]);
-      if (i === 2) {
-        if (FISH) { free.judged = true; if (!free.down) free.done = true; }
-        else { free.done = true; free.down = false; }
-        stopTm();
-        setText('특징이 없으면 AI도 정답을 찾을 수 없어요.');
-        setBtn('다음', () => go(13));
-      }
-    };
-    cv.addEventListener('pointerdown', (e) => {
-      if (trace && !trace.done) {
-        trace.down = true;
-        trace.line = null;
-        cv.setPointerCapture(e.pointerId);
-        handleTracePoint(e);
-        e.preventDefault();
-        return;
-      }
-      if (!free || free.done) return;
-      free.down = true;
-      free.last = performance.now();
-      free.line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-      free.line.setAttribute('points', pt(e));
-      freeG.appendChild(free.line);
-      cv.setPointerCapture(e.pointerId);
-      if (FISH) { free.pts.push(xy(e)); if (free.stage === 0 && !free.lemon) setAi('...'); }
-      else if (free.stage === 0) freeWord(0);
-      e.preventDefault();
-    });
-    cv.addEventListener('pointermove', (e) => {
-      if (trace && trace.down && !trace.done) {
-        handleTracePoint(e);
-        return;
-      }
-      if (!free || !free.down || free.done) return;
-      const now = performance.now();
-      free.ms += Math.min(now - free.last, 100);
-      free.last = now;
-      free.line.setAttribute('points', free.line.getAttribute('points') + ' ' + pt(e));
-      if (FISH) {
-        if (free.judged) return;
-        const c = xy(e);
-        const l = free.pts[free.pts.length - 1];
-        if (l) {
-          const d = Math.hypot(c[0] - l[0], c[1] - l[1]);
-          for (let t = 10; t < d; t += 10) free.pts.push([l[0] + (c[0] - l[0]) * t / d, l[1] + (c[1] - l[1]) * t / d]);
+        } else {
+          locked = true;
+          wrongPop.set({ text: d.wrong }).show();
+          later(function () { locked = false; }, 2000);
         }
-        free.pts.push(c);
-        fishEval();
-      } else if (free.stage === 1 && free.ms > 1500) freeWord(1);
+      }, { tag: 'a', parent: pkRow });
+      a.href = 'javascript:;';
+    });
+    pickModal.classList.remove('is-off');
+  }
+  function startFree() {
+    free = { stage: 0, ms: 0, last: 0, line: null, down: false, done: false };
+    cv.classList.add('is-free');
+    if (FISH) {
+      cv.classList.add('is-fish');
+      free.pts = []; free.lemon = false; free.gd = {};
+      ['Body', 'Tail', 'Eye'].forEach(function (k) {
+        var p = cv.querySelector('#p09Fish' + k);
+        var len = p.getTotalLength(), n = Math.max(2, Math.round(len / 12)), a = [];
+        for (var i = 0; i < n; i++) { var q = p.getPointAtLength(len * i / n); a.push([q.x, q.y]); }
+        free.gd[k] = a;
+      });
+    }
+  }
+  function near(a, list, d) { return list.some(function (q) { return Math.hypot(a[0] - q[0], a[1] - q[1]) <= d; }); }
+  function cover(list) { return list.filter(function (q) { return near(q, free.pts, 40); }).length / list.length; }
+  function fishEval() {
+    var all = free.gd.Body.concat(free.gd.Tail, free.gd.Eye);
+    var body = cover(free.gd.Body), tail = cover(free.gd.Tail);
+    var prec = free.pts.filter(function (a) { return near(a, all, 50); }).length / free.pts.length;
+    if (free.pts.filter(function (a) { return !near(a, all, 50); }).length > 25) free.failed = true;
+    if (!free.failed && body >= 0.8 && tail >= 0.8 && prec >= 0.6) {
+      setAi('아, 물고기예요!');
+      core.playCorrect();
+      free.judged = true;
+      stopTm();
+      setText('특징을 따라 그리니 AI가 물고기를 알아봤어요!');
+      setBtn('다음', function () { go(13); });
+      return;
+    }
+    if (free.pts.length >= 30 && prec < 0.5) free.failed = true;
+    if (free.failed) {
+      if (free.stage === 0) freeWord(0);
+      else if (free.stage === 1 && free.ms > 1500) freeWord(1);
       else if (free.stage === 2 && free.ms > 3000) freeWord(2);
-    });
-    const endFree = () => {
-      if (trace) {
-        trace.down = false;
-        trace.line = null;
-        if (trace.judged && !trace.done) finishTrace();
-      }
-      if (free) { free.down = false; if (free.judged) free.done = true; }
-    };
-    cv.addEventListener('pointerup', endFree);
-    cv.addEventListener('pointercancel', endFree);
+    } else if (body >= 0.6 && !free.lemon && free.stage <= 1) {
+      free.lemon = true;
+      setAi('동그라미? 레몬?');
+    }
+  }
+  function pt(e) {
+    var r = cv.getBoundingClientRect();
+    return ((e.clientX - r.left) * 1828 / r.width).toFixed(1) + ',' + ((e.clientY - r.top) * 608 / r.height).toFixed(1);
+  }
+  function freeWord(i) {
+    free.stage = i + 1;
+    setAi(FREE_WORDS[i]);
+    if (i === 2) {
+      if (FISH) { free.judged = true; if (!free.down) free.done = true; }
+      else { free.done = true; free.down = false; }
+      stopTm();
+      setText('특징이 없으면 AI도 정답을 찾을 수 없어요.');
+      setBtn('다음', function () { go(13); });
+    }
+  }
 
-    const introNext = () => {
-      sub++;
-      setText(INTRO[sub]);
-      setBtn(INTRO_BTN[sub], sub < 2 ? introNext : () => go(1));
-    };
+  cv.addEventListener('pointerdown', function (e) {
+    if (trace && !trace.done) {
+      if (!trace.judged) {
+        trace.hit.fill(false);
+        trace.aiIdx = 0;
+        clearTraceStrokes();
+        if (trace.cfg.ai) setAi('...');
+      }
+      trace.down = true; trace.line = null;
+      cv.setPointerCapture(e.pointerId);
+      handleTracePoint(e);
+      e.preventDefault();
+      return;
+    }
+    if (!free || free.done) return;
+    free.down = true; free.last = performance.now();
+    free.line = document.createElementNS(ns, 'polyline');
+    free.line.setAttribute('points', pt(e));
+    freeG.appendChild(free.line);
+    cv.setPointerCapture(e.pointerId);
+    if (FISH) { free.pts.push(xy(e)); if (free.stage === 0 && !free.lemon) setAi('...'); }
+    else if (free.stage === 0) freeWord(0);
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (trace && trace.down && !trace.done) { handleTracePoint(e); return; }
+    if (!free || !free.down || free.done) return;
+    var now = performance.now();
+    free.ms += Math.min(now - free.last, 100);
+    free.last = now;
+    free.line.setAttribute('points', free.line.getAttribute('points') + ' ' + pt(e));
+    if (FISH) {
+      if (free.judged) return;
+      var c = xy(e), l = free.pts[free.pts.length - 1];
+      if (l) {
+        var d = Math.hypot(c[0] - l[0], c[1] - l[1]);
+        for (var t = 10; t < d; t += 10) free.pts.push([l[0] + (c[0] - l[0]) * t / d, l[1] + (c[1] - l[1]) * t / d]);
+      }
+      free.pts.push(c);
+      fishEval();
+    } else if (free.stage === 1 && free.ms > 1500) freeWord(1);
+    else if (free.stage === 2 && free.ms > 3000) freeWord(2);
+  });
+  function endFree() {
+    if (trace) {
+      trace.down = false; trace.line = null;
+      if (trace.judged && !trace.done) finishTrace();
+      else if (!trace.judged && !trace.done) {
+        trace.hit.fill(false);
+        trace.aiIdx = 0;
+        clearTraceStrokes();
+        if (trace.cfg.ai) setAi('...');
+      }
+    }
+    if (free) { free.down = false; if (free.judged) free.done = true; }
+  }
+  cv.addEventListener('pointerup', endFree);
+  cv.addEventListener('pointercancel', endFree);
 
-    const go = (n, keep) => {
-      clearTimers();
-      clearFingers();
-      cur = n;
-      sub = 0;
-      free = null;
-      trace = null;
-      locked = false;
-      $('p09Pick').classList.add('is-off');
-      $('p09Wrong').classList.add('is-off');
-      $('p09Done').classList.add('is-off');
-      if (!keep) resetDraws();
-      if (n === 3 || n === 9 || n === 12 || n === 0 || !STEPS[n].ai) tmLeft = 20;
-      showTm();
-      if (n === 0) {
-        $('p09Intro').hidden = false;
-        $('p09Start').hidden = true;
-        $('p09Title').textContent = '';
-        setAi(null);
-        setText(INTRO[0]);
-        setBtn(INTRO_BTN[0], introNext);
-        return;
-      }
-      $('p09Intro').hidden = true;
-      const s = STEPS[n];
-      if (s.pick) {
-        $('p09Start').hidden = true;
-        setBtn(null);
-        openPick(s.pick);
-        return;
-      }
-      if (s.done) {
-        $('p09Start').hidden = true;
-        setBtn(null);
-        $('p09Done').classList.remove('is-off');
-        return;
-      }
-      if (s.screen === 'start') {
-        $('p09StartN').textContent = s.n;
-        $('p09Item').textContent = s.item;
-        $('p09Start').hidden = false;
-        setText(s.text);
-        setBtn(null);
-        $('p09Title').textContent = '';
-        setAi(null);
-        pointFingerAt($('p09Ok'), { onMain: true, pulse: true });
-        return;
-      }
-      $('p09Start').hidden = true;
-      $('p09Title').textContent = s.title;
-      if (!keep) showDraws(s.draws);
-      setAi(s.ai);
-      if (s.cards) showCards();
-      setText(s.text);
-      setBtn(s.btn, s.act);
-      if (s.trace) startTrace(s.trace);
-      if (s.free) startFree();
-      if (n !== 5 && n !== 6 && n !== 10 && tmLeft > 0) startTm();
-      if (keep && (n === 5 || n === 10)) playCorrect();
-    };
+  function introNext() {
+    sub++;
+    setText(INTRO[sub]);
+    setBtn(INTRO_BTN[sub], sub < 2 ? introNext : function () { go(1); });
+  }
+  function go(n, keep) {
+    clearTimers();
+    core.clearFingers();
+    cur = n; sub = 0; free = null; trace = null; locked = false;
+    pickModal.classList.add('is-off');
+    wrongPop.hide();
+    doneModal.classList.add('is-off');
+    if (!keep) resetDraws();
+    if (n === 3 || n === 9 || n === 12 || n === 0 || !STEPS[n].ai) tmLeft = 20;
+    showTm();
+    if (n === 0) {
+      introEl.hidden = false; startEl.hidden = true; titleEl.textContent = '';
+      setAi(null); setText(INTRO[0]); setBtn(INTRO_BTN[0], introNext);
+      return;
+    }
+    introEl.hidden = true;
+    var s = STEPS[n];
+    if (s.pick) { startEl.hidden = true; setBtn(null); openPick(s.pick); return; }
+    if (s.done) { startEl.hidden = true; setBtn(null); doneModal.classList.remove('is-off'); return; }
+    if (s.screen === 'start') {
+      startN.textContent = s.n; itemEl.textContent = s.item; startEl.hidden = false;
+      setText(s.text); setBtn(null); titleEl.textContent = ''; setAi(null);
+      core.pointFingerAt(okBtn, { pulse: true });
+      return;
+    }
+    startEl.hidden = true;
+    titleEl.textContent = s.title;
+    if (!keep) showDraws(s.draws);
+    setAi(s.ai);
+    if (s.cards) showCards();
+    setText(s.text);
+    setBtn(s.btn, s.act);
+    if (s.trace) startTrace(s.trace);
+    if (s.free) startFree();
+    if (n !== 5 && n !== 6 && n !== 10 && tmLeft > 0) startTm();
+    if (keep && (n === 5 || n === 10)) core.playCorrect();
+  }
 
-    btn.addEventListener('click', () => { if (act) act(); });
-    $('p09Ok').addEventListener('click', () => {
-      const s = STEPS[cur];
-      if (s && s.screen === 'start') go(s.to);
-    });
+  btn.addEventListener('click', function () { if (act) act(); });
+  okBtn.addEventListener('click', function () {
+    var s = STEPS[cur];
+    if (s && s.screen === 'start') go(s.to);
+  });
 
-    const q = parseInt(new URLSearchParams(location.search).get('step'), 10);
-    go(q === 0 || STEPS[q] ? q : 0);
-  })();
-  </script>
-</body>
-</html>
+  var q = parseInt(new URLSearchParams(location.search).get('step'), 10);
+  go(q === 0 || STEPS[q] ? q : 0);
+};
+</script>
+</body></html>

@@ -1,241 +1,223 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>마음 톡톡! 감정 찾기 게임</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p02-screen{position:absolute;left:0;top:0;width:1920px;height:960px}
-        .p02-screen.is-off{display:none}
-        #p02Quiz .chat-panel-bar:after{top:120px;height:140px}
-        .p02-list{left:140px;top:168px;width:1640px;height:755px}
-        .p02-list .chat-panel-body{padding:26px 15px 30px}
-        .p02-list .chat-row{margin-left:0}
-        .p02-chat{left:140px;top:40px;width:1640px;height:446px;border-radius:100px}
-        .p02-chat .chat-panel-body{padding:44px 74px 0;background:none}
-        .p02-chat .chat-row{height:206px;gap:60px;padding:0 40px 0 10px;font-size:46px;line-height:1.55;white-space:normal}
-        .p02-chat .chat-row .face{width:190px;height:190px}
-        .p02-chat .chat-row .txt{white-space:normal;overflow:visible}
-        .p02-ask{top:500px;z-index:3}
-        .p02-ask.ask-pill{box-shadow:0 15px 0 0 #2264c5}
-        .p02-opts{left:158px;top:555px;width:1604px;height:370px;padding:100px 64px 0;display:flex;justify-content:space-between;gap:46px;border-radius:100px 100px 70px 70px}
-        .p02-opt.card-btn{flex:1 1 0;min-width:0;height:196px;padding:6px 26px 0;display:flex;align-items:center;gap:30px;justify-content:flex-start;font-size:60px;letter-spacing:-0.04em}
-        .p02-opt .face{flex:0 0 auto;width:150px;height:150px;border-radius:40px;object-fit:cover;background:#ffe9b0;display:flex;align-items:center;justify-content:center;font-size:100px;overflow:hidden}
-        .p02-opt .lab{flex:1 1 auto;text-align:center}
-        .p02-opt.is-wrong{animation:fix-word-shake .3s ease}
-
-        .p02-modal.is-off{display:none}
-        .p02-modal-panel{position:absolute;left:560px;top:150px;width:800px;height:660px;background:var(--c-cream);border:solid 6px var(--c-ink);border-radius:48px;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
-        .p02-thermo{position:relative;width:110px;height:320px;border:solid 6px var(--c-ink);border-radius:55px;background:var(--c-pale);overflow:hidden}
-        .p02-thermo-fill{position:absolute;left:0;bottom:0;width:100%;height:0;transition:height .6s ease}
-        .p02-modal-text{margin:0;font-family:'Cafe24 Ssurround';font-size:48px;line-height:1.3;color:#3b1e87;text-align:center}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마음 톡톡! 감정 찾기 게임</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<style>
+.dim-layer{position:absolute;left:0;top:0;width:1920px;height:960px;z-index:100;background:color-mix(in srgb,var(--c-ink) 60%,transparent)}
+.card-btn.is-selected{color:var(--c-orchid);border:solid 3px var(--c-btn-bg);box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line);text-shadow:0 0 6px #ecbeff,0 0 6px #ecbeff;translate:0 8px}
+.opts .card-btn{box-shadow:0 10px 0 0 var(--c-btn-shade),0 10px 0 10px #1e4ea7}
+.opts .card-btn.is-selected,.opts .card-btn:active{box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px #1e4ea7 !important}
+.chat-panel{position:absolute;box-sizing:border-box;border:solid 28px #2a6bd0;border-radius:90px;background:var(--c-white);box-shadow:0 14px 0 0 rgba(63,111,181,.25),inset 0 9px 0 0 #154ab1;display:flex;flex-direction:column}
+.chat-panel:before,.chat-panel:after{content:'';position:absolute;left:-38px;width:20px;height:16%;background:#2a6bd0;border-radius:14px 0 0 14px;box-shadow:0 10px 0 0 rgba(63,111,181,.25)}
+.chat-panel:before{top:28%}
+.chat-panel:after{top:50%}
+.chat-panel-bar{position:relative;flex:0 0 98px;margin:0;padding:14px 100px 0;box-sizing:border-box;background:#03308a;border-radius:62px 62px 0 0;box-shadow:inset 0 9px 0 0 #154ab1;font-family:var(--ff-title);font-size:var(--fs-60);line-height:84px;color:var(--c-white);letter-spacing:-0.05em}
+.chat-panel-bar:after{content:'';position:absolute;right:-37px;width:10px;height:150px;background:#2a6bd0;border-radius:0 14px 14px 0;box-shadow:0 10px 0 0 rgba(63,111,181,.25);top:260px}
+.chat-panel-body{flex:1 1 auto;min-height:0;box-sizing:border-box;position:relative;overflow:clip;overflow-clip-margin:28px;border-radius:0 0 62px 62px;background:linear-gradient(to top,transparent 0px,var(--c-sky) 0px 44px,transparent 44px)}
+.chat-panel-body:after{content:'';position:absolute;left:-28px;right:-28px;bottom:-28px;height:150px;border-radius:0 0 90px 90px;box-shadow:inset 0 -8px 0 #1d56c4;pointer-events:none}
+.chat-row{display:flex;align-items:center;gap:56px;height:122px;margin:0 0 8px;padding:0 24px 0 40px;box-sizing:border-box;border-radius:var(--r-m);background:#dff3fd;font-family:var(--ff-body);font-weight:var(--fw-bold);font-size:var(--fs-48);color:var(--c-ink);letter-spacing:-0.06em}
+.chat-row .face{flex:0 0 auto;width:118px;height:118px;margin:2px 0 0;border-radius:48px;object-fit:cover}
+.chat-row .txt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-row .card-btn{flex:0 0 auto;min-width:0;width:185px;height:80px;padding:4px 0 0;font-size:var(--fs-56);margin-bottom:20px}
+.chat-row .chk{flex:0 0 auto;width:185px;text-align:center;color:#a850f0}
+.chat-row .chk .icon-check{width:70px;height:63px}
+.opt-panel{position:absolute;box-sizing:border-box;background:#2a6bd0;border:solid 5px #1b4fae;border-radius:100px}
+.icon-check{--ic-c:var(--c-orchid);display:inline-block;width:91px;height:82px;vertical-align:middle;background:var(--ic-c);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 82'%3E%3Cpath d='M86 2C84 1 83 1 81 1 78 1 75 2 73 4L37 50 16 34C14 32 12 32 9 32 7 32 6 33 4 33 0 36-1 40 2 43L31 79C32 81 35 82 38 82 42 82 45 80 46 78L89 12C91 8 90 4 86 2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 91 82'%3E%3Cpath d='M86 2C84 1 83 1 81 1 78 1 75 2 73 4L37 50 16 34C14 32 12 32 9 32 7 32 6 33 4 33 0 36-1 40 2 43L31 79C32 81 35 82 38 82 42 82 45 80 46 78L89 12C91 8 90 4 86 2Z'/%3E%3C/svg%3E") center / contain no-repeat}
+@keyframes fix-word-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.p02-screen{position:absolute;left:0;top:0;width:1920px;height:960px}
+.p02-screen.is-off{display:none}
+#p02Quiz .chat-panel-bar:after{top:120px;height:140px}
+.p02-list{left:140px;top:168px;width:1640px;height:755px}
+.p02-list .chat-panel-body{padding:26px 15px 30px}
+.p02-list .chat-row{margin-left:0}
+.p02-chat{left:140px;top:40px;width:1640px;height:446px;border-radius:100px}
+.p02-chat .chat-panel-body{padding:44px 74px 0;background:none}
+.p02-chat .chat-row{height:206px;gap:60px;padding:0 40px 0 10px;font-size:var(--fs-44);line-height:1.55;white-space:normal}
+.p02-chat .chat-row .face{width:190px;height:190px}
+.p02-chat .chat-row .txt{white-space:normal;overflow:visible}
+.p02-ask{top:500px;z-index:3}
+.p02-ask.ask-pill{box-shadow:0 15px 0 0 #2264c5}
+.p02-opts{left:158px;top:555px;width:1604px;height:370px;padding:100px 64px 0;display:flex;justify-content:space-between;gap:46px;border-radius:100px 100px 70px 70px}
+.p02-opt.card-btn{flex:1 1 0;min-width:0;height:196px;padding:6px 26px 0;display:flex;align-items:center;gap:30px;justify-content:flex-start;font-size:var(--fs-60);letter-spacing:-0.04em}
+.p02-opt .face{flex:0 0 auto;width:150px;height:150px;border-radius:40px;object-fit:cover;background:#ffe9b0;display:flex;align-items:center;justify-content:center;font-size:var(--fs-100);overflow:hidden}
+.p02-opt .lab{flex:1 1 auto;text-align:center}
+.p02-opt.is-wrong{animation:fix-word-shake .3s ease}
+.p02-modal.is-off{display:none}
+.p02-modal-panel{position:absolute;left:560px;top:150px;width:800px;height:660px;background:var(--c-white);border:solid 6px var(--c-ink);border-radius:48px;box-sizing:border-box;padding:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+.p02-thermo{position:relative;width:110px;height:320px;border:solid 6px var(--c-ink);border-radius:55px;background:var(--c-bg-soft);overflow:hidden}
+.p02-thermo-fill{position:absolute;left:0;bottom:0;width:100%;height:0;transition:height .6s ease}
+.p02-modal-text{margin:0;font-family:var(--ff-title);font-size:var(--fs-48);line-height:1.3;color:#3b1e87;text-align:center}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-
-          <div class="p02-screen" id="p02List">
-            <p class="ask-pill">다음 대화를 살펴봅시다.</p>
-            <div class="chat-panel p02-list">
-              <p class="chat-panel-bar">채팅</p>
-              <div class="chat-panel-body" id="p02Rows"></div>
-            </div>
-          </div>
-
-          <div class="p02-screen is-off" id="p02Quiz">
-            <div class="chat-panel p02-chat">
-              <p class="chat-panel-bar">채팅</p>
-              <div class="chat-panel-body">
-                <div class="chat-row"><img class="face" id="p02QFace" src="" alt=""><span class="txt" id="p02QMsg"></span></div>
-              </div>
-            </div>
-            <p class="ask-pill is-fit p02-ask">메시지에 어떤 마음이 숨어 있는지 찾아봐요!</p>
-            <div class="opt-panel p02-opts opts" id="p02Options"></div>
-          </div>
-
-          <div class="p02-modal is-off dim-layer" id="p02Modal">
-            <div class="p02-modal-panel">
-              <div class="p02-thermo"><div class="p02-thermo-fill" id="p02ThermoFill"></div></div>
-              <p class="p02-modal-text" id="p02ModalText"></p>
-              <a href="javascript:;" id="p02ModalNext">
-                <img src="../../resources/img/common/btn_next_small.png" class="js-img-swap js-sfx" data-src-alt="../../resources/img/common/btn_next_small_on.png" data-src-over="../../resources/img/common/btn_next_small_over.png" data-sound="sound/click.mp3" alt="다음">
-              </a>
-            </div>
-          </div>
-
-          <div class="ox-result-wrong is-avatar is-off" data-sound="sound/incorrect.mp3">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_incorrect.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text">친구의 메시지를 다시 살펴볼까요?</p>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="마음 톡톡! 감정 찾기 게임" data-next="page03.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const CHATS = [
-      {
-        id: 'jiwoo', name: '지우',
-        gender: 'girl',
-        preview: '친구가 약속을 바꾸자고 했어. "괜찮아"라고 말했지만...',
-        msg: '친구가 약속을 바꾸자고 했어.<br>"괜찮아"라고 말했지만, 사실은 오늘을 많이 기다렸어.',
-        options: [
-          { label: '아쉬움', face: '\u{1F61E}', img: 'p02_emo_regret', correct: true },
-          { label: '화남', face: '\u{1F620}', img: 'p02_emo_angry' },
-          { label: '걱정', face: '\u{1F61F}', img: 'p02_emo_worry' }
-        ]
-      },
-      {
-        id: 'minjun', name: '민준',
-        gender: 'boy',
-        preview: '발표 연습을 많이 했어. 그런데 내 차례가 가까워지니까...',
-        msg: '발표 연습을 많이 했어.<br>그런데 내 차례가 가까워지니까 손에 땀이 났어.',
-        options: [
-          { label: '속상함', face: '\u{1F614}', img: 'p02_emo_minjun_upset' },
-          { label: '슬픔', face: '\u{1F622}', img: 'p02_emo_minjun_sad' },
-          { label: '긴장', face: '\u{1F630}', img: 'p02_emo_minjun_nervous', correct: true }
-        ]
-      },
-      {
-        id: 'subin', name: '수빈',
-        gender: 'girl',
-        preview: '내가 실수로 친구의 그림을 구겼어. 친구가 괜찮다고 했지만...',
-        msg: '내가 실수로 친구의 발을 밟았어.<br>친구가 괜찮다고 했지만, 걱정돼서 친구의 발을 살피게 돼.',
-        options: [
-          { label: '미안함', face: '\u{1F623}', img: 'p02_emo_subin_sorry', correct: true },
-          { label: '부끄러움', face: '\u{1F633}', img: 'p02_emo_subin_shy' },
-          { label: '슬픔', face: '\u{1F622}', img: 'p02_emo_subin_sad' }
-        ]
-      },
-      {
-        id: 'taewoo', name: '태우',
-        gender: 'boy',
-        preview: '친구들이 내 생일을 축하해 줬어. 고맙긴 한데...',
-        msg: '친구들이 내 생일을 축하해 줬어.<br>고맙긴 한데, 갑자기 많은 친구들이 나를 쳐다봐서 얼굴이 빨개졌어.',
-        options: [
-          { label: '걱정', face: '\u{1F61F}', img: 'p02_emo_taewoo_worry' },
-          { label: '부끄러움', face: '\u{1F633}', img: 'p02_emo_taewoo_shy', correct: true },
-          { label: '화남', face: '\u{1F620}', img: 'p02_emo_taewoo_angry' }
-        ]
-      }
-    ];
-
-    const THERMO = [
-      { color: '#4a9ae8', height: '25%',  text: '메시지에 숨은 마음을<br>잘 찾아냈어요!' },
-      { color: '#ffd83d', height: '50%',  text: '메시지에 숨은 마음을<br>잘 찾아냈어요!' },
-      { color: '#ff8a3d', height: '75%',  text: '메시지에 숨은 마음을<br>잘 찾아냈어요!' },
-      { color: '#ff2f7b', height: '100%', text: '메시지에 숨은 마음을<br>모두 찾아냈어요!' }
-    ];
-
-    const listScreen = document.getElementById('p02List');
-    const quizScreen = document.getElementById('p02Quiz');
-    const rowsBox = document.getElementById('p02Rows');
-    const optionsBox = document.getElementById('p02Options');
-    const qFace = document.getElementById('p02QFace');
-    const qMsg = document.getElementById('p02QMsg');
-    const modal = document.getElementById('p02Modal');
-    const modalText = document.getElementById('p02ModalText');
-    const modalNext = document.getElementById('p02ModalNext');
-    const thermoFill = document.getElementById('p02ThermoFill');
-    const wrongLayer = document.querySelector('.ox-result-wrong');
-
-
-    const solved = CHATS.map(() => false);
-
-    function bindViewBtn(btn, index) {
-      btn.addEventListener('click', () => {
-        if (btn.classList.contains('is-selected')) return;
-        btn.classList.add('is-selected');
-        playClick();
-        setTimeout(() => openQuiz(index), 300);
-      });
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'sa', title: '마음 톡톡! 감정 찾기 게임', next: 'page03.html' };
+</script>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var CHATS = [
+    {
+      id: 'jiwoo', name: '지우', gender: 'girl',
+      preview: '친구가 약속을 바꾸자고 했어. "괜찮아"라고 말했지만...',
+      msg: '친구가 약속을 바꾸자고 했어.<br>"괜찮아"라고 말했지만, 사실은 오늘을 많이 기다렸어.',
+      options: [
+        { label: '아쉬움', face: '\u{1F61E}', img: 'p02_emo_regret', correct: true },
+        { label: '화남', face: '\u{1F620}', img: 'p02_emo_angry' },
+        { label: '걱정', face: '\u{1F61F}', img: 'p02_emo_worry' }
+      ]
+    },
+    {
+      id: 'minjun', name: '민준', gender: 'boy',
+      preview: '발표 연습을 많이 했어. 그런데 내 차례가 가까워지니까...',
+      msg: '발표 연습을 많이 했어.<br>그런데 내 차례가 가까워지니까 손에 땀이 났어.',
+      options: [
+        { label: '속상함', face: '\u{1F614}', img: 'p02_emo_minjun_upset' },
+        { label: '슬픔', face: '\u{1F622}', img: 'p02_emo_minjun_sad' },
+        { label: '긴장', face: '\u{1F630}', img: 'p02_emo_minjun_nervous', correct: true }
+      ]
+    },
+    {
+      id: 'subin', name: '수빈', gender: 'girl',
+      preview: '내가 실수로 친구의 그림을 구겼어. 친구가 괜찮다고 했지만...',
+      msg: '내가 실수로 친구의 발을 밟았어.<br>친구가 괜찮다고 했지만, 걱정돼서 친구의 발을 살피게 돼.',
+      options: [
+        { label: '미안함', face: '\u{1F623}', img: 'p02_emo_subin_sorry', correct: true },
+        { label: '부끄러움', face: '\u{1F633}', img: 'p02_emo_subin_shy' },
+        { label: '슬픔', face: '\u{1F622}', img: 'p02_emo_subin_sad' }
+      ]
+    },
+    {
+      id: 'taewoo', name: '태우', gender: 'boy',
+      preview: '친구들이 내 생일을 축하해 줬어. 고맙긴 한데...',
+      msg: '친구들이 내 생일을 축하해 줬어.<br>고맙긴 한데, 갑자기 많은 친구들이 나를 쳐다봐서 얼굴이 빨개졌어.',
+      options: [
+        { label: '걱정', face: '\u{1F61F}', img: 'p02_emo_taewoo_worry' },
+        { label: '부끄러움', face: '\u{1F633}', img: 'p02_emo_taewoo_shy', correct: true },
+        { label: '화남', face: '\u{1F620}', img: 'p02_emo_taewoo_angry' }
+      ]
     }
+  ];
 
-    function renderList() {
-      rowsBox.innerHTML = '';
-      CHATS.forEach((chat, i) => {
-        const row = document.createElement('div');
-        row.className = 'chat-row';
-        row.innerHTML =
-          '<img class="face" src="img/face_' + chat.id + '.png" alt="' + chat.name + '">' +
-          '<span class="txt">' + chat.preview + '</span>' +
-          (solved[i]
-            ? '<span class="chk"><i class="icon-check"></i></span>'
-            : '<button type="button" class="card-btn">보기</button>');
-        if (!solved[i]) bindViewBtn(row.querySelector('.card-btn'), i);
-        rowsBox.appendChild(row);
-      });
-    }
+  var THERMO = [
+    { color: '#4a9ae8', height: '25%', text: '메시지에 숨은 마음을<br>잘 찾아냈어요!' },
+    { color: '#ffd83d', height: '50%', text: '메시지에 숨은 마음을<br>잘 찾아냈어요!' },
+    { color: '#ff8a3d', height: '75%', text: '메시지에 숨은 마음을<br>잘 찾아냈어요!' },
+    { color: '#ff2f7b', height: '100%', text: '메시지에 숨은 마음을<br>모두 찾아냈어요!' }
+  ];
 
-    function openQuiz(index) {
-      const chat = CHATS[index];
-      qFace.src = 'img/face_' + chat.id + '_big.png';
-      qFace.onerror = function () { this.onerror = null; this.src = 'img/face_' + chat.id + '.png'; };
-      qMsg.innerHTML = chat.msg;
+  var listScreen = core.el('div', 'p02-screen');
+  listScreen.innerHTML = '<p class="ask-pill">다음 대화를 살펴봅시다.</p><div class="chat-panel p02-list"><p class="chat-panel-bar">채팅</p><div class="chat-panel-body" id="p02Rows"></div></div>';
+  main.appendChild(listScreen);
 
-      optionsBox.innerHTML = '';
-      chat.options.forEach((opt) => {
-        const btn = makeCardBtn('<span class="face">' + (opt.img ? '<img src="img/' + opt.img + '.png" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.replaceWith(document.createTextNode(' + JSON.stringify(opt.face).replace(/"/g, "&quot;") + '))">' : opt.face) + '</span>' +
-                        '<span class="lab">' + opt.label + '</span>', 'p02-opt', () => {
-          if (opt.correct) {
-            if (solved[index]) return;
-            btn.classList.add('is-selected');
-            playCorrect();
-            solved[index] = true;
-            setTimeout(showThermo, 500);
-          } else {
-            playWrong();
-            restartAnim(btn, 'is-wrong');
-            flashLayer(wrongLayer);
-          }
-        }, { html: true, parent: optionsBox });
-      });
+  var quizScreen = core.el('div', 'p02-screen is-off');
+  quizScreen.id = 'p02Quiz';
+  quizScreen.innerHTML = '<div class="chat-panel p02-chat"><p class="chat-panel-bar">채팅</p><div class="chat-panel-body"><div class="chat-row"><img class="face" id="p02QFace" src="" alt=""><span class="txt" id="p02QMsg"></span></div></div></div><p class="ask-pill is-fit p02-ask">메시지에 어떤 마음이 숨어 있는지 찾아봐요!</p><div class="opt-panel p02-opts opts" id="p02Options"></div>';
+  main.appendChild(quizScreen);
 
-      listScreen.classList.add('is-off');
-      quizScreen.classList.remove('is-off');
-    }
+  var cImg = core.legacy + 'img/common/';
+  var modal = core.el('div', 'p02-modal is-off dim-layer');
+  modal.innerHTML = '<div class="p02-modal-panel"><div class="p02-thermo"><div class="p02-thermo-fill" id="p02ThermoFill"></div></div><p class="p02-modal-text" id="p02ModalText"></p><a href="javascript:;" id="p02ModalNext" class="card-btn is-popup js-sfx" data-sound="sound/click.mp3">다음</a></div>';
+  main.appendChild(modal);
 
-    function showThermo() {
-      const step = THERMO[solved.filter(Boolean).length - 1];
-      thermoFill.style.background = step.color;
-      thermoFill.style.height = step.height;
-      modalText.innerHTML = step.text;
-      const nextImg = modalNext.querySelector('.js-img-swap');
-      nextImg.classList.remove('is-swapped');
-      nextImg.src = nextImg.dataset.originalSrc || nextImg.src;
-      modal.classList.remove('is-off');
-    }
+  var wrongPop = core.popup({ kind: 'wrong', text: '친구의 메시지를 다시 살펴볼까요?', autoClose: 2000, parent: main });
 
-    modalNext.addEventListener('click', () => {
-      const done = solved.every(Boolean);
-      setTimeout(() => {
-        if (done) {
-          window.location.href = 'page03.html';
-          return;
+  var rowsBox = listScreen.querySelector('#p02Rows');
+  var optionsBox = quizScreen.querySelector('#p02Options');
+  var qFace = quizScreen.querySelector('#p02QFace');
+  var qMsg = quizScreen.querySelector('#p02QMsg');
+  var modalText = modal.querySelector('#p02ModalText');
+  var modalNext = modal.querySelector('#p02ModalNext');
+  var thermoFill = modal.querySelector('#p02ThermoFill');
+
+  var solved = CHATS.map(function () { return false; });
+
+  function bindViewBtn(btn, index) {
+    btn.addEventListener('click', function () {
+      if (btn.classList.contains('is-selected')) return;
+      btn.classList.add('is-selected');
+      core.playClick();
+      setTimeout(function () { openQuiz(index); }, 300);
+    });
+  }
+
+  function renderList() {
+    rowsBox.innerHTML = '';
+    CHATS.forEach(function (chat, i) {
+      var row = core.el('div', 'chat-row');
+      row.innerHTML =
+        '<img class="face" src="' + core.src('img/face_' + chat.id + '.png') + '" alt="' + chat.name + '">' +
+        '<span class="txt">' + chat.preview + '</span>' +
+        (solved[i]
+          ? '<span class="chk"><i class="icon-check"></i></span>'
+          : '<button type="button" class="card-btn">보기</button>');
+      if (!solved[i]) bindViewBtn(row.querySelector('.card-btn'), i);
+      rowsBox.appendChild(row);
+    });
+  }
+
+  function openQuiz(index) {
+    var chat = CHATS[index];
+    qFace.src = core.src('img/face_' + chat.id + '_big.png');
+    qFace.onerror = function () { this.onerror = null; this.src = core.src('img/face_' + chat.id + '.png'); };
+    qMsg.innerHTML = chat.msg;
+
+    optionsBox.innerHTML = '';
+    chat.options.forEach(function (opt) {
+      var faceHtml = opt.img
+        ? '<img src="' + core.src('img/' + opt.img + '.png') + '" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.replaceWith(document.createTextNode(' + JSON.stringify(opt.face).replace(/"/g, '&quot;') + '))">'
+        : opt.face;
+      var btn = core.cardBtn('<span class="face">' + faceHtml + '</span><span class="lab">' + opt.label + '</span>', 'p02-opt', function () {
+        if (opt.correct) {
+          if (solved[index]) return;
+          btn.classList.add('is-selected');
+          core.playCorrect();
+          solved[index] = true;
+          setTimeout(showThermo, 500);
+        } else {
+          core.restartAnim(btn, 'is-wrong');
+          wrongPop.show();
         }
-        modal.classList.add('is-off');
-        quizScreen.classList.add('is-off');
-        listScreen.classList.remove('is-off');
-        renderList();
-      }, 300);
+      }, { html: true, parent: optionsBox, silent: true });
     });
 
-    renderList();
-  })();
-  </script>
+    listScreen.classList.add('is-off');
+    quizScreen.classList.remove('is-off');
+  }
+
+  function showThermo() {
+    var step = THERMO[solved.filter(Boolean).length - 1];
+    thermoFill.style.background = step.color;
+    thermoFill.style.height = step.height;
+    modalText.innerHTML = step.text;
+    modal.classList.remove('is-off');
+  }
+
+  modalNext.addEventListener('click', function () {
+    var done = solved.every(Boolean);
+    setTimeout(function () {
+      if (done) {
+        core.go('page03.html', { silent: true });
+        return;
+      }
+      modal.classList.add('is-off');
+      quizScreen.classList.add('is-off');
+      listScreen.classList.remove('is-off');
+      renderList();
+    }, 300);
+  });
+
+  renderList();
+};
+</script>
 </body>
 </html>

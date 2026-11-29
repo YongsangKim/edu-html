@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아이콘·파티클·차례로·스와이프 견본</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/effects.css">
+<style>
+.ef-icons{position:absolute;left:140px;top:200px;display:flex;gap:32px;padding:24px 36px;background:var(--c-white);border:solid 5px var(--c-ink);border-radius:24px}
+.ef-icons svg{width:54px;height:54px;stroke:var(--c-ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ef-stagger{position:absolute;left:140px;top:400px;display:flex;gap:24px}
+.ef-chip{padding:20px 36px;border-radius:20px;background:var(--c-white);border:solid 5px var(--c-purple);font-family:var(--ff-title);font-size:var(--fs-52);color:var(--c-purple)}
+.ef-btns{position:absolute;left:140px;top:640px;display:flex;gap:30px}
+.ef-pct{position:absolute;border:solid 4px var(--c-primary);background:var(--c-bg-soft);border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:var(--ff-title);font-size:var(--fs-44);color:var(--c-navy)}
+.ef-pt{left:1200px;top:180px;width:400px;height:400px;object-fit:contain}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'effectsDemo',
+  subject: 'sa',
+  title: '아이콘·파티클·차례로·스와이프 견본',
+  noNext: true
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script>
+Templates.effectsDemo = function (page, main, core) {
+  main.innerHTML =
+    '<p class="ask-pill"><span>아이콘 · 파티클 · 색종이 · 차례로 나타나기 · 스와이프 · % 배치</span></p>' +
+    '<div class="ef-icons"><i data-ic="search"></i><i data-ic="translate"></i><i data-ic="heart"></i><i data-ic="siren"></i><i data-ic="tmEdit"></i></div>' +
+    '<div class="ef-stagger reveal-stagger" data-delay="100" data-interval="250"><span class="ef-chip">첫째</span><span class="ef-chip">둘째</span><span class="ef-chip">셋째</span></div>' +
+    '<div class="ef-pct" id="efPct">placePct</div>' +
+    '<div class="ef-btns"><button type="button" class="card-btn" id="efBurst">색종이 터뜨리기</button><button type="button" class="card-btn" id="efCancel">취소</button></div>' +
+    '<img class="particle-effect ef-pt" src="../resources/img/common/img_particle01.png" data-frame1="../resources/img/common/img_particle01.png" data-frame2="../resources/img/common/img_particle02.png" data-interval="200" data-duration="3000" alt="">' +
+    '<div class="swipe-guide"><img class="swipe-guide-finger" src="../resources/img/common/img_finger01.png" data-start-left="1250" data-start-top="660" data-end-left="1550" data-end-top="660" data-move-ms="500" data-pause-ms="200" data-repeat="2" alt=""></div>';
+
+  core.placePct(document.getElementById('efPct'), [62, 65, 22, 16]);
+  var fx = core.confettiLayer();
+  var stop = null;
+  document.getElementById('efBurst').addEventListener('click', function () {
+    core.playClick();
+    if (stop) stop();
+    stop = core.confetti({
+      layer: fx,
+      from: document.getElementById('efBurst'),
+      at: function (r) { return [r.left + r.width / 2, r.top]; },
+      count: 24,
+      special: { count: 4, html: core.ic('heart', 'width="54" height="54"'), scaleFrom: 0.4, scaleRate: 0.8 }
+    });
+  });
+  document.getElementById('efCancel').addEventListener('click', function () {
+    core.playClick();
+    if (stop) { stop(); stop = null; }
+  });
+};
+</script>
+</body>
+</html>

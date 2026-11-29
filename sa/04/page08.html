@@ -1,186 +1,178 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 이모티콘 문장 만들기</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p08-chat{left:52px;top:18px;width:1170px;height:546px;border-radius:100px}
-        .p08-chat .chat-panel-body{padding:8px 40px 48px}
-        .p08-line{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
-        .p08-line.is-me{justify-content:flex-end;margin-bottom:0}
-        .p08-line.is-me .p08-who{text-align:right}
-        .p08-line.is-me .p08-bubble{background:#dff3fd}
-        .p08-dots:after{content:'';display:inline-block;width:1.1em;text-align:left;animation:gn-dots 1.2s steps(4,end) infinite}
-        .p08-avatar{width:88px;height:88px;flex:0 0 auto;border-radius:22px;background:var(--c-sky) center / cover no-repeat}
-        .p08-who{display:block;font-family:'Pretendard';font-weight:600;font-size:24px;line-height:1.1;margin:0 0 4px;color:var(--c-ink)}
-        .p08-bubble{display:block;background:#fff3b8;border-radius:24px;padding:10px 24px;font-family:'Pretendard';font-size:30px;line-height:1.2;font-weight:600;color:var(--c-ink);letter-spacing:-0.04em}
-
-        .p08-bottom{position:absolute;left:50px;top:570px;width:1175px;display:flex;flex-direction:column}
-        .p08-ask{position:relative;left:auto;top:auto;transform:none;align-self:flex-start;margin:0 0 -50px 137px;z-index:3;box-shadow:0 12px 0 0 #2264c5}
-        .p08-cardbox{position:relative;width:100%;height:320px;padding:90px 22px 0;display:flex;gap:28px;border-radius:110px 110px 80px 80px}
-        .p08-cardbox .card-btn{flex:1 1 0;min-width:0;height:160px;padding:0 10px;font-size:56px;letter-spacing:-0.04em;line-height:1.1em}
-
-        .p08-maker{position:absolute;left:1250px;top:60px;width:635px;height:880px;box-sizing:border-box;background:#dff3fd;border:solid 6px #1b4fae;border-radius:80px;box-shadow:0 14px 0 0 rgba(63,111,181,.25);padding-top:120px;z-index:1}
-        .p08-maker .ribbon{--rb-w:430px;--rb-h:82px;--rb-fs:50px;--rb-ext:68px;--rb-tw:100px;--rb-th:71px;--rb-drop:30px;--rb-tail:#91b9e7;--rb-fold: #799ce0;position:absolute;left:100px;top:-49px}
-        .p08-slot{display:flex;width:575px;height:170px;margin:0 auto 26px;box-sizing:border-box;border:solid 6px #1b4fae;border-radius:28px;overflow:hidden;background:var(--c-white)}
-        .p08-slot-key{flex:0 0 212px;display:flex;align-items:center;justify-content:center;padding-top:6px;background:#2a6bd0;font-family:'Cafe24 Ssurround';font-size:54px;color:var(--c-white);letter-spacing:-0.05em}
-        .p08-slot-value{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding-top:6px;font-family:'Cafe24 Ssurround';font-size:56px;line-height:1.2;color:var(--c-ink);text-align:center;letter-spacing:-0.05em}
-        .p08-slot.is-filled{background:var(--c-white)}
-        .p08-go{position:absolute;left:50%;bottom:48px;margin-left:-190px;width:380px;min-width:0;height:120px;padding:8px 0 0;font-size:64px}
-        .p08-go.is-off{display:none}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 이모티콘 문장 만들기</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/ribbon.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<style>
+.card-btn.is-selected{color:var(--c-orchid);border:solid 3px var(--c-btn-bg);box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line);text-shadow:0 0 6px #ecbeff,0 0 6px #ecbeff;translate:0 8px}
+.opts .card-btn{box-shadow:0 10px 0 0 var(--c-btn-shade),0 10px 0 10px #1e4ea7}
+.opts .card-btn.is-selected,.opts .card-btn:active{box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px #1e4ea7 !important}
+.card-btn.is-wrong{animation:fix-word-shake .3s ease}
+@keyframes fix-word-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.chat-panel{position:absolute;box-sizing:border-box;border:solid 28px #2a6bd0;border-radius:90px;background:var(--c-white);box-shadow:0 14px 0 0 rgba(63,111,181,.25),inset 0 9px 0 0 #154ab1;display:flex;flex-direction:column}
+.chat-panel:before,.chat-panel:after{content:'';position:absolute;left:-38px;width:20px;height:16%;background:#2a6bd0;border-radius:14px 0 0 14px;box-shadow:0 10px 0 0 rgba(63,111,181,.25)}
+.chat-panel:before{top:28%}
+.chat-panel:after{top:50%}
+.chat-panel-bar{position:relative;flex:0 0 98px;margin:0;padding:14px 100px 0;box-sizing:border-box;background:#03308a;border-radius:62px 62px 0 0;box-shadow:inset 0 9px 0 0 #154ab1;font-family:var(--ff-title);font-size:var(--fs-60);line-height:84px;color:var(--c-white);letter-spacing:-0.05em}
+.chat-panel-bar:after{content:'';position:absolute;right:-37px;width:10px;height:150px;background:#2a6bd0;border-radius:0 14px 14px 0;box-shadow:0 10px 0 0 rgba(63,111,181,.25);top:260px}
+.chat-panel-body{flex:1 1 auto;min-height:0;box-sizing:border-box;position:relative;overflow:clip;overflow-clip-margin:28px;border-radius:0 0 62px 62px;background:linear-gradient(to top,transparent 0px,var(--c-sky) 0px 44px,transparent 44px)}
+.chat-panel-body:after{content:'';position:absolute;left:-28px;right:-28px;bottom:-28px;height:150px;border-radius:0 0 90px 90px;box-shadow:inset 0 -8px 0 #1d56c4;pointer-events:none}
+.opt-panel{position:absolute;box-sizing:border-box;background:#2a6bd0;border:solid 5px #1b4fae;border-radius:100px}
+.p08-chat{left:52px;top:18px;width:1170px;height:546px;border-radius:100px}
+.p08-chat .chat-panel-body{padding:8px 40px 48px}
+.p08-line{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
+.p08-line.is-me{justify-content:flex-end;margin-bottom:0}
+.p08-line.is-me .p08-who{text-align:right}
+.p08-line.is-me .p08-bubble{background:#dff3fd}
+.p08-dots:after{content:'';display:inline-block;width:1.1em;text-align:left;animation:gn-dots 1.2s steps(4,end) infinite}
+@keyframes gn-dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.p08-avatar{width:88px;height:88px;flex:0 0 auto;border-radius:22px;background:var(--c-sky) center / cover no-repeat}
+.p08-who{display:block;font-family:var(--ff-body);font-weight:600;font-size:24px;line-height:1.1;margin:0 0 4px;color:var(--c-ink)}
+.p08-bubble{display:block;background:#fff3b8;border-radius:var(--r-m);padding:10px 24px;font-family:var(--ff-body);font-size:var(--fs-32);line-height:1.2;font-weight:600;color:var(--c-ink);letter-spacing:-0.04em}
+.p08-bottom{position:absolute;left:50px;top:570px;width:1175px;display:flex;flex-direction:column}
+.p08-ask{position:relative;left:auto;top:auto;transform:none;align-self:flex-start;margin:0 0 -50px 137px;z-index:3;box-shadow:0 12px 0 0 #2264c5}
+.p08-cardbox{position:relative;width:100%;height:320px;padding:90px 22px 0;display:flex;gap:28px;border-radius:110px 110px 80px 80px}
+.p08-cardbox .card-btn{flex:1 1 0;min-width:0;height:160px;padding:0 10px;font-size:var(--fs-56);letter-spacing:-0.04em;line-height:1.1em}
+.p08-maker{position:absolute;left:1250px;top:60px;width:635px;height:880px;box-sizing:border-box;background:#dff3fd;border:solid 6px #1b4fae;border-radius:80px;box-shadow:0 14px 0 0 rgba(63,111,181,.25);padding-top:120px;z-index:1}
+.p08-maker .ribbon{--rb-w:430px;--rb-h:82px;--rb-fs:var(--fs-52);--rb-ext:68px;--rb-tw:100px;--rb-th:71px;--rb-drop:30px;--rb-tail:var(--c-sky);--rb-fold:var(--c-priv-fold);position:absolute;left:100px;top:-49px}
+.p08-slot{display:flex;width:575px;height:170px;margin:0 auto 26px;box-sizing:border-box;border:solid 6px #1b4fae;border-radius:28px;overflow:hidden;background:var(--c-white)}
+.p08-slot-key{flex:0 0 212px;display:flex;align-items:center;justify-content:center;padding-top:6px;background:#2a6bd0;font-family:var(--ff-title);font-size:var(--fs-56);color:var(--c-white);letter-spacing:-0.05em}
+.p08-slot-value{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding-top:6px;font-family:var(--ff-title);font-size:var(--fs-56);line-height:1.2;color:var(--c-ink);text-align:center;letter-spacing:-0.05em}
+.p08-slot.is-filled{background:var(--c-white)}
+.p08-go{position:absolute;left:50%;bottom:48px;margin-left:-190px;width:380px;min-width:0;height:120px;padding:8px 0 0;font-size:var(--fs-66)}
+.p08-go.is-off{display:none}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-
-          <div class="chat-panel p08-chat">
-            <p class="chat-panel-bar">채팅</p>
-            <div class="chat-panel-body">
-              <div class="p08-line">
-                <span class="p08-avatar" style="background-image:url(img/face_jiwoo.png)"></span>
-                <span><span class="p08-who">지우</span><span class="p08-bubble">오늘 발표하는 날이지?</span></span>
-              </div>
-              <div class="p08-line">
-                <span class="p08-avatar" style="background-image:url(img/face_jiwoo.png)"></span>
-                <span><span class="p08-who">지우</span><span class="p08-bubble">많이 떨리겠다.<br>힘내! 넌 잘할 수 있을 거야.</span></span>
-              </div>
-              <div class="p08-line is-me">
-                <span><span class="p08-who">나</span><span class="p08-bubble">답변 중<span class="p08-dots"></span></span></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="p08-bottom">
-            <p class="ask-pill is-fit p08-ask" id="p08Ask"></p>
-            <div class="opt-panel p08-cardbox opts" id="p08Cards"></div>
-          </div>
-
-          <div class="p08-maker">
-            <b class="ribbon">이모티콘 만들기</b>
-            <div class="p08-slot" data-slot="emotion"><span class="p08-slot-key">감정</span><span class="p08-slot-value"></span></div>
-            <div class="p08-slot" data-slot="face"><span class="p08-slot-key">표정</span><span class="p08-slot-value"></span></div>
-            <div class="p08-slot" data-slot="phrase"><span class="p08-slot-key">문구</span><span class="p08-slot-value"></span></div>
-            <a href="javascript:;" class="card-btn is-popup p08-go is-off js-sfx" id="p08Go" data-sound="sound/click.mp3">다음</a>
-          </div>
-
-          <div class="avatar-modal is-wrong is-off" id="p08Popup">
-            <div class="avatar-popup-panel">
-              <div class="avatar-popup-avatar"><img src="../../resources/img/common/avatar_quiz.png" alt=""></div>
-              <div class="avatar-popup-body">
-                <p class="avatar-popup-text is-small" id="p08PopupPanel"></p>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="AI 이모티콘 문장 만들기" data-next="page09.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script>
-  (function () {
-    const STEPS = [
-      {
-        slot: 'emotion',
-        ask: '어떤 감정을 담아야 할까요?',
-        wrong: '친구의 메시지를 잘 읽고<br>어떤 감정을 담아야 하는지 다시 생각해봐요.',
-        options: [
-          { text: '고마움', correct: true },
-          { text: '속상함' },
-          { text: '미안함' },
-          { text: '화남' }
-        ]
-      },
-      {
-        slot: 'face',
-        ask: '어떤 표정을 담아야 할까요?',
-        wrong: '친구의 메시지를 잘 읽고<br>어떤 표정을 담아야 하는지 다시 생각해봐요.',
-        options: [
-          { text: '웃는 얼굴', correct: true },
-          { text: '화난 얼굴' },
-          { text: '슬픈 얼굴' },
-          { text: '무표정' }
-        ]
-      },
-      {
-        slot: 'phrase',
-        ask: '어떤 문구를 담아야 할까요?',
-        wrong: '친구의 메시지를 잘 읽고<br>어떤 문구를 담아야 하는지 다시 생각해봐요.',
-        last: true,
-        options: [
-          { text: '고마워', correct: true },
-          { text: '미안해' },
-          { text: '왜 그랬어?' },
-          { text: '축하해' }
-        ]
-      }
-    ];
-
-    const askEl = document.getElementById('p08Ask');
-    const cardsBox = document.getElementById('p08Cards');
-    const goBtn = document.getElementById('p08Go');
-    const popup = document.getElementById('p08Popup');
-    const popupPanel = document.getElementById('p08PopupPanel');
-
-
-    function showPopup(html) {
-      popupPanel.innerHTML = html;
-      flashLayer(popup);
+<div id="app"></div>
+<script>
+window.PAGE = { type: 'custom', subject: 'sa', title: 'AI 이모티콘 문장 만들기', next: 'page09.html' };
+</script>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+Templates.custom = function (page, main, core) {
+  var STEPS = [
+    {
+      slot: 'emotion',
+      ask: '어떤 감정을 담아야 할까요?',
+      wrong: '친구의 메시지를 잘 읽고<br>어떤 감정을 담아야 하는지 다시 생각해봐요.',
+      options: [
+        { text: '고마움', correct: true },
+        { text: '속상함' },
+        { text: '미안함' },
+        { text: '화남' }
+      ]
+    },
+    {
+      slot: 'face',
+      ask: '어떤 표정을 담아야 할까요?',
+      wrong: '친구의 메시지를 잘 읽고<br>어떤 표정을 담아야 하는지 다시 생각해봐요.',
+      options: [
+        { text: '웃는 얼굴', correct: true },
+        { text: '화난 얼굴' },
+        { text: '슬픈 얼굴' },
+        { text: '무표정' }
+      ]
+    },
+    {
+      slot: 'phrase',
+      ask: '어떤 문구를 담아야 할까요?',
+      wrong: '친구의 메시지를 잘 읽고<br>어떤 문구를 담아야 하는지 다시 생각해봐요.',
+      last: true,
+      options: [
+        { text: '고마워', correct: true },
+        { text: '미안해' },
+        { text: '왜 그랬어?' },
+        { text: '축하해' }
+      ]
     }
+  ];
 
-    let stepIndex = 0;
+  var chat = core.el('div', 'chat-panel p08-chat');
+  var faceUrl = core.src('img/face_jiwoo.png');
+  chat.innerHTML = '<p class="chat-panel-bar">채팅</p><div class="chat-panel-body">'
+    + '<div class="p08-line"><span class="p08-avatar" style="background-image:url(\'' + faceUrl + '\')"></span><span><span class="p08-who">지우</span><span class="p08-bubble">오늘 발표하는 날이지?</span></span></div>'
+    + '<div class="p08-line"><span class="p08-avatar" style="background-image:url(\'' + faceUrl + '\')"></span><span><span class="p08-who">지우</span><span class="p08-bubble">많이 떨리겠다.<br>힘내! 넌 잘할 수 있을 거야.</span></span></div>'
+    + '<div class="p08-line is-me"><span><span class="p08-who">나</span><span class="p08-bubble">답변 중<span class="p08-dots"></span></span></span></div>'
+    + '</div>';
+  main.appendChild(chat);
 
-    function renderStep() {
-      const step = STEPS[stepIndex];
-      askEl.textContent = step.ask;
-      cardsBox.innerHTML = '';
-      goBtn.classList.add('is-off');
-      goBtn.textContent = step.last ? '만들기' : '다음';
-      goBtn.classList.toggle('next-btn', !step.last);
-      goBtn.classList.remove('is-selected');
+  var bottom = core.el('div', 'p08-bottom');
+  var askEl = core.el('p', 'ask-pill is-fit p08-ask');
+  var cardsBox = core.el('div', 'opt-panel p08-cardbox opts');
+  bottom.appendChild(askEl);
+  bottom.appendChild(cardsBox);
+  main.appendChild(bottom);
 
-      shuffleArray(step.options).forEach((opt) => {
-        const btn = makeCardBtn(opt.text, 'p08-card', () => {
-          if (!opt.correct) {
-            playWrong();
-            restartAnim(btn, 'is-wrong');
-            showPopup(step.wrong);
-            return;
-          }
+  var maker = core.el('div', 'p08-maker');
+  maker.innerHTML = '<b class="ribbon">이모티콘 만들기</b>'
+    + '<div class="p08-slot" data-slot="emotion"><span class="p08-slot-key">감정</span><span class="p08-slot-value"></span></div>'
+    + '<div class="p08-slot" data-slot="face"><span class="p08-slot-key">표정</span><span class="p08-slot-value"></span></div>'
+    + '<div class="p08-slot" data-slot="phrase"><span class="p08-slot-key">문구</span><span class="p08-slot-value"></span></div>';
+  var goBtn = core.el('a', 'card-btn is-popup p08-go is-off js-sfx', '다음');
+  goBtn.href = 'javascript:;';
+  goBtn.dataset.sound = 'sound/click.mp3';
+  maker.appendChild(goBtn);
+  main.appendChild(maker);
 
-          playCorrect();
-          btn.classList.add('is-selected');
-          cardsBox.querySelectorAll('.p08-card').forEach((b) => { b.disabled = true; });
+  var cImg = core.legacy + 'img/common/';
+  var popup = core.el('div', 'avatar-modal is-wrong is-off');
+  popup.innerHTML = '<div class="avatar-popup-panel"><div class="avatar-popup-avatar"><img src="' + cImg + 'avatar_quiz.png" alt=""></div><div class="avatar-popup-body"><p class="avatar-popup-text is-small"></p></div></div>';
+  var popupPanel = popup.querySelector('.avatar-popup-text');
+  main.appendChild(popup);
 
-          const slot = document.querySelector('.p08-slot[data-slot="' + step.slot + '"]');
-          slot.classList.add('is-filled');
-          slot.querySelector('.p08-slot-value').innerHTML = opt.text;
+  function showPopup(html) {
+    popupPanel.innerHTML = html;
+    core.flashLayer(popup);
+  }
 
-          goBtn.classList.remove('is-off');
-        }, { parent: cardsBox });
-      });
-    }
+  var stepIndex = 0;
 
-    goBtn.addEventListener('click', () => {
-      goBtn.classList.add('is-selected');
-      if (STEPS[stepIndex].last) { setTimeout(() => navigateTo('page09.html'), 300); return; }
-      setTimeout(() => {
-        stepIndex += 1;
-        renderStep();
-      }, 300);
+  function renderStep() {
+    var step = STEPS[stepIndex];
+    askEl.textContent = step.ask;
+    cardsBox.innerHTML = '';
+    goBtn.classList.add('is-off');
+    goBtn.textContent = step.last ? '만들기' : '다음';
+    goBtn.classList.toggle('next-btn', !step.last);
+    goBtn.classList.remove('is-selected');
+
+    core.shuffle(step.options).forEach(function (opt) {
+      var btn = core.cardBtn(opt.text, 'p08-card', function () {
+        if (!opt.correct) {
+          core.playWrong();
+          core.restartAnim(btn, 'is-wrong');
+          showPopup(step.wrong);
+          return;
+        }
+        core.playCorrect();
+        btn.classList.add('is-selected');
+        Array.prototype.forEach.call(cardsBox.querySelectorAll('.p08-card'), function (b) { b.disabled = true; });
+        var slot = maker.querySelector('.p08-slot[data-slot="' + step.slot + '"]');
+        slot.classList.add('is-filled');
+        slot.querySelector('.p08-slot-value').innerHTML = opt.text;
+        goBtn.classList.remove('is-off');
+      }, { parent: cardsBox, silent: true });
     });
+  }
 
-    renderStep();
-  })();
-  </script>
+  goBtn.addEventListener('click', function () {
+    goBtn.classList.add('is-selected');
+    if (STEPS[stepIndex].last) { setTimeout(function () { core.go('page09.html', { silent: true }); }, 300); return; }
+    setTimeout(function () {
+      stepIndex += 1;
+      renderStep();
+    }, 300);
+  });
+
+  renderStep();
+};
+</script>
 </body>
 </html>

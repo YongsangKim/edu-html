@@ -1,164 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 지우개로 개인정보 지우기</title>
-    <link rel="stylesheet" href="../../resources/css/common.css">
-    <style>
-        .p09-img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;display:block;user-select:none;-webkit-user-drag:none}
-        .p09-home{position:absolute;inset:0;background:linear-gradient(180deg,#f2f2f6,#e6e8f2)}
-        .p09-home img{position:absolute;left:50%;top:44%;width:120px;margin:-60px 0 0 -60px;border-radius:48px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
-        .p09-home>span{position:absolute;left:0;right:0;top:44%;margin-top:78px;text-align:center;font-size:22px;color:#222}
-        .p09-hot{position:absolute;border:0;padding:0;border-radius:8px;background:transparent;cursor:pointer;z-index:5}
-        .p09-bubble-ico{display:block;width:62px;height:62px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,#7a7ee8,#c6a6e8);color:#fff;font-size:34px;line-height:62px;text-align:center;box-sizing:border-box}
-        .p09-end{position:absolute;inset:0;z-index:8}
-        .p09-end.is-off{display:none}
-        .p09-end img.p09-result{position:absolute;left:50%;top:230px;width:1000px;height:558px;margin-left:-500px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);object-fit:cover}
-        .p09-end .next-btn-center{top:auto;bottom:10px}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 지우개로 개인정보 지우기</title>
+<link rel="stylesheet" href="../../resources/css/tokens.css">
+<link rel="stylesheet" href="../../resources/css/base.css">
+<link rel="stylesheet" href="../../resources/css/parts/character.css">
+<link rel="stylesheet" href="../../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../../resources/css/apps/shots.css">
+<link rel="stylesheet" href="../../resources/css/templates/steps.css">
+<style>
+.p09-bubble-ico{--p09-ico-b:#c6a6e8;display:block;width:62px;height:62px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,var(--c-violet),var(--p09-ico-b));color:var(--c-white);font-size:var(--fs-36);line-height:62px;text-align:center;box-sizing:border-box}
+.p09-end{position:absolute;inset:0;z-index:8}
+.p09-end.is-off{display:none}
+.p09-end .ask-pill{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:max-content;max-width:1800px;margin:0;white-space:nowrap}
+.p09-end img.p09-result{position:absolute;left:50%;top:230px;width:1000px;height:558px;margin-left:-500px;border-radius:12px;box-shadow:0 8px 24px color-mix(in srgb,var(--c-black) 25%,transparent);object-fit:cover}
+.p09-end .card-btn{position:absolute;left:50%;bottom:50px;transform:translateX(-50%)}
+</style>
 </head>
 <body>
-  <div id="page-fade"></div>
-  <div id="viewport" class="viewport">
-    <div id="stage-spacer">
-      <div id="stage" class="stage">
-        <main class="bg-default">
-          <div class="guide-set is-main" id="p09Set">
-            <p class="guide-bubble is-center" id="p09Bubble"></p>
-            <div class="guide-character"><img id="p09Char" src="../img/character/sa_wink_point2.png" alt="메인 캐릭터"></div>
-          </div>
-          <div class="phone-frame has-cam p09-phone" id="p09Phone"><div class="phone-screen is-dark" id="p09Screen">
-            <img class="p09-img" id="p09Img" alt="" draggable="false">
-            <div class="p09-home" id="p09Home"><div class="phone-status is-light" data-time="21:56"></div><img src="img/p09_gallery_icon.png" alt=""><span>갤러리</span><div class="phone-nav is-light"></div></div>
-            <div class="phone-status" id="p09Top" data-time="21:56"></div>
-            <div class="phone-nav is-light" id="p09Nav"></div>
-            <div id="p09Hots"></div>
-          </div></div>
-
-          <div class="p09-end is-off" id="p09End">
-            <p class="ask-pill is-fit is-medium">AI 지우개로 사진 속 개인정보를 지웠어요!<br>사진을 공유하기 전에 개인정보를 모두 지웠는지 꼭 확인해요.</p>
-            <img class="p09-result" src="img/p09_screen_38.jpg" alt="">
-            <a href="page10.html" class="js-nav-effect next-btn-center">
-              <img src="../../resources/img/common/btn_next_content.png" class="js-img-swap js-sfx" data-src-alt="../../resources/img/common/btn_next_content_on.png" data-src-over="../../resources/img/common/btn_next_content_over.png" data-sound="sound/click.mp3" alt="다음">
-            </a>
-          </div>
-        </main>
-      </div>
-    </div>
-  </div>
-  <div class="zoom-info" id="zoomInfo"></div>
-
-  <script src="../../resources/js/header.js" data-title="AI 지우개로 개인정보 지우기" data-next="page10.html"></script>
-  <script src="../../resources/js/toc.js"></script>
-  <script src="../../resources/js/common.js"></script>
-  <script src="../../resources/js/box-edit.js"></script>
-  <script>
-  (function () {
-    const ICO = '<span class="p09-bubble-ico">✦</span>';
-    const FG = { gallery: [-10, -20], photo: [-10, -20], edit: [0, -10], assist: [10, -20], eraser: [10, -20], find: [0, -20], erase: [-10, -20], done: [-10, -20], save: [10, -10] };
-    const HIT = {
-      gallery: [37, 37.6, 26, 13], photo: [2.7, 59.8, 94.6, 24.5],
-      edit: [28.5, 88, 15, 5], assist: [17.5, 89.5, 9, 4.5],
-      eraser: [14, 89, 16, 5], find: [59.4, 40.5, 17, 7],
-      erase: [30, 88, 40, 5], done: [12, 88.6, 36.4, 4.9],
-      save: [55, 4.6, 33, 5]
-    };
-    const HOT = {
-      gallery: [0, 0, 0, 0], photo: [0, 0, 0, 0], edit: [0, 0, 0, 0],
-      assist: [0, 0, 0, 0], eraser: [0, 0, 0, 0], find: [0, 0, 0, 0],
-      erase: [0, 0, 0, 0], done: [0, 0, 0, 0], save: [0, 0, 0, 0]
-    };
-    const STEPS = [
-      { home: true, say: '갤러리를 클릭해요.', pose: 'wink_point2', hit: 'gallery', finger: true },
-      { img: 28, say: '어떤 사진을 SNS에 공유할까요?<br>원하는 사진을 클릭해봐요.', pose: 'wink_point4', hit: 'photo', finger: false },
-      { img: 29, say: '앗, 사진에 개인정보가 포함되어 있어요!<br>아래의 편집하기 버튼을 눌러<br>개인정보를 지워봐요.', pose: 'wink_point2', hit: 'edit' },
-      { img: 30, say: ICO + '포토 어시스트 버튼을 클릭해요.', pose: 'wink_point2', hit: 'assist' },
-      { img: 32, say: 'AI 지우개를 클릭해요.', pose: 'wink_point2', hit: 'eraser' },
-      { img: 32, say: '개인정보가 찍힌 부분을 찾아<br>클릭해봐요.', pose: 'wink_present', hit: 'find', hint: true },
-      { img: 33, say: '개인정보가 찍힌 부분을 찾아<br>클릭해봐요.', pose: 'wink_present', auto: 1500 },
-      { img: 34, say: '지우기 버튼을 클릭해<br>개인정보를 지워봐요.', pose: 'wink_point4', hit: 'erase' },
-      { img: 35, say: 'AI 지우개가 개인정보를<br>지우는 중이에요.', pose: 'main', auto: 1500 },
-      { img: 36, say: '개인정보가 지워졌어요!<br>완료를 눌러 편집을 마무리해요.', pose: 'wink_point4', hit: 'done' },
-      { img: 37, say: '다른 파일로 저장을 눌러 개인정보를 지운 사진을 저장해요.', pose: 'wink_point', hit: 'save', long: true },
-      { end: true }
-    ];
-
-    const phone = $('p09Phone');
-    const screen = $('p09Screen');
-    const hots = $('p09Hots');
-    const say = initGuideSay({ bubble: $('p09Bubble'), img: $('p09Char'), set: $('p09Set'), keep: true });
-    let si = 0, timer = 0;
-    if (BoxEdit.on) document.body.classList.add('is-edit');
-
-    const guide = (el) => { const f = FG[STEPS[si].hit] || [-10, -20]; pointFingerAt(el, { onMain: true, dx: f[0], dy: f[1] }); };
-
-    function go(n) {
-      clearTimeout(timer);
-      clearFingers();
-      screen.onclick = null;
-      si = n;
-      const s = STEPS[si];
-      hots.innerHTML = '';
-      phone.style.display = '';
-      $('p09Set').style.display = '';
-      $('p09End').classList.add('is-off');
-      if (s.end) {
-        phone.style.display = 'none';
-        $('p09Set').style.display = 'none';
-        $('p09End').classList.remove('is-off');
-        return;
+<div id="app"></div>
+<script src="../../resources/js/toc-data-sa.js"></script>
+<script src="../../resources/js/core.js"></script>
+<script>
+window.PAGE = (function () {
+  var IMG = Core.src('img/');
+  var ICO = '<span class="p09-bubble-ico">✦</span>';
+  return {
+    type: 'steps',
+    subject: 'sa',
+    title: 'AI 지우개로 개인정보 지우기',
+    next: 'page10.html',
+    phone: {
+      app: 'shots',
+      time: '21:56',
+      imgPrefix: IMG + 'p09_screen_',
+      home: { icon: IMG + 'p09_gallery_icon.png', label: '갤러리', time: '21:56', round: true },
+      hits: {
+        gallery: [37, 37.6, 26, 13],
+        photo: [2.7, 59.8, 94.6, 24.5],
+        edit: [28.5, 88, 15, 5],
+        assist: [17.5, 89.5, 9, 4.5],
+        eraser: [14, 89, 16, 5],
+        find: [59.4, 40.5, 17, 7],
+        erase: [30, 88, 40, 5],
+        done: [12, 88.6, 36.4, 4.9],
+        save: [55, 4.6, 33, 5]
       }
-      $('p09Home').style.display = s.home ? '' : 'none';
-      $('p09Img').style.display = s.home ? 'none' : '';
-      $('p09Nav').style.display = s.img === 28 ? '' : 'none';
-      $('p09Top').style.display = si >= 3 && si <= 10 ? '' : 'none';
-      if (!s.home) $('p09Img').src = 'img/p09_screen_' + s.img + '.jpg';
-      say(s.say, s.pose, false, s.long);
-      if (s.auto) {
-        timer = setTimeout(() => go(si + 1), s.auto);
-        return;
-      }
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'p09-hot' + (s.home || (s.hint && !BoxEdit.on) ? '' : ' hit-pulse');
-      placePct(b, HIT[s.hit]);
-      b.dataset.hit = s.hit;
-      hots.appendChild(b);
-      BoxEdit.padEl(b, s.hit, HOT);
-      b.addEventListener('click', () => {
-        if (BoxEdit.on) return;
-        playClick();
-        if (si === 5) {
-          timer = setTimeout(() => go(si + 1), 300);
-          return;
+    },
+    finger: { beside: false },
+    fg: {
+      gallery: [-10, -20], photo: [-10, -20], edit: [0, -10], assist: [10, -20],
+      eraser: [10, -20], find: [0, -20], erase: [-10, -20], done: [-10, -20], save: [10, -10]
+    },
+    steps: [
+      { home: true, say: '갤러리를 클릭해요.', pose: 'wink_point2', hit: 'gallery', first: true },
+      { img: 28, say: '어떤 사진을 SNS에 공유할까요?<br>원하는 사진을 클릭해봐요.', pose: 'wink_point4', hit: 'photo', nav: 'light', noFinger: true },
+      { img: 29, say: '앗, 사진에 개인정보가 포함되어 있어요! 아래의 편집하기 버튼을 눌러 개인정보를 지워봐요.', size: 'wide', pose: 'wink_point2', hit: 'edit' },
+      { img: 30, say: ICO + '포토 어시스트 버튼을 클릭해요.', pose: 'wink_point2', hit: 'assist', status: true },
+      { img: 32, say: 'AI 지우개를 클릭해요.', pose: 'wink_point2', hit: 'eraser', status: true },
+      { img: 32, say: '개인정보가 찍힌 부분을 찾아<br>클릭해봐요.', pose: 'wink_present', hit: 'find', hint: true, status: true },
+      { img: 33, say: '개인정보가 찍힌 부분을 찾아<br>클릭해봐요.', pose: 'wink_present', auto: 1500, status: true },
+      { img: 34, say: '지우기 버튼을 클릭해<br>개인정보를 지워봐요.', pose: 'wink_point4', hit: 'erase', status: true },
+      { img: 35, say: 'AI 지우개가 개인정보를<br>지우는 중이에요.', pose: 'main', auto: 1500, status: true },
+      { img: 36, say: '개인정보가 지워졌어요!<br>완료를 눌러 편집을 마무리해요.', pose: 'wink_point4', hit: 'done', status: true },
+      { img: 37, say: '다른 파일로 저장을 눌러 개인정보를 지운 사진을 저장해요.', pose: 'wink_point', hit: 'save', status: true },
+      { say: '', end: true }
+    ],
+    hooks: (function () {
+      var endBox, gs;
+      return {
+        init: function (c) {
+          gs = c.main.querySelector('.guide-set');
+          c.main.insertAdjacentHTML('beforeend',
+            '<div class="p09-end is-off"><p class="ask-pill is-medium">AI 지우개로 사진 속 개인정보를 지웠어요!<br>사진을 공유하기 전에 개인정보를 모두 지웠는지 꼭 확인해요.</p>' +
+            '<img class="p09-result" src="' + IMG + 'p09_screen_38.jpg" alt="">' +
+            '<button type="button" class="card-btn is-start">다음</button></div>');
+          endBox = c.main.querySelector('.p09-end');
+          endBox.querySelector('.card-btn').addEventListener('click', function () {
+            Core.go('../../sa/13/page10.html');
+          });
+        },
+        onEnter: function (s, c) {
+          var isEnd = !!s.end;
+          c.frame.style.display = isEnd ? 'none' : '';
+          if (gs) gs.style.display = isEnd ? 'none' : '';
+          endBox.classList.toggle('is-off', !isEnd);
         }
-        go(si + 1);
-      });
-      if (BoxEdit.on) {
-        if (s.finger !== false) setTimeout(() => guide(b), 100);
-        return;
-      }
-      if (s.hint) {
-        screen.onclick = (e) => { if (e.target.isConnected && !hots.contains(e.target)) { playWrong(); b.classList.add('hit-pulse'); guide(b); } };
-      } else {
-        screen.onclick = null;
-        if (s.finger !== false) setTimeout(() => guide(b), 400);
-      }
-    }
-
-    if (BoxEdit.on) {
-      const m = location.search.match(/[?&]step=([0-9]+)/);
-      si = m ? Math.max(0, Math.min(STEPS.length - 1, parseInt(m[1], 10) - 1)) : 0;
-      BoxEdit.stepEdit({
-        key: () => STEPS[si].hit || '?', unit: 1,
-        count: STEPS.length + 1, get: () => si + 1, set: (n) => { si = n - 1; }, go: (n) => { if (n < 1) return; BoxEdit.syncStep(n); go(n - 1); }, label: (n) => '단계 ' + n + ' / ' + STEPS.length,
-        say, bubble: $('p09Bubble'), img: $('p09Char')
-      });
-      STEPS.forEach((s) => { if (s.auto) s.auto = 0; });
-    }
-    go(si);
-  })();
-  </script>
+      };
+    })()
+  };
+})();
+</script>
+<script src="../../resources/js/icons.js"></script>
+<script src="../../resources/js/apps/shots.js"></script>
+<script src="../../resources/js/templates/steps.js"></script>
 </body>
 </html>

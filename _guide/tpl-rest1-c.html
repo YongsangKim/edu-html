@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나의 미래 모습 만들기</title>
+<link rel="stylesheet" href="../resources/css/tokens.css">
+<link rel="stylesheet" href="../resources/css/base.css">
+<link rel="stylesheet" href="../resources/css/parts/character.css">
+<link rel="stylesheet" href="../resources/css/parts/popup.css">
+<link rel="stylesheet" href="../resources/css/parts/phone.css">
+<link rel="stylesheet" href="../resources/css/parts/kbd-cj.css">
+<link rel="stylesheet" href="../resources/css/apps/chatgpt.css">
+<link rel="stylesheet" href="../resources/css/templates/steps.css">
+<style>
+.gpt-p11 .app-home,.gpt-p11 .gpt-start,.gpt-p11 .gpt-compose{display:none!important}
+.gpt-p11 .phone-screen.is-dark{background:var(--c-black);color:var(--c-white)}
+.gpt-p11 .phone-screen.is-dark .phone-status{color:var(--c-white)}
+.gpt-p11 .phone-screen.is-dark .phone-nav{background:var(--c-black)}
+.phone-view-top{position:absolute;left:0;top:46px;width:100%;height:46px;z-index:3}
+.phone-view-round{position:absolute;top:0;width:46px;height:46px;border-radius:50%;background:var(--c-gray-7);display:flex;align-items:center;justify-content:center}
+.phone-view-round.is-close{left:15px}
+.phone-view-round.is-more{right:164px}
+.phone-view-round.is-save{right:110px}
+.phone-view-round svg{width:22px;height:22px;fill:none;stroke:var(--c-white);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.phone-view-share{position:absolute;right:15px;top:0;width:86px;height:46px;border-radius:23px;background:var(--c-white);color:var(--c-black);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.phone-view-photo{position:absolute;left:0;top:106px;bottom:100px;margin:auto 0;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;z-index:2}
+.phone-view-photo.is-off{display:none}
+.phone-view-tools{position:absolute;left:0;bottom:56px;width:100%;display:flex;justify-content:space-around;padding:0 14px;box-sizing:border-box;z-index:3}
+.phone-view-tool{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--c-white)}
+.phone-view-tool i{width:50px;height:50px;box-sizing:border-box;border:solid 1px var(--c-gray-7);border-radius:50%;background:var(--c-gray-8);display:flex;align-items:center;justify-content:center}
+.phone-view-tool i svg{width:26px;height:26px;fill:none;stroke:var(--c-white);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.PAGE = {
+  type: 'steps',
+  subject: 'sa',
+  title: '나의 미래 모습 만들기',
+  next: '../sa/01/page12.html',
+  phone: {
+    app: 'chatgpt',
+    dark: true,
+    time: '6:31'
+  },
+  btns: {
+    retry: { label: '다시하기', x: 1450, y: 640, w: 387, h: 107, cls: 'is-start' },
+    decide: { label: '결정하기', x: 1450, y: 800, w: 387, h: 107, cls: 'is-start' }
+  },
+  steps: [
+    {
+      say: '이 이미지로 결정할까요?<br>아니면 다시 시도해볼까요?',
+      pose: 'wink_present',
+      size: 'medium',
+      btn: ['retry', 'decide']
+    }
+  ],
+  hooks: (function () {
+    var EXTRA_ICONS = {
+      chatPlus: '<svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 100 16 8 8 0 003.6-.9l3.6.9-1.1-3.4A8 8 0 0012 4z"/><path d="M12 8.6v6M9 11.6h6"/></svg>',
+      boxArrow: '<svg viewBox="0 0 24 24"><rect x="3.8" y="5.5" width="16.4" height="13" rx="2.4"/><path d="M10.5 18.5v-3.6a1.6 1.6 0 011.6-1.6h8.1"/></svg>',
+      pill: '<svg viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="4.2" y="7.6" width="15.6" height="8.8" rx="2.8"/><path d="M9.4 7.6v8.8"/></g></svg>'
+    };
+    return {
+      init: function (c) {
+        c.frame.classList.add('gpt-p11');
+        var screen = c.frame.querySelector('.phone-screen');
+        screen.classList.add('is-dark');
+        var nav = screen.querySelector('.phone-nav');
+
+        var top = c.core.el('div', 'phone-view-top');
+        top.innerHTML =
+          '<span class="phone-view-round is-close">' + c.core.icon('x') + '</span>' +
+          '<span class="phone-view-round is-more">' + c.core.icon('dotsV') + '</span>' +
+          '<span class="phone-view-round is-save">' + c.core.icon('download') + '</span>' +
+          '<span class="phone-view-share">공유</span>';
+
+        var photo = c.core.el('img', 'phone-view-photo is-off');
+        photo.alt = '나의 미래 모습';
+        var job = 'store', gender = 'm';
+        try {
+          job = sessionStorage.getItem('sa01_job') || job;
+          gender = sessionStorage.getItem('sa01_gender') || gender;
+        } catch (e) {}
+        photo.onload = function () { photo.classList.remove('is-off'); };
+        photo.src = '../sa/01/img/p15_result_' + job + '_' + gender + '.jpg';
+
+        var tools = c.core.el('div', 'phone-view-tools');
+        tools.innerHTML =
+          '<span class="phone-view-tool"><i>' + c.core.icon('penSlant') + '</i>편집</span>' +
+          '<span class="phone-view-tool"><i>' + EXTRA_ICONS.chatPlus + '</i>댓글</span>' +
+          '<span class="phone-view-tool"><i>' + EXTRA_ICONS.boxArrow + '</i>크기 조정</span>' +
+          '<span class="phone-view-tool"><i>' + EXTRA_ICONS.pill + '</i>제거</span>';
+
+        screen.insertBefore(top, nav);
+        screen.insertBefore(photo, nav);
+        screen.insertBefore(tools, nav);
+      },
+      onBtn: function (k, c) {
+        if (k === 'retry') {
+          c.core.go('../sa/01/page10.html?step=3', { silent: true });
+          return true;
+        }
+        if (k === 'decide') {
+          c.core.go('../sa/01/page12.html', { silent: true });
+          return true;
+        }
+        return false;
+      }
+    };
+  })()
+};
+</script>
+<script src="../resources/js/core.js"></script>
+<script src="../resources/js/icons.js"></script>
+<script src="../resources/js/parts/kbd-cj.js"></script>
+<script src="../resources/js/apps/chatgpt.js"></script>
+<script src="../resources/js/templates/steps.js"></script>
+</body>
+</html>
