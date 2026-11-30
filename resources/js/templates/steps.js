@@ -134,16 +134,20 @@ Templates.steps = function (page, main, core) {
     var n = 0;
     var layer = el('div', 'avatar-popup steps-finish is-off');
     var panel = el('div', 'avatar-popup-panel');
-    var avatar = el('div', 'avatar-popup-avatar' + (f.avatar === 'correct' ? '' : ' is-free'));
-    var avFile = f.avatar === 'correct'
-      ? (subject === 'gwa' ? 'avatar_correct_gwa.png' : 'avatar_correct.png')
-      : 'avatar_finish.png';
+    var avatar = el('div', 'avatar-popup-avatar' + (f.avatar === 'finish' ? ' is-free' : ''));
+    var avFile = f.avatar === 'finish'
+      ? 'avatar_finish.png'
+      : (subject === 'gwa' ? 'avatar_correct_gwa.png' : 'avatar_correct.png');
     avatar.appendChild(core.picture(core.legacy + 'img/common/' + avFile));
     var body = el('div', 'avatar-popup-body is-finish');
     var title = el('p', 'avatar-popup-text');
     function fitTitle() {
-      title.classList.remove('is-small');
-      if (title.isConnected && title.offsetHeight > (parseFloat(getComputedStyle(title).lineHeight) || 100) * 1.5) title.classList.add('is-small');
+      title.classList.remove('is-small', 'is-left');
+      if (!title.isConnected) return;
+      if (title.offsetHeight > (parseFloat(getComputedStyle(title).lineHeight) || 100) * 1.5) title.classList.add('is-small');
+      var range = document.createRange();
+      range.selectNodeContents(title);
+      if (range.getBoundingClientRect().left < title.closest('.avatar-popup-panel').querySelector('.avatar-popup-avatar').getBoundingClientRect().right + 24) title.classList.add('is-left');
     }
     var text = el('p', 'avatar-popup-sub');
     var btn = el('button', 'card-btn is-popup avatar-popup-next');

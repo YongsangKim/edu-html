@@ -80,7 +80,7 @@
   var lastSfx = {};
   function play(name) {
     if (!sfx[name]) {
-      var file = { correct: 'correct.mp3', wrong: 'incorrect.mp3', drag: 'drag.wav', upload: 'upload.wav' }[name];
+      var file = { correct: 'correct.mp3', wrong: 'incorrect.mp3', drag: 'drag.wav', upload: 'upload.wav', snap: 'snap.mp3' }[name];
       sfx[name] = new Audio(LEGACY + 'sound/' + file);
       if (name === 'drag') sfx[name].volume = 0.5;
     }

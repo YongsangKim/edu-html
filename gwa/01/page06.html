@@ -38,10 +38,34 @@
 </head>
 <body>
 <div id="app"></div>
+<script src="../../resources/js/toc-data-gwa.js"></script>
+<script src="../../resources/js/core.js"></script>
 <script>
-var P = 'img/';
+var P = Core.src('img/');
 var SITE = '<div class="p06-site"><p class="p06-aside">많이 본 뉴스</p><span class="p06-no">1</span><span class="p06-no">2</span><span class="p06-no">3</span><span class="p06-no">4</span><span class="p06-no">5</span><div class="p06-more">10위까지 더보기</div><div class="p06-site-head"><span class="p06-logo">News</span><div class="p06-top"><span>장애인 서비스</span><span>제보</span><span><b>LIVE ●</b></span><span>로그인</span><span>회원가입</span></div><div class="p06-menu"><span>정치</span><span>경제</span><span>사회</span><span>전국</span><span>국제</span><span>문화</span><span>스포츠</span><span>연예</span><span>비즈</span><span>날씨</span><span>이슈</span><span>시리즈</span><span>TV프로그램</span></div><span class="p06-ic">☰</span></div></div>';
 var FOLDER = '<svg viewBox="0 0 730 670" width="730" height="670" style="position:absolute;left:-14px;top:0;overflow:visible;pointer-events:none"><path d="M144,85 L384,85 Q400,85 410,75 L444,32 Q454,15 478,15 L674,15 Q719,15 719,60 L719,545 L114,545 L114,115 Q114,85 144,85 Z" fill="#ffc20e" stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/><rect x="172" y="123" width="457" height="400" rx="20" fill="#fde7bd"/><rect x="199" y="150" width="460" height="400" rx="20" fill="#fff1d6"/><path d="M60,202 L574,202 Q594,202 600,220 L714,545 L104,545 L10,262 Q-6,236 20,214 Q36,202 60,202 Z" fill="#ffd876" stroke="#fff" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/><path d="M544,95 Q540,14 640,10" fill="none" stroke="#f4887a" stroke-width="13" stroke-linecap="round"/></svg><img src="../../resources/img/common/icon_gauge_star.png" alt="" style="position:absolute;left:594px;top:-60px;width:126px;pointer-events:none">';
+var NEWS = [
+  { id: 'n1', w: 397, img: P + 'p06_news_01.png', box: 'none' },
+  { id: 'n2', w: 410, img: P + 'p06_news_02.png', box: 'folder' }
+];
+var newsOrder = Math.random() < 0.5 ? [NEWS[1], NEWS[0]] : NEWS;
+var newsLeft = 78;
+var newsCards = newsOrder.map(function (n) {
+  var c = { id: n.id, photo: true, box: n.box, x: newsLeft, y: 636, w: n.w, img: n.img };
+  newsLeft += n.w + 16;
+  return c;
+});
+var LIST = [
+  { id: 'l1', img: P + 'p06_list_01.png', box: 'none' },
+  { id: 'l2', img: P + 'p06_list_02.png', box: 'none' },
+  { id: 'l3', img: P + 'p06_list_03.png', box: 'none' },
+  { id: 'l4', img: P + 'p06_list_04.png', box: 'folder' },
+  { id: 'l5', img: P + 'p06_list_05.png', box: 'none' }
+];
+var listY = Core.shuffle([280, 345, 409, 472, 538]);
+var listCards = LIST.map(function (l, i) {
+  return { id: l.id, photo: true, box: l.box, x: 940, y: listY[i], w: 218, img: l.img };
+});
 window.PAGE = {
   type: 'drag',
   subject: 'gwa',
@@ -55,16 +79,7 @@ window.PAGE = {
     over: '<div class="fx-star p06-star" id="p06Star"><img src="../../resources/img/common/icon_gauge_star.png" alt=""></div><p class="guide-bubble is-center is-tail-right p06-guide">날씨 정보가 담긴 기사를<br>끌어다 놓아 주세요!</p>'
   },
   boxes: [{ id: 'folder', x: 1160, y: 360, w: 716, h: 560, art: FOLDER }],
-  cards: [
-    { id: 'main', photo: true, box: 'folder', x: 78, y: 210, w: 820, img: P + 'p06_news_main.jpg' },
-    { id: 'n1', photo: true, box: 'none', x: 78, y: 636, w: 397, img: P + 'p06_news_01.png' },
-    { id: 'n2', photo: true, box: 'folder', x: 491, y: 636, w: 410, img: P + 'p06_news_02.png' },
-    { id: 'l1', photo: true, box: 'none', x: 940, y: 280, w: 218, img: P + 'p06_list_01.png' },
-    { id: 'l2', photo: true, box: 'none', x: 940, y: 345, w: 218, img: P + 'p06_list_02.png' },
-    { id: 'l3', photo: true, box: 'none', x: 940, y: 409, w: 218, img: P + 'p06_list_03.png' },
-    { id: 'l4', photo: true, box: 'folder', x: 940, y: 472, w: 218, img: P + 'p06_list_04.png' },
-    { id: 'l5', photo: true, box: 'none', x: 940, y: 538, w: 218, img: P + 'p06_list_05.png' }
-  ],
+  cards: [{ id: 'main', photo: true, box: 'folder', x: 78, y: 210, w: 820, img: P + 'p06_news_main.jpg' }].concat(newsCards, listCards),
   wrongPopup: { text: '뉴스 기사를 다시 한 번 읽어볼까요?' },
   onDrop: function (info) {
     if (!info.right) return;
@@ -81,8 +96,6 @@ window.PAGE = {
   next: 'page07.html'
 };
 </script>
-<script src="../../resources/js/toc-data-gwa.js"></script>
-<script src="../../resources/js/core.js"></script>
 <script src="../../resources/js/templates/drag.js"></script>
 </body>
 </html>

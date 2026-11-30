@@ -494,46 +494,57 @@ Templates.quiz = function (page, main, core) {
       else core.play('correct');
     }
 
-    leftEls.forEach(function (l) {
-      l.card.addEventListener('pointerdown', function (e) {
-        if (busy || l.card.classList.contains('is-matched')) return;
-        svgRect = svg.getBoundingClientRect();
-        activeLeft = l;
-        l.dot.classList.add('is-on');
-        var p = centerOf(l.dot);
-        tempLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        tempLine.setAttribute('x1', p.x);
-        tempLine.setAttribute('y1', p.y);
-        tempLine.setAttribute('x2', p.x);
-        tempLine.setAttribute('y2', p.y);
-        tempLine.setAttribute('class', 'quiz-line-temp');
-        svg.appendChild(tempLine);
-        var pid = e.pointerId;
-        function move(ev) {
-          if (!tempLine || ev.pointerId !== pid) return;
-          var pt = toSvg(ev.clientX, ev.clientY);
-          tempLine.setAttribute('x2', pt.x);
-          tempLine.setAttribute('y2', pt.y);
-        }
-        function up(ev) {
-          if (ev.pointerId !== pid) return;
-          window.removeEventListener('pointermove', move);
-          window.removeEventListener('pointerup', up);
-          window.removeEventListener('pointercancel', up);
-          if (tempLine) { tempLine.remove(); tempLine = null; }
-          if (!l.card.classList.contains('is-matched')) l.dot.classList.remove('is-on');
-          var target = null;
-          rightEls.forEach(function (r) {
-            if (target) return;
-            var rect = r.card.getBoundingClientRect();
-            if (ev.clientX >= rect.left - 70 && ev.clientX <= rect.right + 50 && ev.clientY >= rect.top - 10 && ev.clientY <= rect.bottom + 10) target = r;
-          });
-          if (target) { activeLeft = null; matchPair(l, target); }
-        }
-        window.addEventListener('pointermove', move);
-        window.addEventListener('pointerup', up);
-        window.addEventListener('pointercancel', up);
+    function inUnionBox(x, y, rectA, rectB) {
+      var left = Math.min(rectA.left, rectB.left);
+      var right = Math.max(rectA.right, rectB.right);
+      var top = Math.min(rectA.top, rectB.top);
+      var bottom = Math.max(rectA.bottom, rectB.bottom);
+      return x >= left && x <= right && y >= top && y <= bottom;
+    }
+
+    wrap.addEventListener('pointerdown', function (e) {
+      if (busy) return;
+      var l = null;
+      leftEls.forEach(function (it) {
+        if (l || it.card.classList.contains('is-matched')) return;
+        if (inUnionBox(e.clientX, e.clientY, it.card.getBoundingClientRect(), it.dot.getBoundingClientRect())) l = it;
       });
+      if (!l) return;
+      svgRect = svg.getBoundingClientRect();
+      activeLeft = l;
+      l.dot.classList.add('is-on');
+      var p = centerOf(l.dot);
+      tempLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      tempLine.setAttribute('x1', p.x);
+      tempLine.setAttribute('y1', p.y);
+      tempLine.setAttribute('x2', p.x);
+      tempLine.setAttribute('y2', p.y);
+      tempLine.setAttribute('class', 'quiz-line-temp');
+      svg.appendChild(tempLine);
+      var pid = e.pointerId;
+      function move(ev) {
+        if (!tempLine || ev.pointerId !== pid) return;
+        var pt = toSvg(ev.clientX, ev.clientY);
+        tempLine.setAttribute('x2', pt.x);
+        tempLine.setAttribute('y2', pt.y);
+      }
+      function up(ev) {
+        if (ev.pointerId !== pid) return;
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        if (tempLine) { tempLine.remove(); tempLine = null; }
+        if (!l.card.classList.contains('is-matched')) l.dot.classList.remove('is-on');
+        var target = null;
+        rightEls.forEach(function (r) {
+          if (target) return;
+          if (inUnionBox(ev.clientX, ev.clientY, r.card.getBoundingClientRect(), r.dot.getBoundingClientRect())) target = r;
+        });
+        if (target) { activeLeft = null; matchPair(l, target); }
+      }
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
     });
 
     rightEls.forEach(function (r) {
@@ -950,6 +961,12 @@ Templates.quiz = function (page, main, core) {
     body.style.top = askEnd + 'px';
     body.style.bottom = '20px';
     body.style.justifyContent = 'center';
+  }
+
+  var wantStep = parseInt(new URLSearchParams(window.location.search).get('step'), 10);
+  if (questions.length > 1 && wantStep >= 1 && wantStep <= questions.length) {
+    index = wantStep - 1;
+    pos = index;
   }
 
   show();

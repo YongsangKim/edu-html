@@ -613,7 +613,7 @@ Templates.drag = function (page, main, core) {
           card.dataset.placed = '1';
           hit.node.dataset.filled = '1';
           hit.node.appendChild(card);
-          core.play(page.rightSound === 'correct' ? 'correct' : 'drag');
+          core.play(page.rightSound === 'correct' || page.rightSound === 'snap' ? page.rightSound : 'drag');
           markNow(slots);
           sceneStep();
           if (page.onDrop) page.onDrop({ card: cardData(card), box: hit.data, right: true, node: card, board: board });

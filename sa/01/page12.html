@@ -11,6 +11,9 @@
 <link rel="stylesheet" href="../../resources/css/parts/phone.css">
 <link rel="stylesheet" href="../../resources/css/apps/chat.css">
 <link rel="stylesheet" href="../../resources/css/templates/steps.css">
+<style>
+.p12-warn-icon{position:absolute;left:32px;top:32px;width:130px;height:auto}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -37,29 +40,24 @@ window.PAGE = {
       { cls: 'p14-fr p14-f3', html: '그래? 이게 어떻게 된<br>일이지?' }
     ]
   },
-  steps: [
-    { say: '대화 내용을 읽고,<br>AI를 사용할 때 주의해야 할<br>점을 알아봐요.', pose: 'main_wave', show: 0, auto: 1000 },
-    { say: '대화 내용을 읽고,<br>AI를 사용할 때 주의해야 할<br>점을 알아봐요.', pose: 'main_wave', show: 1, auto: 1000 },
-    { say: '대화 내용을 읽고,<br>AI를 사용할 때 주의해야 할<br>점을 알아봐요.', pose: 'main_wave', show: 2, auto: 1000 },
-    { say: '대화 내용을 읽고,<br>AI를 사용할 때 주의해야 할<br>점을 알아봐요.', pose: 'main_wave', show: 3, auto: 1000 },
-    { say: '대화 내용을 읽고,<br>AI를 사용할 때 주의해야 할<br>점을 알아봐요.', pose: 'main_wave', show: 4, auto: 1000 },
-    { say: '대화 내용을 읽고,<br>AI를 사용할 때 주의해야 할<br>점을 알아봐요.', pose: 'main_wave', show: 5, next: 'button' }
-  ],
+  steps: [0, 1, 2, 3, 4, 5].map(function (show) {
+    var s = { say: '대화 내용을 읽고, AI를 사용할 때 주의해야 할 점을 알아봐요.', pose: 'main_wave', show: show };
+    if (show < 5) s.auto = 1000; else s.next = 'button';
+    return s;
+  }),
   hooks: {
     init: function (c) {
       var core = c.core;
-      var AV_Q = core.legacy + 'img/common/avatar_quiz.png';
-      var AV_OK = core.legacy + 'img/common/avatar_correct.png';
-      var AV_NO = core.legacy + 'img/common/avatar_incorrect.png';
+      var ICON_WARN = core.legacy + 'img/common/icon_warning.png';
       var modal = core.el('div', 'avatar-modal is-off');
       c.main.appendChild(modal);
 
-      function showCard(av, title, text, btns) {
+      function showCard(icon, title, text, btns) {
         modal.innerHTML =
-          '<div class="avatar-popup-panel">' +
-            '<div class="avatar-popup-avatar"><img src="' + av + '" alt=""></div>' +
+          '<div class="avatar-popup-panel is-center">' +
+            (icon ? '<img class="p12-warn-icon" src="' + icon + '" alt="">' : '') +
             '<div class="avatar-popup-body">' +
-              (title ? '<p class="avatar-popup-text is-left">' + title + '</p>' : '') +
+              (title ? '<p class="avatar-popup-text">' + title + '</p>' : '') +
               '<p class="avatar-popup-sub">' + text + '</p>' +
               '<div class="quiz-score-btns"></div>' +
             '</div>' +
@@ -78,14 +76,14 @@ window.PAGE = {
       }
 
       function step1() {
-        showCard(AV_Q, '주의', 'AI로 만든 사진을 실제 나의 모습인 것처럼<br>다른 사람을 속여도 될까요?', [
+        showCard(ICON_WARN, '주의', 'AI로 만든 사진을 실제 나의 모습인 것처럼<br>다른 사람을 속여도 될까요?', [
           { label: '예', sfx: 'wrong', onClick: function () {
-            showCard(AV_NO, '다시 한 번 생각해요.', 'AI 이미지를 실제인 것처럼 다른 사람을 속여서는 안 돼요.', [
+            showCard(null, '다시 한 번 생각해요.', 'AI 이미지를 실제인 것처럼 다른 사람을<br>속여서는 안 돼요.', [
               { label: '확인', onClick: step1 }
             ]);
           } },
           { label: '아니오', sfx: 'correct', onClick: function () {
-            showCard(AV_OK, '잘했어요', '맞아요! AI로 만들어진 모습은 실제 내 모습이 아니예요.<br>다른 사람에게 AI로 만든 모습이라고 말해야 해요.', [
+            showCard(null, '잘했어요', '맞아요! AI로 만들어진 모습은 실제 내 모습이 아니예요.<br>다른 사람에게 AI로 만든 모습이라고 말해야 해요.', [
               { label: '확인', onClick: step2 }
             ]);
           } }
@@ -93,14 +91,14 @@ window.PAGE = {
       }
 
       function step2() {
-        showCard(AV_Q, '주의', '다른 사람의 얼굴을 허락 없이 AI로 만들어서는 안 돼요.<br>나의 모습을 상상하며 만들었나요?', [
+        showCard(ICON_WARN, '주의', '다른 사람의 얼굴을 허락 없이 AI로 만들어서는 안 돼요.<br>나의 모습을 상상하며 만들었나요?', [
           { label: '예', sfx: 'correct', onClick: function () {
-            showCard(AV_OK, '잘했어요', '참 잘했어요! 다른 사람의 얼굴을 지켜주는<br>멋진 디지털 시민이예요.', [
+            showCard(null, '잘했어요', '참 잘했어요! 다른 사람의 얼굴을 지켜주는<br>멋진 디지털 시민이예요.', [
               { label: '확인', onClick: step3 }
             ]);
           } },
           { label: '아니오', sfx: 'wrong', onClick: function () {
-            showCard(AV_NO, '', '다른 사람의 얼굴을 허락 없이 AI로 만드는 것은<br>불법이에요!', [
+            showCard(null, '', '다른 사람의 얼굴을 허락 없이 AI로 만드는 것은<br>불법이에요!', [
               { label: '확인', onClick: step2 }
             ]);
           } }
@@ -108,7 +106,7 @@ window.PAGE = {
       }
 
       function step3() {
-        showCard(AV_Q, '주의', '실제 나의 모습이 아닌 AI로 만든 이미지임을<br>반드시 표기해야 해요!', [
+        showCard(ICON_WARN, '주의', '실제 나의 모습이 아닌 AI로 만든 이미지임을<br>반드시 표기해야 해요!', [
           { label: '확인', onClick: function () { core.go('page13.html', { silent: true }); } }
         ]);
       }
