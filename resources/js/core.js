@@ -1327,4 +1327,11 @@
   window.Templates = Templates;
   window.Core = Core;
   document.addEventListener('DOMContentLoaded', render);
+
+  if (/[?&]eruda\b/.test(location.search)) {
+    var erudaScript = document.createElement('script');
+    erudaScript.src = 'https://cdn.jsdelivr.net/npm/eruda';
+    erudaScript.onload = function () { eruda.init(); };
+    document.body.appendChild(erudaScript);
+  }
 })();
