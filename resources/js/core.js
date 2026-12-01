@@ -385,6 +385,9 @@
   function buildToc(stageEl) {
     var data = window.TOC_DATA;
     if (!data || !data.length) return null;
+    var curMatch = location.pathname.match(/\/(sa|gwa)\/(\d\d)\/page(\d+)\.html$/i);
+    var curDir = curMatch ? (curMatch[1].toLowerCase() + '/' + curMatch[2] + '/') : '';
+    var curPage = curMatch ? parseInt(curMatch[3], 10) : 0;
     var layer = el('div', 'toc-layer');
     var hd = el('div', 'toc-header');
     hd.appendChild(el('h2', 'toc-title', '목차'));
@@ -403,7 +406,13 @@
     var accs = [];
     data.forEach(function (lesson) {
       var acc = el('div', 'toc-accordion');
-      var tog = el('button', 'toc-accordion-toggle', lesson.title);
+      var tog = el('button', 'toc-accordion-toggle');
+      if (lesson.num) {
+        tog.appendChild(el('span', 'toc-lesson-num', lesson.num));
+        tog.appendChild(el('span', 'toc-lesson-title', lesson.title));
+      } else {
+        tog.textContent = lesson.title;
+      }
       tog.type = 'button';
       tog.addEventListener('click', function () {
         playClick();
@@ -412,9 +421,19 @@
         if (!wasOpen) acc.classList.add('is-open');
       });
       var panel = el('div', 'toc-accordion-panel');
+      var activeLink = null;
+      var bestPage = -1;
       (lesson.items || []).forEach(function (it) {
         var a = el('a', 'toc-sub-item', it.label);
         a.href = V2_ROOT + it.href;
+        if (curDir && it.href.toLowerCase().indexOf(curDir) === 0) {
+          var pm = it.href.match(/page(\d+)\.html$/i);
+          var pNum = pm ? parseInt(pm[1], 10) : 0;
+          if (pNum <= curPage && pNum >= bestPage) {
+            bestPage = pNum;
+            activeLink = a;
+          }
+        }
         a.addEventListener('click', function (e) {
           e.preventDefault();
           layer.classList.remove('is-open');
@@ -422,6 +441,10 @@
         });
         panel.appendChild(a);
       });
+      if (activeLink) {
+        acc.classList.add('is-open');
+        activeLink.classList.add('is-active');
+      }
       acc.appendChild(tog);
       acc.appendChild(panel);
       accs.push(acc);
@@ -445,7 +468,14 @@
       tip: { side: 'is-left', alt: '목록으로 가기' },
       onclick: function () {
         playClick();
-        if (tocLayer) tocLayer.classList.add('is-open');
+        if (tocLayer) {
+          var tocBody = tocLayer.querySelector('.toc-body');
+          var openAcc = tocLayer.querySelector('.toc-accordion.is-open');
+          if (tocBody && openAcc) {
+            tocBody.scrollTop = Math.max(0, openAcc.offsetTop - tocBody.offsetTop - (tocBody.clientHeight - openAcc.offsetHeight) / 2);
+          }
+          tocLayer.classList.add('is-open');
+        }
       }
     }));
     var nextHref = (page.noNext || page.next === false) ? '' : (page.next || stepPageHref(1));

@@ -2,7 +2,7 @@ window.TOC_DATA = [
   {
     "unit": 1,
     "lesson": 1,
-    "title": "1차시",
+    "title": "데이터의 수집과 정리",
     "items": [
       {
         "label": "1) 알록달록 과일 농장 알바왕",
@@ -32,12 +32,13 @@ window.TOC_DATA = [
         "label": "7) 정답을 부탁해!",
         "href": "gwa/01/page12.html"
       }
-    ]
+    ],
+    "num": "1단원 1차시"
   },
   {
     "unit": 1,
     "lesson": 2,
-    "title": "2차시",
+    "title": "데이터의 측정과 시각화",
     "items": [
       {
         "label": "1) 생선 무게를 재고 블록으로 나타내요",
@@ -67,12 +68,13 @@ window.TOC_DATA = [
         "label": "7) 그래프 해석 왕!",
         "href": "gwa/02/page12.html"
       }
-    ]
+    ],
+    "num": "1단원 2차시"
   },
   {
     "unit": 1,
     "lesson": 3,
-    "title": "3차시",
+    "title": "빅데이터와 데이터 마이닝",
     "items": [
       {
         "label": "1) 음식 속에 숨겨진 정보를 찾아라!",
@@ -102,12 +104,13 @@ window.TOC_DATA = [
         "label": "7) 오늘은 무슨 옷을 입을까?",
         "href": "gwa/03/page12.html"
       }
-    ]
+    ],
+    "num": "1단원 3차시"
   },
   {
     "unit": 1,
     "lesson": 4,
-    "title": "4차시",
+    "title": "인공지능 환각과 이미지 생성오류",
     "items": [
       {
         "label": "1) AI 그림 전시회의 비밀",
@@ -137,12 +140,13 @@ window.TOC_DATA = [
         "label": "7) 마지막 점검! AI의 실수를 찾아라!",
         "href": "gwa/04/page13.html"
       }
-    ]
+    ],
+    "num": "1단원 4차시"
   },
   {
     "unit": 2,
-    "lesson": 5,
-    "title": "5차시",
+    "lesson": 1,
+    "title": "카메라와 이미지 인식",
     "items": [
       {
         "label": "1) 카메라에 찍힌 범인을 찾아라!",
@@ -172,12 +176,13 @@ window.TOC_DATA = [
         "label": "7) 카메라와 이미지 인식 퀴즈!",
         "href": "gwa/05/page11.html"
       }
-    ]
+    ],
+    "num": "2단원 1차시"
   },
   {
     "unit": 2,
-    "lesson": 6,
-    "title": "6차시",
+    "lesson": 2,
+    "title": "마이크와 소리 인식",
     "items": [
       {
         "label": "1) SOS! 파도를 분석하라!",
@@ -207,12 +212,13 @@ window.TOC_DATA = [
         "label": "7) 마이크가 듣는 소리파도를 해석하라!",
         "href": "gwa/06/page10.html"
       }
-    ]
+    ],
+    "num": "2단원 2차시"
   },
   {
     "unit": 2,
-    "lesson": 7,
-    "title": "7차시",
+    "lesson": 3,
+    "title": "다양한 센서와 환경 인식",
     "items": [
       {
         "label": "1) 몽실이의 밤 산책",
@@ -242,12 +248,13 @@ window.TOC_DATA = [
         "label": "7) 센서로 지키는 우리 마을!",
         "href": "gwa/07/page10.html"
       }
-    ]
+    ],
+    "num": "2단원 3차시"
   },
   {
     "unit": 2,
-    "lesson": 8,
-    "title": "8차시",
+    "lesson": 4,
+    "title": "IoT가 만드는 쾌적한 삶",
     "items": [
       {
         "label": "1) 삼촌의 이사를 도와라!",
@@ -277,12 +284,13 @@ window.TOC_DATA = [
         "label": "7) 스마트홈! 실시간 위기 해결 미션",
         "href": "gwa/08/page12.html"
       }
-    ]
+    ],
+    "num": "2단원 4차시"
   },
   {
     "unit": 3,
-    "lesson": 9,
-    "title": "9차시",
+    "lesson": 1,
+    "title": "컴퓨팅 사고 차례대로 순차",
     "items": [
       {
         "label": "1) 차례대로 맞추는 몸속 퍼즐 게임",
@@ -312,12 +320,13 @@ window.TOC_DATA = [
         "label": "7) 블록 코딩 순서대로 캐릭터 움직이기",
         "href": "gwa/09/page16.html"
       }
-    ]
+    ],
+    "num": "3단원 1차시"
   },
   {
     "unit": 3,
-    "lesson": 10,
-    "title": "10차시",
+    "lesson": 2,
+    "title": "컴퓨팅 사고 되풀이하는 반복",
     "items": [
       {
         "label": "1) 쿵쾅쿵쾅! 힘차게 뛰는 심장 펌프",
@@ -347,12 +356,13 @@ window.TOC_DATA = [
         "label": "7) 도전! 춤추는 로봇 코딩 마스터!",
         "href": "gwa/10/page10.html"
       }
-    ]
+    ],
+    "num": "3단원 2차시"
   },
   {
     "unit": 3,
-    "lesson": 11,
-    "title": "11차시",
+    "lesson": 3,
+    "title": "컴퓨팅 사고 선택하는 조건",
     "items": [
       {
         "label": "1) 콩팥 필터를 부탁해~",
@@ -382,12 +392,13 @@ window.TOC_DATA = [
         "label": "7) 조건 장바구니 배달 미션",
         "href": "gwa/11/page10.html"
       }
-    ]
+    ],
+    "num": "3단원 3차시"
   },
   {
     "unit": 3,
-    "lesson": 12,
-    "title": "12차시",
+    "lesson": 4,
+    "title": "컴퓨팅 사고 그려보는 순서도",
     "items": [
       {
         "label": "1) 생일 축하해! 케이크 촛불 끄기",
@@ -417,12 +428,13 @@ window.TOC_DATA = [
         "label": "7) 생일 선물 팔찌 만들기",
         "href": "gwa/12/page10.html"
       }
-    ]
+    ],
+    "num": "3단원 4차시"
   },
   {
     "unit": 4,
-    "lesson": 13,
-    "title": "13차시",
+    "lesson": 1,
+    "title": "특징으로 정답찾는 AI",
     "items": [
       {
         "label": "1) 도전! 스무고개",
@@ -452,12 +464,13 @@ window.TOC_DATA = [
         "label": "7) 식품공장 라벨 로봇",
         "href": "gwa/13/page11.html"
       }
-    ]
+    ],
+    "num": "4단원 1차시"
   },
   {
     "unit": 4,
-    "lesson": 14,
-    "title": "14차시",
+    "lesson": 2,
+    "title": "질문에 따라 판단하는 AI",
     "items": [
       {
         "label": "1) 예/아니오로 체육관 공 정리하기",
@@ -487,12 +500,13 @@ window.TOC_DATA = [
         "label": "7) 슝슝! 의사결정 나무 레이스!",
         "href": "gwa/14/page10.html"
       }
-    ]
+    ],
+    "num": "4단원 2차시"
   },
   {
     "unit": 4,
-    "lesson": 15,
-    "title": "15차시",
+    "lesson": 3,
+    "title": "예시를 보고 배우는 AI",
     "items": [
       {
         "label": "1) 오늘은 내가 바리스타!",
@@ -522,6 +536,7 @@ window.TOC_DATA = [
         "label": "7) 주문 확인 로봇을 학습시켜라!",
         "href": "gwa/15/page11.html"
       }
-    ]
+    ],
+    "num": "4단원 3차시"
   }
 ];

@@ -2,7 +2,7 @@ window.TOC_DATA = [
   {
     "unit": 1,
     "lesson": 1,
-    "title": "1차시",
+    "title": "AI로 그리는 나의 미래 모습",
     "items": [
       {
         "label": "1) 직업 퀴즈 게임",
@@ -32,12 +32,13 @@ window.TOC_DATA = [
         "label": "7) 프롬프트를 고쳐라",
         "href": "sa/01/page15.html"
       }
-    ]
+    ],
+    "num": "1단원 1차시"
   },
   {
     "unit": 1,
     "lesson": 2,
-    "title": "2차시",
+    "title": "나의 자랑거리를 소개하는 뉴스",
     "items": [
       {
         "label": "1) 나만의 자랑거리 찾기",
@@ -67,12 +68,13 @@ window.TOC_DATA = [
         "label": "7) 안전한 뉴스 판별하기",
         "href": "sa/02/page13.html"
       }
-    ]
+    ],
+    "num": "1단원 2차시"
   },
   {
     "unit": 1,
     "lesson": 3,
-    "title": "3차시",
+    "title": "디지털 콘텐츠로 마음을 전해요",
     "items": [
       {
         "label": "1) 마음을 전하는 빙고 게임",
@@ -102,12 +104,13 @@ window.TOC_DATA = [
         "label": "7) 마음 배달 작전",
         "href": "sa/03/page12.html"
       }
-    ]
+    ],
+    "num": "1단원 3차시"
   },
   {
     "unit": 1,
     "lesson": 4,
-    "title": "4차시",
+    "title": "감정 톡톡! 이모티콘 만들기",
     "items": [
       {
         "label": "1) 마음 톡톡! 감정 찾기 게임",
@@ -137,12 +140,13 @@ window.TOC_DATA = [
         "label": "7) 마음 배달 이모티콘 게임",
         "href": "sa/04/page15.html"
       }
-    ]
+    ],
+    "num": "1단원 4차시"
   },
   {
     "unit": 1,
     "lesson": 5,
-    "title": "5차시",
+    "title": "오늘의 선택! 어떻게 할까?",
     "items": [
       {
         "label": "1) 오늘의 선택 미션",
@@ -172,12 +176,13 @@ window.TOC_DATA = [
         "label": "7) 최선의 결정 보드게임",
         "href": "sa/05/page12.html"
       }
-    ]
+    ],
+    "num": "1단원 5차시"
   },
   {
     "unit": 2,
-    "lesson": 6,
-    "title": "6차시",
+    "lesson": 1,
+    "title": "노래로 만나는 우리 동네 가게",
     "items": [
       {
         "label": "1) 출동! 우리 동네 심부름 탐험대",
@@ -207,12 +212,13 @@ window.TOC_DATA = [
         "label": "7) 우리 동네 가게를 운영하라!",
         "href": "sa/06/page11.html"
       }
-    ]
+    ],
+    "num": "2단원 1차시"
   },
   {
     "unit": 2,
-    "lesson": 7,
-    "title": "7차시",
+    "lesson": 2,
+    "title": "우리 동네 이웃 지도 만들기",
     "items": [
       {
         "label": "1) 하루 속 이웃 찾기 미션!",
@@ -242,12 +248,13 @@ window.TOC_DATA = [
         "label": "7) 우리 동네 이웃 앨범 만들기",
         "href": "sa/07/page11.html"
       }
-    ]
+    ],
+    "num": "2단원 2차시"
   },
   {
     "unit": 2,
-    "lesson": 8,
-    "title": "8차시",
+    "lesson": 3,
+    "title": "나만의 지역 여행 코스 만들기",
     "items": [
       {
         "label": "1) 인기 여행지 카드 짝 맞추기",
@@ -277,12 +284,13 @@ window.TOC_DATA = [
         "label": "7) 여행 정보를 찾아라!",
         "href": "sa/08/page12.html"
       }
-    ]
+    ],
+    "num": "2단원 3차시"
   },
   {
     "unit": 2,
-    "lesson": 9,
-    "title": "9차시",
+    "lesson": 4,
+    "title": "챗봇으로 만나는 고마운 이웃들",
     "items": [
       {
         "label": "1) 우리 동네 숨은 영웅을 찾아라!",
@@ -312,12 +320,13 @@ window.TOC_DATA = [
         "label": "7) 팩트체크! AI의 거짓말을 잡아라",
         "href": "sa/09/page12.html"
       }
-    ]
+    ],
+    "num": "2단원 4차시"
   },
   {
     "unit": 2,
-    "lesson": 10,
-    "title": "10차시",
+    "lesson": 5,
+    "title": "AI와 만드는 동네 브이로그",
     "items": [
       {
         "label": "1) 퍼즐로 완성하는 우리 동네",
@@ -347,12 +356,13 @@ window.TOC_DATA = [
         "label": "7) 브이로그 완성 대작전",
         "href": "sa/10/page11.html"
       }
-    ]
+    ],
+    "num": "2단원 5차시"
   },
   {
     "unit": 3,
-    "lesson": 11,
-    "title": "11차시",
+    "lesson": 1,
+    "title": "AI와 함께하는 인권존중 포스터",
     "items": [
       {
         "label": "1) 우리가 만드는 행복한 동네",
@@ -382,12 +392,13 @@ window.TOC_DATA = [
         "label": "7) 배려와 존중의 갈림길",
         "href": "sa/11/page11.html"
       }
-    ]
+    ],
+    "num": "3단원 1차시"
   },
   {
     "unit": 3,
-    "lesson": 12,
-    "title": "12차시",
+    "lesson": 2,
+    "title": "처음 알려주는 대한민국 규칙",
     "items": [
       {
         "label": "1) 도전! 표지판과 규칙 찾기",
@@ -417,12 +428,13 @@ window.TOC_DATA = [
         "label": "7) 관광객 안내 표지판 완성 게임",
         "href": "sa/12/page15.html"
       }
-    ]
+    ],
+    "num": "3단원 2차시"
   },
   {
     "unit": 3,
-    "lesson": 13,
-    "title": "13차시",
+    "lesson": 3,
+    "title": "소중한 내 권리 AI로 지켜요",
     "items": [
       {
         "label": "1) 숨은 개인정보 찾기",
@@ -452,12 +464,13 @@ window.TOC_DATA = [
         "label": "7) 안전한 SNS 업로드 챌린지",
         "href": "sa/13/page11.html"
       }
-    ]
+    ],
+    "num": "3단원 3차시"
   },
   {
     "unit": 3,
-    "lesson": 14,
-    "title": "14차시",
+    "lesson": 4,
+    "title": "디지털 범죄 예방 민주 시민 캠페인",
     "items": [
       {
         "label": "1) AI 방패! 수상한 연락을 막아라",
@@ -487,12 +500,13 @@ window.TOC_DATA = [
         "label": "7) 위기 탈출! 보이스피싱 탈출 게임",
         "href": "sa/14/page12.html"
       }
-    ]
+    ],
+    "num": "3단원 4차시"
   },
   {
     "unit": 3,
-    "lesson": 15,
-    "title": "15차시",
+    "lesson": 5,
+    "title": "디지털로 그리는 안전한 우리 동네",
     "items": [
       {
         "label": "1) 진짜? 가짜? 뉴스 판별기!",
@@ -522,6 +536,7 @@ window.TOC_DATA = [
         "label": "7) 제미나이 Notebook 정복 퍼즐",
         "href": "sa/15/page10.html"
       }
-    ]
+    ],
+    "num": "3단원 5차시"
   }
 ];
