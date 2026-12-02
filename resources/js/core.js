@@ -8,9 +8,17 @@
   var BASE_W = 1920, BASE_H = 1080, ZOOM_MAX = 1.5;
   var Templates = {};
   var zoom = 1;
+  var usedKeyboard = false;
   var stage, spacer, viewport, clickAudio, zoomInfo;
   var shownResolve;
   var shown = new Promise(function (res) { shownResolve = res; });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') usedKeyboard = true;
+  }, true);
+  document.addEventListener('pointerdown', function () {
+    usedKeyboard = false;
+  }, true);
 
   window.addEventListener('pageshow', function (ev) {
     if (ev.persisted) {
@@ -196,12 +204,22 @@
       layer.classList.add('is-off');
       setTimeout(function () { layer.remove(); }, 350);
       if (o.onClose) o.onClose();
+      if (usedKeyboard && (!document.activeElement || document.activeElement === document.body || layer.contains(document.activeElement))) {
+        var nextList = main.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
+        for (var i = 0; i < nextList.length; i++) {
+          if (nextList[i].offsetParent !== null && !nextList[i].classList.contains('is-disabled') && !nextList[i].classList.contains('is-hidden')) {
+            nextList[i].focus();
+            break;
+          }
+        }
+      }
     });
     layer.appendChild(card);
     layer.appendChild(btn);
     main.appendChild(layer);
     void layer.offsetWidth;
     layer.classList.remove('is-off');
+    if (usedKeyboard) btn.focus();
     return layer;
   }
 
@@ -304,6 +322,10 @@
         if (cfg.kind === 'correct') playCorrect();
         else if (cfg.kind === 'wrong') playWrong();
       }
+      if (usedKeyboard) {
+        var popBtn = layer.querySelector('.avatar-popup-next, button, a[href]');
+        if (popBtn) popBtn.focus();
+      }
       if (cfg.autoClose) timer = setTimeout(hide, cfg.autoClose);
       return api;
     }
@@ -366,15 +388,17 @@
     a.appendChild(img);
     a.addEventListener('mouseenter', function () { img.src = dir + '_over.png'; });
     a.addEventListener('mouseleave', function () { img.src = dir + '.png'; });
-    if (opts.pressed) a.addEventListener('mousedown', function () { img.src = dir + '_on.png'; });
+    if (opts.pressed) {
+      a.addEventListener('mousedown', function () { img.src = dir + '_on.png'; });
+      a.addEventListener('mouseup', function () { img.src = dir + '_over.png'; });
+    }
     if (opts.tip) {
-      var tip = el('img', 'btn-tooltip ' + opts.tip.side);
-      tip.src = dir + '_tooltip.png';
-      tip.alt = opts.tip.alt;
+      var tip = el('span', 'btn-tooltip ' + opts.tip.side, opts.tip.alt);
       a.appendChild(tip);
     }
     a.addEventListener('click', function (e) {
       e.preventDefault();
+      if (!opts.href) img.src = dir + '.png';
       if (opts.onclick) opts.onclick();
       else if (opts.sound && opts.href) go(opts.href, { isBack: !!opts.isBack });
       else if (opts.sound) { playClick(); history.back(); }
@@ -464,7 +488,7 @@
       tip: { side: 'is-left', alt: '이전화면으로 가기' }
     }));
     left.appendChild(navButton('btn_list', {
-      alt: '목차',
+      alt: '목차', pressed: true,
       tip: { side: 'is-left', alt: '목록으로 가기' },
       onclick: function () {
         playClick();
@@ -489,8 +513,8 @@
     var h1 = el('h1', 'page-title', page.title || '');
     header.appendChild(h1);
     var right = el('div', 'header-right');
-    var out = navButton('btn_minus', { id: 'zoomOutBtn', tip: { side: 'is-right', alt: '작게 보기' }, onclick: function () { zoom = 1; applyScale(); } });
-    var inn = navButton('btn_plus', { id: 'zoomInBtn', tip: { side: 'is-right', alt: '크게 보기' }, onclick: function () { zoom = ZOOM_MAX; applyScale(); } });
+    var out = navButton('btn_minus', { id: 'zoomOutBtn', pressed: true, tip: { side: 'is-right', alt: '작게 보기' }, onclick: function () { zoom = 1; applyScale(); } });
+    var inn = navButton('btn_plus', { id: 'zoomInBtn', pressed: true, tip: { side: 'is-right', alt: '크게 보기' }, onclick: function () { zoom = ZOOM_MAX; applyScale(); } });
     right.appendChild(out);
     right.appendChild(inn);
     right.appendChild(navButton('btn_home', {
@@ -540,8 +564,16 @@
     stage = el('div', 'stage');
     stage.id = 'stage';
     var main = el('main', 'bg-default');
+    main.id = 'mainContent';
+    main.tabIndex = -1;
     var tocLayer = buildToc(stage);
-    if (!page.noHeader) stage.appendChild(buildHeader(page, tocLayer));
+    if (!page.noHeader) {
+      var skip = el('a', 'skip-link', '본문 바로가기');
+      skip.href = '#mainContent';
+      skip.addEventListener('click', function (e) { e.preventDefault(); main.focus(); });
+      stage.appendChild(skip);
+      stage.appendChild(buildHeader(page, tocLayer));
+    }
     stage.appendChild(main);
     spacer.appendChild(stage);
     viewport.appendChild(spacer);
@@ -591,10 +623,22 @@
 
     function showAt(n) {
       if (n < 0 || n >= panels.length) return;
+      var prev = panels[idx];
+      var active = document.activeElement;
+      var keepFocus = usedKeyboard && (!active || active === document.body || prev.contains(active));
       idx = n;
       panels.forEach(function (p, i) { p.classList.toggle('is-hidden', i !== idx); });
       panels[idx].dispatchEvent(new CustomEvent('step:visible'));
       listeners.forEach(function (fn) { fn(idx, panels[idx]); });
+      if (keepFocus) {
+        var list = panels[idx].querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].offsetParent !== null && !list[i].classList.contains('is-disabled')) {
+            list[i].focus();
+            break;
+          }
+        }
+      }
     }
 
     panels.forEach(function (p, i) {

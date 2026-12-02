@@ -22,7 +22,7 @@
 .prompt-fix-choices{position:absolute;left:22px;top:530px;width:845px;display:flex;justify-content:space-between}
 .prompt-fix-choices .card-btn{flex:1;min-width:0;padding-left:10px;padding-right:10px;height:110px;font-size:var(--fs-66)}
 .prompt-fix-choices .card-btn + .card-btn{margin-left:40px}
-.prompt-fix-word{display:inline-block;cursor:pointer;color:#0362d7;transition:transform .15s ease}
+.prompt-fix-word{display:inline-block;cursor:pointer;color:#0362d7;border-radius:6px;transition:transform .15s ease}
 .prompt-fix-word:hover{font-weight:bold;transform:scale(1.2)}
 .prompt-fix-word.is-picked{font-weight:bold}
 .prompt-fix-word.is-fixed{font-weight:bold;color:#0362d7}
@@ -124,7 +124,15 @@ Templates.custom = function (page, main, core) {
     var choosing = false;
 
     Array.prototype.forEach.call(sentence.querySelectorAll('.prompt-fix-word'), function (word) {
-      word.addEventListener('click', function () {
+      word.tabIndex = 0;
+      word.setAttribute('role', 'button');
+      word.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          word.click();
+        }
+      });
+      word.addEventListener('click', function (e) {
         if (picked) return;
         if (word.dataset.target !== 'true') {
           wrongPop.show();
@@ -134,6 +142,8 @@ Templates.custom = function (page, main, core) {
         word.classList.add('is-picked');
         sentence.classList.add('is-dimmed');
         choices.classList.remove('hidden');
+        var firstChoice = choices.querySelector('.card-btn');
+        if (firstChoice && e.detail === 0) firstChoice.focus();
       });
     });
 

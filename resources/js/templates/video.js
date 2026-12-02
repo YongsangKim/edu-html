@@ -9,10 +9,14 @@ Templates.video = function (page, main, core) {
   if (page.poster) video.poster = core.src(page.poster);
   if (page.preload) video.preload = page.preload;
   video.setAttribute('playsinline', '');
+  video.tabIndex = 0;
+  video.setAttribute('aria-label', '동영상 재생 또는 일시정지');
   var playBtn = el('div', 'video-play-btn');
+  playBtn.tabIndex = 0;
   playBtn.setAttribute('role', 'button');
   playBtn.setAttribute('aria-label', '재생');
   var pauseBtn = el('div', 'video-pause-btn is-hidden');
+  pauseBtn.tabIndex = 0;
   pauseBtn.setAttribute('role', 'button');
   pauseBtn.setAttribute('aria-label', '일시정지');
   pauseBtn.appendChild(el('i'));
@@ -66,31 +70,65 @@ Templates.video = function (page, main, core) {
   var hideTimer = null;
   var hidePause = function () {
     clearTimeout(hideTimer);
-    pauseBtn.classList.add('is-hidden');
+    if (isPlaying()) {
+      pauseBtn.classList.remove('is-hidden');
+      pauseBtn.classList.add('is-fade');
+    } else {
+      pauseBtn.classList.remove('is-fade');
+      pauseBtn.classList.add('is-hidden');
+    }
   };
   var showPauseTimed = function () {
-    pauseBtn.classList.remove('is-hidden');
+    pauseBtn.classList.remove('is-hidden', 'is-fade');
     clearTimeout(hideTimer);
     hideTimer = setTimeout(hidePause, 2000);
   };
   var markPointer = function (e) { isTouch = e.pointerType === 'touch'; };
+  var bindKey = function (node) {
+    node.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        node.click();
+      }
+    });
+  };
+  bindKey(video);
+  bindKey(playBtn);
+  bindKey(pauseBtn);
 
-  playBtn.addEventListener('click', function () {
+  playBtn.addEventListener('click', function (e) {
     core.playClick();
-    video.play();
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+    if (e.detail === 0) video.focus();
   });
   pauseBtn.addEventListener('click', function (e) {
     e.stopPropagation();
     core.playClick();
     video.pause();
+    if (e.detail === 0) {
+      playBtn.classList.remove('is-hidden');
+      playBtn.focus();
+      hidePause();
+    }
   });
-  video.addEventListener('click', function () {
+  video.addEventListener('click', function (e) {
     if (skipToggle) { skipToggle = false; return; }
-    if (video.paused) video.play(); else video.pause();
+    if (video.paused) {
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    } else {
+      video.pause();
+      if (e.detail === 0) {
+        playBtn.classList.remove('is-hidden');
+        playBtn.focus();
+      }
+    }
   });
   video.addEventListener('play', function () {
     playBtn.classList.add('is-hidden');
     if (isTouch || box.matches(':hover')) showPauseTimed();
+    else hidePause();
   });
   video.addEventListener('pause', function () { playBtn.classList.remove('is-hidden'); hidePause(); });
   video.addEventListener('ended', function () { playBtn.classList.remove('is-hidden'); hidePause(); });
@@ -104,6 +142,7 @@ Templates.video = function (page, main, core) {
   box.addEventListener('mouseenter', function () { if (!isTouch && isPlaying()) showPauseTimed(); });
   box.addEventListener('mousemove', function () { if (!isTouch && isPlaying()) showPauseTimed(); });
   box.addEventListener('mouseleave', hidePause);
+  box.addEventListener('focusin', showFsUi);
   document.addEventListener('fullscreenchange', function () {
     if (isPlaying() && (isTouch || box.matches(':hover'))) showPauseTimed();
   });

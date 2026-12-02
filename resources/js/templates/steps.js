@@ -223,6 +223,10 @@ Templates.steps = function (page, main, core) {
     state[c.pick] = b.dataset.id;
     if (c.save) { try { sessionStorage.setItem(c.save, b.dataset.id); } catch (err) {} }
     render(false);
+    if (e.detail === 0) {
+      var sel = cardsEl.querySelector('.steps-card.is-selected');
+      if (sel) sel.focus();
+    }
   });
 
   var nextBtn = el('button', 'card-btn is-start steps-next is-off', '다음');
@@ -262,6 +266,49 @@ Templates.steps = function (page, main, core) {
     core.finger(target, { dx: (fgTable[key] || [0, 0])[0], dy: (fgTable[key] || [0, 0])[1], x: fxTable[key], pulse: pulse, key: key, beside: fingerOpt.flat && fingerOpt.flat.indexOf(key) >= 0 ? false : fingerOpt.beside, maxTop: fingerOpt.maxTop, noClamp: fingerOpt.noClamp });
   }
 
+  var usedKey = false;
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') usedKey = true;
+  }, true);
+  document.addEventListener('pointerdown', function () {
+    usedKey = false;
+  }, true);
+
+  function syncHitFocus(step) {
+    var activeKey = armed != null ? armed : step.hit;
+    var allow = !!(activeKey && !(step.hint && !core.editMode));
+    Array.prototype.forEach.call(frame.querySelectorAll('[data-hit]'), function (h) {
+      if (allow && h.dataset.hit === activeKey) {
+        h.tabIndex = 0;
+        h.setAttribute('role', 'button');
+      } else {
+        h.removeAttribute('tabindex');
+        h.removeAttribute('role');
+      }
+    });
+  }
+
+  function focusStepTarget(step) {
+    if (!usedKey) return;
+    var activeKey = armed != null ? armed : step.hit;
+    var target = (activeKey && !(step.hint && !core.editMode) && visibleHit(activeKey)) ||
+      (step.cards && cardsEl.querySelector('.steps-card')) ||
+      (step.type && typeBtn) ||
+      (step.next === 'bubble' && guide.bubble.querySelector('.bubble-next')) ||
+      (!nextBtn.classList.contains('is-off') && nextBtn) ||
+      null;
+    if (!target && step.btn) {
+      var bKeys = [].concat(step.btn);
+      for (var i = 0; i < bKeys.length; i++) {
+        if (btnEls[bKeys[i]] && !btnEls[bKeys[i]].classList.contains('is-off')) {
+          target = btnEls[bKeys[i]];
+          break;
+        }
+      }
+    }
+    if (target) target.focus();
+  }
+
   function render(fresh) {
     closeFinish();
     var step = steps[index];
@@ -292,6 +339,8 @@ Templates.steps = function (page, main, core) {
     if (swipeEl) swipeEl.classList.toggle('is-off', !step.swipe);
     core.clearFingers();
     if (hooks.onEnter) hooks.onEnter(step, ctx(fresh));
+    syncHitFocus(step);
+    if (fresh) focusStepTarget(step);
     if (step.hit && !(step.hint && !core.editMode)) {
       if (step.hitDelay) {
         var my = tok;
@@ -308,6 +357,13 @@ Templates.steps = function (page, main, core) {
     render(true);
   }
 
+  frame.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var h = e.target.closest('[data-hit][tabindex="0"]');
+    if (!h) return;
+    e.preventDefault();
+    h.click();
+  });
   frame.addEventListener('click', function (e) {
     var step = steps[index];
     var key = armed != null ? armed : step.hit;
