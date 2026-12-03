@@ -3,11 +3,22 @@ Templates.intro = function (page, main, core) {
   function rich(node, text) {
     var target = node;
     node.textContent = '';
-    String(text).split(/(<br>|<em>|<\/em>)/).forEach(function (part) {
+    String(text).split(/(<br>|<em(?:\s+class="[^"]*")?>|<\/em>|<b>|<\/b>)/).forEach(function (part) {
       if (part === '<br>') target.appendChild(el('br'));
-      else if (part === '<em>') { target = el('em'); node.appendChild(target); }
-      else if (part === '</em>') target = node;
-      else if (part) target.appendChild(document.createTextNode(part));
+      else if (part.indexOf('<em') === 0) {
+        var m = part.match(/class="([^"]*)"/);
+        var em = el('em', m ? m[1] : undefined);
+        target.appendChild(em);
+        target = em;
+      } else if (part === '<b>') {
+        var b = el('b');
+        target.appendChild(b);
+        target = b;
+      } else if (part === '</em>' || part === '</b>') {
+        target = target.parentNode || node;
+      } else if (part) {
+        target.appendChild(document.createTextNode(part));
+      }
     });
     return node;
   }
@@ -61,27 +72,15 @@ Templates.intro = function (page, main, core) {
           box.appendChild(el('b', 'intro-badge', cfg.badge));
         }
         box.appendChild(list);
+        if (cfg.notes) {
+          var notes = el('ul', 'intro-notes');
+          (Array.isArray(cfg.notes) ? cfg.notes : [cfg.notes]).forEach(function (t) {
+            notes.appendChild(rich(el('li'), t));
+          });
+          box.appendChild(notes);
+        }
         panel.appendChild(box);
       }
-    }
-    var tipData = cfg.tip;
-    var autoTip = false;
-    if (!tipData && cfg.foot) {
-      var tm = String(cfg.foot).match(/^(Tip\.?|TIP\.?)\s+([\s\S]*)$/);
-      if (tm) { tipData = { label: tm[1], text: tm[2], size: 'small' }; autoTip = true; }
-      else panel.appendChild(el('p', 'intro-foot', cfg.foot));
-    }
-    if (tipData) {
-      var tip = el('p', 'intro-tip');
-      if (cfg.tipAlign === 'left') tip.classList.add('is-left');
-      if (cfg.tipSize === 'small' || tipData.size === 'small' || autoTip) tip.classList.add('is-small');
-      if (typeof tipData === 'string') {
-        rich(tip, tipData);
-      } else {
-        tip.appendChild(el('b', null, tipData.label || 'TIP'));
-        tip.appendChild(rich(el('span'), tipData.text || ''));
-      }
-      panel.appendChild(tip);
     }
     wrap.appendChild(panel);
 
