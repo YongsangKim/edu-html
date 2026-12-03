@@ -27,7 +27,7 @@
   background:radial-gradient(circle at 50% 30%,#59d0ff,#1b7be0);box-shadow:0 8px 6px rgba(3,42,99,.25);z-index:2}
 .roulette-pointer{position:absolute;left:50%;top:-18px;width:66px;height:113px;margin-left:-33px;z-index:3;background:url('img/p02_roulette_pointer.png') center / 100% 100% no-repeat}
 .p02-bubble{left:1143px;top:150px;bottom:auto;width:520px;padding:40px 20px}
-.p02-actions{position:absolute;left:1200px;top:590px;display:flex;flex-direction:column;align-items:center;gap:30px}
+.p02-actions{position:absolute;left:1200px;top: 570px;display:flex;flex-direction:column;align-items:center;gap: 50px;}
 .p02-actions .hidden{display:none}
 </style>
 </head>
@@ -62,44 +62,22 @@ Templates.custom = function (page, main, core) {
   bubble.innerHTML = '룰렛을 돌려서<br>나의 자랑거리를 찾아보세요!';
   main.appendChild(bubble);
 
-  var cImg = core.legacy + 'img/common/';
   var actions = core.el('div', 'p02-actions');
 
-  function makeImgBtn(cls, src, over, alt, href) {
-    var a = core.el('a', cls);
-    a.href = href || 'javascript:;';
-    var img = core.el('img', 'js-img-swap' + (href ? ' js-sfx' : ''));
-    img.src = src;
-    img.dataset.srcAlt = src.replace(/(\.[^.]+)$/, '_on$1');
-    img.dataset.srcOver = over;
-    if (href) img.dataset.sound = 'sound/click.mp3';
-    img.alt = alt;
-    a.appendChild(img);
-    return a;
-  }
-
-  var spinBtn = makeImgBtn('js-sfx', core.src('img/p02_btn_spin.png'), core.src('img/p02_btn_spin_over.png'), '룰렛 돌리기');
-  spinBtn.dataset.sound = 'sound/click.mp3';
-  var nextBtn = core.el('a', 'js-nav-effect js-sfx card-btn is-start hidden', '다음');
+  var spinBtn = core.cardBtn('룰렛 돌리기', 'is-start', function () { spin(spinBtn); });
+  var retryBtn = core.cardBtn('다시 돌리기', 'is-start hidden', function () { spin(retryBtn); });
+  var nextBtn = core.el('a', 'js-nav-effect js-sfx card-btn is-start is-loose hidden', '다음');
   nextBtn.href = 'page03.html';
   nextBtn.dataset.sound = 'sound/click.mp3';
-  var retryBtn = makeImgBtn('js-sfx hidden', core.src('img/p02_btn_retry.png'), core.src('img/p02_btn_retry_over.png'), '다시 돌리기');
-  retryBtn.dataset.sound = 'sound/click.mp3';
 
   actions.appendChild(spinBtn);
-  actions.appendChild(nextBtn);
   actions.appendChild(retryBtn);
+  actions.appendChild(nextBtn);
   main.appendChild(actions);
 
   var currentAngle = -45;
-  function resetSwap(btn) {
-    var img = btn.querySelector('.js-img-swap');
-    if (img) {
-      img.classList.remove('is-swapped');
-      if (img.dataset.originalSrc) img.src = img.dataset.originalSrc;
-    }
-  }
   function spin(activeBtn) {
+    activeBtn.disabled = true;
     activeBtn.classList.add('is-disabled');
     nextBtn.classList.add('hidden');
     var SEGMENTS = [
@@ -115,15 +93,14 @@ Templates.custom = function (page, main, core) {
     currentAngle += 4 * 360 + remainder;
     wheel.style.transform = 'rotate(' + currentAngle + 'deg)';
     setTimeout(function () {
+      activeBtn.disabled = false;
       activeBtn.classList.remove('is-disabled');
-      resetSwap(activeBtn);
       spinBtn.classList.add('hidden');
       retryBtn.classList.remove('hidden');
       nextBtn.classList.remove('hidden');
+      retryBtn.focus();
     }, 3000);
   }
-  spinBtn.addEventListener('click', function () { spin(spinBtn); });
-  retryBtn.addEventListener('click', function () { spin(retryBtn); });
 };
 </script>
 </body>

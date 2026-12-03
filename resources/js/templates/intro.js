@@ -85,7 +85,7 @@ Templates.intro = function (page, main, core) {
     }
     wrap.appendChild(panel);
 
-    var start = el('button', 'card-btn is-start intro-start', cfg.startLabel || (isStep ? '다음' : '시작하기'));
+    var start = el('button', 'card-btn is-start intro-start' + (isStep && !cfg.startLabel ? ' is-loose' : ''), cfg.startLabel || (isStep ? '다음' : '시작하기'));
     if (wide) start.classList.add('is-box');
     start.type = 'button';
     start.addEventListener('click', function () {

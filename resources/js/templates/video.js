@@ -147,7 +147,7 @@ Templates.video = function (page, main, core) {
     if (isPlaying() && (isTouch || box.matches(':hover'))) showPauseTimed();
   });
 
-  var next = el('button', 'card-btn is-start video-next');
+  var next = el('button', 'card-btn is-start is-loose video-next');
   next.type = 'button';
   next.textContent = '다음';
   next.addEventListener('click', function () {

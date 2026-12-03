@@ -75,7 +75,7 @@ Templates.jigsaw = function (page, main, core) {
     main.appendChild(tab);
     var tray = el('div', 'jig-tray');
     main.appendChild(tray);
-    var nextBtn = el('button', 'card-btn is-start jig-next is-off', '다음');
+    var nextBtn = el('button', 'card-btn is-start is-loose jig-next is-off', '다음');
     nextBtn.type = 'button';
     main.appendChild(nextBtn);
 
@@ -184,7 +184,7 @@ Templates.jigsaw = function (page, main, core) {
     playWrap.appendChild(slotsBox);
     var sentence = el('p', 'jig-free-sentence is-off');
     playWrap.appendChild(sentence);
-    var nextBtn = el('button', 'card-btn is-start jig-free-next is-off', '다음');
+    var nextBtn = el('button', 'card-btn is-start is-loose jig-free-next is-off', '다음');
     nextBtn.type = 'button';
     playWrap.appendChild(nextBtn);
 
@@ -225,7 +225,7 @@ Templates.jigsaw = function (page, main, core) {
       var list = el('div', 'jig-sum-list');
       savedLines.forEach(function (ln) { list.appendChild(el('div', '', ln)); });
       sum.appendChild(list);
-      var btn = el('button', 'card-btn is-start jig-sum-next', '다음');
+      var btn = el('button', 'card-btn is-start is-loose jig-sum-next', '다음');
       btn.type = 'button';
       btn.addEventListener('click', function () { core.go(page.next); });
       sum.appendChild(btn);

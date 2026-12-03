@@ -290,7 +290,7 @@ Core.apps.canvaCard = {
         refs.text.classList.toggle('is-off', !chosen);
         if (chosen) {
           refs.illust.style.backgroundImage = "url('" + data.types[st.type].illust + "')";
-          refs.text.textContent = data.types[st.type].text;
+          core.lines(refs.text, data.types[st.type].text);
         }
         refs.text.classList.toggle('is-picked', !!step.picked);
         refs.frame.classList.toggle('is-fmt', !!step.format);

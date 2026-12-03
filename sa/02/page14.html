@@ -129,6 +129,11 @@ Templates.custom = function (page, main, core) {
   var index = 0;
   var solved = 0;
   var busy = false;
+  var usedKey = false;
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') usedKey = true;
+  }, true);
+  document.addEventListener('pointerdown', function () { usedKey = false; }, true);
 
   function piis() { return Array.prototype.slice.call(body.querySelectorAll('.p14-pii')); }
 
@@ -159,11 +164,25 @@ Templates.custom = function (page, main, core) {
       index += 1;
       if (index < ARTICLES.length) {
         render();
+        if (usedKey) okBtn.focus();
         return;
       }
       endLayer.classList.remove('is-off');
       setTimeout(function () { core.go('page15.html', { silent: true }); }, 2000);
     }, 1000);
+  }
+
+  function enterErase() {
+    main.classList.add('is-erase');
+    head.textContent = piis().length > 1 ? '개인정보를 모두 지워보세요' : '개인정보를 지워보세요';
+    Array.prototype.forEach.call(body.querySelectorAll('.p14-seg'), function (s) {
+      s.tabIndex = 0;
+      s.setAttribute('role', 'button');
+    });
+    if (usedKey) {
+      var firstSeg = body.querySelector('.p14-seg');
+      if (firstSeg) firstSeg.focus();
+    }
   }
 
   [okBtn, riskBtn].forEach(function (btn) {
@@ -181,9 +200,16 @@ Templates.custom = function (page, main, core) {
         return;
       }
       core.playClick();
-      main.classList.add('is-erase');
-      head.textContent = piis().length > 1 ? '개인정보를 모두 지워보세요' : '개인정보를 지워보세요';
+      enterErase();
     });
+  });
+
+  body.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var seg = e.target.closest('.p14-seg[tabindex="0"]');
+    if (!seg) return;
+    e.preventDefault();
+    seg.click();
   });
 
   body.addEventListener('click', function (e) {
@@ -196,13 +222,39 @@ Templates.custom = function (page, main, core) {
     if (span.classList.contains('is-struck')) return;
     core.playClick();
     span.classList.add('is-struck');
+    span.tabIndex = -1;
     if (piis().every(function (s) { return s.classList.contains('is-struck'); })) {
       busy = true;
       setTimeout(solve, 500);
+    } else if (usedKey) {
+      var nextSeg = body.querySelector('.p14-seg:not(.is-struck)');
+      if (nextSeg) nextSeg.focus();
     }
   });
 
-  render();
+  var STEP_MAP = [
+    { idx: 0 }, { idx: 1 }, { idx: 1, erase: true },
+    { idx: 2 }, { idx: 2, erase: true }, { idx: 3 },
+    { idx: 4 }, { idx: 4, erase: true }, { idx: 5 },
+    { idx: 6, end: true }
+  ];
+  var reqStep = Number(new URLSearchParams(location.search).get('step'));
+  if (reqStep >= 1 && reqStep <= STEP_MAP.length) {
+    var st = STEP_MAP[reqStep - 1];
+    index = Math.min(st.idx, ARTICLES.length - 1);
+    for (var k = 0; k < st.idx; k++) {
+      var prev = ARTICLES[k];
+      var sl = slots[prev.answer].find(function (s) { return !s.textContent; });
+      if (sl) { sl.textContent = prev.title; sl.classList.add('is-filled'); }
+      solved += 1;
+    }
+    gaugeFill.style.width = (solved >= ARTICLES.length ? 100 : solved * (100 / ARTICLES.length)) + '%';
+    render();
+    if (st.erase) enterErase();
+    if (st.end) endLayer.classList.remove('is-off');
+  } else {
+    render();
+  }
 };
 </script>
 </body>

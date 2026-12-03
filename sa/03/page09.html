@@ -58,9 +58,17 @@ Templates.custom = function (page, main, core) {
   exprView.appendChild(exprsBox);
   main.appendChild(exprView);
 
-  var stepNext = core.el('a', 'js-sfx card-btn is-start p09-step-next is-disabled', '다음');
-  stepNext.href = 'javascript:;';
-  stepNext.dataset.sound = 'sound/click.mp3';
+  var stepNext = core.cardBtn('다음', 'is-start is-loose p09-step-next is-disabled', function () {
+    if (!onStepNext) return;
+    var fn = onStepNext;
+    onStepNext = null;
+    setTimeout(function () {
+      stepNext.disabled = true;
+      stepNext.classList.add('is-disabled');
+      fn();
+    }, 300);
+  });
+  stepNext.disabled = true;
   main.appendChild(stepNext);
 
   var wrongPop = core.popup({ kind: 'wrong', text: '친구의 마음을 잘 들여다봐요.', autoClose: 2000, parent: main });
@@ -68,22 +76,17 @@ Templates.custom = function (page, main, core) {
   var sitKey = null;
   var expr = null;
   var onStepNext = null;
+  var usedKey = false;
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') usedKey = true;
+  }, true);
+  document.addEventListener('pointerdown', function () { usedKey = false; }, true);
 
   function waitStepNext(fn) {
     onStepNext = fn;
+    stepNext.disabled = false;
     stepNext.classList.remove('is-disabled');
   }
-
-  stepNext.addEventListener('click', function () {
-    if (!onStepNext) return;
-    var fn = onStepNext;
-    onStepNext = null;
-    setTimeout(function () {
-      stepNext.classList.add('is-disabled');
-      resetSwap();
-      fn();
-    }, 300);
-  });
 
   Object.keys(SITUATIONS).forEach(function (key) {
     var b = core.el('button', 'p09-sit');
@@ -112,6 +115,10 @@ Templates.custom = function (page, main, core) {
         if (!onStepNext) waitStepNext(checkExpr);
       }, { html: true, parent: exprsBox });
     });
+    if (usedKey) {
+      var firstExpr = exprsBox.querySelector('.card-btn');
+      if (firstExpr) firstExpr.focus();
+    }
   }
 
   function checkExpr() {

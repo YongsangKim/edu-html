@@ -229,7 +229,7 @@ Templates.steps = function (page, main, core) {
     }
   });
 
-  var nextBtn = el('button', 'card-btn is-start steps-next is-off', '다음');
+  var nextBtn = el('button', 'card-btn is-start is-loose steps-next is-off', '다음');
   nextBtn.type = 'button';
   if (page.nextPos) {
     var ow = page.nextPos.w;
@@ -277,13 +277,18 @@ Templates.steps = function (page, main, core) {
   function syncHitFocus(step) {
     var activeKey = armed != null ? armed : step.hit;
     var allow = !!(activeKey && !(step.hint && !core.editMode));
-    Array.prototype.forEach.call(frame.querySelectorAll('[data-hit]'), function (h) {
-      if (allow && h.dataset.hit === activeKey) {
-        h.tabIndex = 0;
-        h.setAttribute('role', 'button');
+    var pickKey = step.pick || '';
+    Array.prototype.forEach.call(frame.querySelectorAll('button, a, input, select, textarea, [data-hit], [data-kind], [data-swipe], [tabindex]'), function (el) {
+      var isHit = allow && el.dataset.hit === activeKey;
+      var isPick = !!(pickKey && el.dataset.kind === pickKey);
+      var isSwipe = !!(step.swipe && el.hasAttribute('data-swipe'));
+      var isVoice = !!(step.voice && !step.type && el.hasAttribute('data-voice'));
+      if (isHit || isPick || isSwipe || isVoice) {
+        el.tabIndex = 0;
+        if ((isHit || isSwipe) && el.tagName !== 'BUTTON' && el.tagName !== 'A') el.setAttribute('role', 'button');
       } else {
-        h.removeAttribute('tabindex');
-        h.removeAttribute('role');
+        el.tabIndex = -1;
+        el.removeAttribute('role');
       }
     });
   }
@@ -292,6 +297,9 @@ Templates.steps = function (page, main, core) {
     if (!usedKey) return;
     var activeKey = armed != null ? armed : step.hit;
     var target = (activeKey && !(step.hint && !core.editMode) && visibleHit(activeKey)) ||
+      (step.pick && frame.querySelector('[data-kind="' + step.pick + '"]')) ||
+      (step.swipe && frame.querySelector('[data-swipe]')) ||
+      (step.voice && !step.type && frame.querySelector('[data-voice]')) ||
       (step.cards && cardsEl.querySelector('.steps-card')) ||
       (step.type && typeBtn) ||
       (step.next === 'bubble' && guide.bubble.querySelector('.bubble-next')) ||
@@ -380,6 +388,10 @@ Templates.steps = function (page, main, core) {
       core.playClick();
       state[p.dataset.kind] = p.dataset.pick;
       render(false);
+      if (usedKey) {
+        var sel = frame.querySelector('[data-kind="' + step.pick + '"][data-pick="' + state[step.pick] + '"]');
+        if (sel) sel.focus();
+      }
     }
   });
 

@@ -652,7 +652,7 @@ Templates.drag = function (page, main, core) {
 
   function showNext() {
     curTray.classList.add('is-off');
-    var btn = el('button', 'card-btn is-start drag-fill-next', '다음');
+    var btn = el('button', 'card-btn is-start is-loose drag-fill-next', '다음');
     btn.type = 'button';
     btn.addEventListener('click', function () {
       core.go(page.next);

@@ -19,7 +19,7 @@
 .pv-title{position:absolute;left:0;top:-50px;width:100%;margin:0;text-align:center}
 .pv-title span{display:inline-block;padding:11px 60px;background:var(--c-purple);border-radius:60px;font-size:var(--fs-60);color:var(--c-white);box-shadow:0 14px 0 0 var(--c-gray-1)}
 .pv-title img{width:64px;height:64px;margin:-12px 14px 0 0;vertical-align:middle}
-.pv-sub{position:absolute;left:0;top:86px;width:100%;margin:0;text-align:center;font-size:var(--fs-52);letter-spacing:-0.06em}
+.pv-sub{position:absolute;left:0;top:86px;width:100%;margin:0;text-align:center;font-size: var(--fs-48);letter-spacing:-0.06em}
 .pv-article{position:absolute;left:45px;top:170px;width:447px;height:420px;box-sizing:border-box;padding:24px 30px;background:var(--c-bg-soft);border:solid 4px var(--c-priv-navy);border-radius:28px;z-index:1}
 .pv-article .ribbon{--rb-w:300px;--rb-pad:40px;--rb-h:67px;--rb-fs:var(--fs-36);--rb-ls:0;--rb-color:var(--c-priv-navy);--rb-bg:var(--c-bg-2);--rb-bd:var(--c-sky);--rb-shadow:transparent;--rb-tail:var(--c-sky);--rb-fold:var(--c-priv-fold);--rb-tw:70px;--rb-th:60px;--rb-ext:50px;--rb-drop:15px;margin:0 auto 14px;top:-33px}
 .pv-article p{margin:0;font-family:var(--ff-body);font-size:var(--fs-36);line-height:1.45;font-weight:600;color:var(--c-ink);letter-spacing:-0.02em}
@@ -115,6 +115,21 @@ window.PAGE = (function () {
           var refs = c.app.refs;
           var el = c.core.el;
           var drag = null;
+          var swiping = false;
+          refs.tabbar.setAttribute('data-swipe', '');
+          refs.tabbar.setAttribute('aria-label', '편집 도구창 오른쪽으로 슬라이드');
+          refs.tabbar.addEventListener('keydown', function (e) {
+            if (!c.step.swipe || swiping) return;
+            if (e.key !== 'ArrowRight' && e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            swiping = true;
+            c.core.playClick();
+            c.main.querySelector('.steps-swipe').classList.add('is-off');
+            refs.track.classList.remove('is-drag');
+            refs.track.style.transform = 'translateX(' + c.page.phone.trackEnd + 'px)';
+            var ok = c.alive();
+            setTimeout(function () { if (ok()) c.advance(); }, 400);
+          });
           refs.tabbar.addEventListener('pointerdown', function (e) {
             if (!c.step.swipe) return;
             e.preventDefault();
@@ -195,6 +210,7 @@ window.PAGE = (function () {
           c.main.appendChild(layer);
         },
         onEnter: function (step, c) {
+          swiping = false;
           c.app.refs.tabbar.classList.toggle('hit-pulse', !!step.swipe);
           layer.classList.add('is-off');
           checks.forEach(function (b) { b.classList.remove('is-checked'); });
@@ -208,6 +224,7 @@ window.PAGE = (function () {
           if (key !== 'fin') return false;
           c.core.clearFingers();
           layer.classList.remove('is-off');
+          if (checks[0]) checks[0].focus();
           return true;
         }
       };
