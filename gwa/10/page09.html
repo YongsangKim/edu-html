@@ -219,8 +219,82 @@ Templates.custom = function (page, main, core) {
     return l;
   }
 
+  var pickedLeft = null;
+  Array.prototype.forEach.call(q4.querySelectorAll('.q4-right'), function (r) {
+    r.tabIndex = 0;
+    r.setAttribute('role', 'button');
+    r.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && pickedLeft) {
+        pickedLeft.el.classList.remove('is-key-picked');
+        pickedLeft = null;
+        return;
+      }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (!pickedLeft || q4done.has(pickedLeft.id)) return;
+      var item = pickedLeft.item, dot = pickedLeft.dot;
+      pickedLeft.el.classList.remove('is-key-picked');
+      pickedLeft = null;
+      var a = dotPos(dot);
+      var target = r.querySelector('.q4-dot');
+      var ln = mkLine('', a, dotPos(target));
+      if (r.dataset.id === item.dataset.id) {
+        core.playCorrect();
+        ln.classList.add('is-ok');
+        dot.classList.add('is-on');
+        target.classList.add('is-on');
+        item.tabIndex = -1;
+        r.tabIndex = -1;
+        q4done.add(item.dataset.id);
+        if (q4done.size === 2) {
+          Array.prototype.forEach.call(q4.querySelectorAll('.q4-item'), function (it) { it.classList.add('is-done'); });
+          setTimeout(function () {
+            rightPop.show();
+            setTimeout(function () {
+              rightPop.hide();
+              q4.classList.add('is-off');
+              doneModal.classList.remove('is-off');
+              var db = doneModal.querySelector('button');
+              if (db) db.focus();
+            }, 2000);
+          }, 1000);
+        } else {
+          var nxtL = Array.prototype.find.call(q4.querySelectorAll('.q4-left'), function (x) { return !q4done.has(x.dataset.id); });
+          if (nxtL) nxtL.focus();
+        }
+      } else {
+        core.playWrong();
+        ln.classList.add('is-bad');
+        setTimeout(function () { ln.remove(); }, 500);
+        item.focus();
+      }
+    });
+  });
+
   Array.prototype.forEach.call(q4.querySelectorAll('.q4-left'), function (item) {
     var dot = item.querySelector('.q4-dot');
+    item.tabIndex = 0;
+    item.setAttribute('role', 'button');
+    item.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && pickedLeft) {
+        pickedLeft.el.classList.remove('is-key-picked');
+        pickedLeft = null;
+        return;
+      }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (q4done.has(item.dataset.id)) return;
+      if (pickedLeft && pickedLeft.el === item) {
+        item.classList.remove('is-key-picked');
+        pickedLeft = null;
+        return;
+      }
+      if (pickedLeft) pickedLeft.el.classList.remove('is-key-picked');
+      pickedLeft = { el: item, item: item, dot: dot, id: item.dataset.id };
+      item.classList.add('is-key-picked');
+      var nr = q4.querySelector('.q4-right[tabindex="0"]');
+      if (nr) nr.focus();
+    });
     dot.addEventListener('pointerdown', function (e) {
       if (q4done.has(item.dataset.id)) return;
       e.preventDefault();

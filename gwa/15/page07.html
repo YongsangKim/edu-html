@@ -139,6 +139,20 @@ Templates.custom = function (page, main, core) {
     var startY = 0;
     var dragging = false;
 
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (busy || card.classList.contains('is-checked')) return;
+      stopFinger();
+      core.playClick();
+      var mr = machine.getBoundingClientRect();
+      dragging = true;
+      endDrag({ clientX: mr.left + mr.width / 2, clientY: mr.top + mr.height / 2 });
+      card.tabIndex = -1;
+    });
+
     card.addEventListener('pointerdown', function (e) {
       if (busy || card.classList.contains('is-checked')) return;
       stopFinger();

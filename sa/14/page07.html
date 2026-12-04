@@ -122,12 +122,82 @@ Templates.custom = function (page, main, core) {
     document.getElementById('p07Ov').style.display = si === 0 ? 'flex' : 'none';
     slots.forEach(function (s) { s.innerHTML = ''; delete s.dataset.full; });
     cardBox.innerHTML = '';
+    var keyPicked = null;
+    function clearPicked() {
+      if (keyPicked) {
+        keyPicked.el.classList.remove('is-key-picked');
+        keyPicked = null;
+      }
+    }
+    slots.forEach(function (s, idx) {
+      if (s.dataset.keyBound) return;
+      s.dataset.keyBound = '1';
+      s.tabIndex = 0;
+      s.setAttribute('role', 'button');
+      s.setAttribute('aria-label', '빈 칸 ' + (idx + 1));
+      s.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && keyPicked) {
+          var prev = keyPicked.el;
+          clearPicked();
+          prev.focus();
+          return;
+        }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (!keyPicked || s.dataset.full) return;
+        var card = keyPicked.el, cData = keyPicked.c;
+        clearPicked();
+        if (cData.ok) {
+          s.dataset.full = '1';
+          s.tabIndex = -1;
+          card.tabIndex = -1;
+          card.style.transform = '';
+          s.appendChild(card);
+          core.play('drag');
+          placed += 1;
+          if (placed === 3) {
+            core.playCorrect();
+            setTimeout(function () {
+              document.getElementById('p07DoneP').innerHTML = set.done;
+              document.getElementById('p07Done').classList.remove('is-off');
+              var db = document.querySelector('#p07Done button');
+              if (db) db.focus();
+            }, 700);
+          } else {
+            var nxt = cardBox.querySelector('.p07-card[tabindex="0"]');
+            if (nxt) nxt.focus();
+          }
+        } else {
+          core.playWrong();
+          document.getElementById('p07WrongP').innerHTML = set.wrong;
+          setTimeout(function () {
+            document.getElementById('p07Wrong').classList.remove('is-off');
+            var wb = document.querySelector('#p07Wrong button');
+            if (wb) wb.focus();
+          }, 300);
+        }
+      });
+    });
     set.cards.forEach(function (c) {
       var el = document.createElement('div');
       el.className = 'p07-card';
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
       el.style.background = c.col;
       el.innerHTML = '<div class="p07-ci"><img src="' + core.src('img/' + c.ico) + '" alt=""></div><span' + (c.sty ? ' style="' + c.sty + '"' : '') + '>' + c.t + '</span>';
       cardBox.appendChild(el);
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { clearPicked(); return; }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (el.parentElement !== cardBox) return;
+        if (keyPicked && keyPicked.el === el) { clearPicked(); return; }
+        clearPicked();
+        keyPicked = { el: el, c: c };
+        el.classList.add('is-key-picked');
+        var fs = slots.find(function (q) { return !q.dataset.full; });
+        if (fs) fs.focus();
+      });
       el.addEventListener('pointerdown', function (e) {
         e.preventDefault();
         var s = core.stageScale();

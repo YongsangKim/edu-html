@@ -267,11 +267,49 @@ Templates.custom = function (page, main, core) {
     var items = k === 'mosaic'
       ? [{ cls: 'is-square' }, { cls: 'is-circle' }]
       : [{ src: core.src('img/stk_star.png') }, { src: core.src('img/stk_heart.png') }, { src: core.src('img/stk_bear.png') }];
-    items.forEach(function (it) {
+    var pickedOpt = null;
+    target.tabIndex = 0;
+    target.setAttribute('role', 'button');
+    target.setAttribute('aria-label', '얼굴 영역');
+    if (!target.dataset.keyBound) {
+      target.dataset.keyBound = '1';
+      target.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (!target._pickedOpt) return;
+        var it = target._pickedOpt.it;
+        target._pickedOpt.el.classList.remove('is-key-picked');
+        target._pickedOpt = null;
+        stopGuide();
+        attach(it);
+      });
+    }
+    items.forEach(function (it, idx) {
       var o = document.createElement('div');
       o.className = 'p07-opt';
+      o.tabIndex = 0;
+      o.setAttribute('role', 'button');
+      o.setAttribute('aria-label', (k === 'mosaic' ? '모자이크 ' : '스티커 ') + (idx + 1));
       o.innerHTML = it.src ? '<img src="' + it.src + '" alt="">' : '<i class="' + (it.cls === 'is-circle' ? 'is-circle' : '') + '"></i>';
       o.addEventListener('pointerdown', function (e) { drag(e, o, it); });
+      o.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && target._pickedOpt) {
+          target._pickedOpt.el.classList.remove('is-key-picked');
+          target._pickedOpt = null;
+          return;
+        }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (target._pickedOpt && target._pickedOpt.el === o) {
+          o.classList.remove('is-key-picked');
+          target._pickedOpt = null;
+          return;
+        }
+        if (target._pickedOpt) target._pickedOpt.el.classList.remove('is-key-picked');
+        target._pickedOpt = { el: o, it: it };
+        o.classList.add('is-key-picked');
+        target.focus();
+      });
       w.appendChild(o);
     });
     list.appendChild(w);

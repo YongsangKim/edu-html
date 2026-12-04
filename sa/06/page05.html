@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>쏙쏙! 재화와 서비스 보물 상자 분류하기</title>
+<title>재화와 서비스 보물 상자 분류하기</title>
 <link rel="stylesheet" href="../../resources/css/tokens.css">
 <link rel="stylesheet" href="../../resources/css/base.css">
 <link rel="stylesheet" href="../../resources/css/parts/popup.css">
@@ -40,7 +40,7 @@
 <body>
 <div id="app"></div>
 <script>
-window.PAGE = { type: 'custom', subject: 'sa', title: '쏙쏙! 재화와 서비스 보물 상자 분류하기', next: 'page06.html' };
+window.PAGE = { type: 'custom', subject: 'sa', title: '재화와 서비스 보물 상자 분류하기', next: 'page06.html' };
 </script>
 <script src="../../resources/js/toc-data-sa.js"></script>
 <script src="../../resources/js/core.js"></script>
@@ -134,7 +134,68 @@ Templates.custom = function (page, main, core) {
     });
   }
 
+  var keyPicked = null;
+  function clearPicked() {
+    if (keyPicked) {
+      keyPicked.el.classList.remove('is-key-picked');
+      keyPicked = null;
+    }
+  }
+  boxes.forEach(function (box, idx) {
+    box.tabIndex = 0;
+    box.setAttribute('role', 'button');
+    box.setAttribute('aria-label', box.dataset.type === 'goods' ? '재화 상자' : '서비스 상자');
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && keyPicked) {
+        var prev = keyPicked.el;
+        clearPicked();
+        prev.focus();
+        return;
+      }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (!keyPicked) return;
+      var item = keyPicked.it, cardEl = keyPicked.el;
+      clearPicked();
+      if (box.dataset.type === item.type) {
+        core.playCorrect();
+        var s = core.stageScale();
+        var er = cardEl.getBoundingClientRect();
+        var br = box.getBoundingClientRect();
+        cardEl.tabIndex = -1;
+        cardEl.classList.add('is-gone');
+        cardEl.style.transform = 'translate(' + ((br.left + br.width / 2 - er.left - er.width / 2) / s) + 'px,' + ((br.top + br.height * 0.35 - er.top - er.height / 2) / s) + 'px) scale(.3)';
+        box.classList.add('is-catch');
+        setTimeout(function () { box.classList.remove('is-catch'); }, 800);
+        say(item.type === 'goods' ? GOODS_RIGHT(item.subj) : item.right, 'is-right', 2000);
+        left -= 1;
+        if (!left) setTimeout(nextRound, 2000);
+        else {
+          var nxt = main.querySelector('[role="button"]:not(.is-gone)[tabindex="0"]:not([data-type])');
+          if (nxt) nxt.focus();
+        }
+      } else {
+        core.playWrong();
+        say(item.type === 'goods' ? GOODS_WRONG(item.subj) : item.wrong, 'is-wrong', 5000);
+        cardEl.focus();
+      }
+    });
+  });
+
   function bindDrag(el, it) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { clearPicked(); return; }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (el.classList.contains('is-gone')) return;
+      if (keyPicked && keyPicked.el === el) { clearPicked(); return; }
+      clearPicked();
+      keyPicked = { el: el, it: it };
+      el.classList.add('is-key-picked');
+      if (boxes.length) boxes[0].focus();
+    });
     el.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       var s = core.stageScale();

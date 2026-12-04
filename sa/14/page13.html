@@ -236,13 +236,67 @@ Templates.custom = function (page, main, core) {
       $('p12L1').src = core.src('img/p13_lock1_on.png');
       $('p12L2').src = core.src('img/p13_lock2_on.png');
     }
+    var keyPicked = null;
+    function clearPicked() {
+      if (keyPicked) {
+        keyPicked.el.classList.remove('is-key-picked');
+        keyPicked = null;
+      }
+    }
+    slots.forEach(function (s, idx) {
+      if (s.dataset.keyBound) return;
+      s.dataset.keyBound = '1';
+      s.tabIndex = 0;
+      s.setAttribute('role', 'button');
+      s.setAttribute('aria-label', '순서 칸 ' + (idx + 1));
+      s.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && keyPicked) {
+          var prev = keyPicked.el;
+          clearPicked();
+          prev.focus();
+          return;
+        }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (!keyPicked || s.dataset.full) return;
+        var card = keyPicked;
+        clearPicked();
+        s.dataset.full = '1';
+        s.tabIndex = -1;
+        card.slot = s;
+        card.el.tabIndex = -1;
+        card.el.style.transform = '';
+        s.appendChild(card.el);
+        core.play('drag');
+        $('p12Ok').disabled = !slots.every(function (q) { return q.dataset.full; });
+        if (!$('p12Ok').disabled) $('p12Ok').focus();
+        else {
+          var nxt = $('p12Cards').querySelector('.p12-card[tabindex="0"]');
+          if (nxt) nxt.focus();
+        }
+      });
+    });
     var cards = core.shuffle(r.cards.map(function (c) { return { src: c, ord: c[2] }; })).map(function (c) {
       var el = document.createElement('div');
       el.className = 'p12-card';
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
       el.setAttribute('style', cardStyle(r, c.src));
       el.innerHTML = cardInner(r, c.src);
       c.el = el;
       $('p12Cards').appendChild(el);
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { clearPicked(); return; }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (c.slot) return;
+        if (keyPicked && keyPicked.el === el) { clearPicked(); return; }
+        clearPicked();
+        keyPicked = c;
+        el.classList.add('is-key-picked');
+        var fs = slots.find(function (q) { return !q.dataset.full; });
+        if (fs) fs.focus();
+      });
       el.addEventListener('pointerdown', function (e) {
         if (c.slot) return;
         e.preventDefault();

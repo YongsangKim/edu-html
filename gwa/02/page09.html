@@ -175,19 +175,9 @@ Templates.custom = function (page, main, core) {
     temp.setAttribute('x2', p.x);
     temp.setAttribute('y2', p.y);
   });
-  function end(e) {
-    if (!drawing) return;
-    drawing = false;
-    temp.style.display = 'none';
-    var p = toPlot(e);
+  function connectNext() {
+    if (now >= pts.length - 1) return;
     var next = pts[now + 1];
-    if (Math.hypot(p.x - next.x, p.y - next.y) > 50) {
-      core.playWrong();
-      main.querySelector('#p09WrongText').textContent = '반짝이는 다음 점을 이어 주세요.';
-      core.flashLayer(main.querySelector('#p09Wrong'));
-      [dots[now], dots[now + 1]].forEach(function (d) { d.classList.remove('is-blink'); void d.getBBox(); d.classList.add('is-blink'); });
-      return;
-    }
     var l = document.createElementNS(NS, 'line');
     l.setAttribute('x1', pts[now].x);
     l.setAttribute('y1', pts[now].y);
@@ -201,9 +191,34 @@ Templates.custom = function (page, main, core) {
     now += 1;
     mark();
     if (now === pts.length - 1) {
+      plot.tabIndex = -1;
       plot.classList.add('is-line');
       setTimeout(function () { quiz(0); }, 1600);
     }
+  }
+  plot.tabIndex = 0;
+  plot.setAttribute('role', 'button');
+  plot.setAttribute('aria-label', '다음 점 선 잇기');
+  plot.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    connectNext();
+  });
+
+  function end(e) {
+    if (!drawing) return;
+    drawing = false;
+    temp.style.display = 'none';
+    var p = toPlot(e);
+    var next = pts[now + 1];
+    if (Math.hypot(p.x - next.x, p.y - next.y) > 50) {
+      core.playWrong();
+      main.querySelector('#p09WrongText').textContent = '반짝이는 다음 점을 이어 주세요.';
+      core.flashLayer(main.querySelector('#p09Wrong'));
+      [dots[now], dots[now + 1]].forEach(function (d) { d.classList.remove('is-blink'); void d.getBBox(); d.classList.add('is-blink'); });
+      return;
+    }
+    connectNext();
   }
   plot.addEventListener('pointerup', end);
   plot.addEventListener('pointercancel', end);

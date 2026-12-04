@@ -17,6 +17,13 @@ Templates.drag = function (page, main, core) {
   var queue = [];
   var curTray = null;
   var dealIndex = 0;
+  var keyPicked = null;
+  function clearKeyPicked() {
+    if (keyPicked) {
+      keyPicked.card.classList.remove('is-key-picked');
+      keyPicked = null;
+    }
+  }
 
   var board = el('div', 'drag-board is-' + layout);
   if (page.bg) setBg(page.bg);
@@ -170,6 +177,7 @@ Templates.drag = function (page, main, core) {
     if (page.shuffle) list = shuffled(list);
     board.textContent = '';
     busy = false;
+    clearKeyPicked();
 
     var slots = [];
     var tray = el('div', 'drag-tray');
@@ -596,6 +604,79 @@ Templates.drag = function (page, main, core) {
 
   function attach(card, slots, onHit) {
     var ov = layout === 'bin' && page.hit === 'overlap';
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    function dropToSlot(hit, tf) {
+      if (onHit) {
+        if (hit) onHit(card, hit, tf || '');
+        return;
+      }
+      if (hit && accepts(hit, card) && (!page.sequential || hit.node.classList.contains('is-now'))) {
+        card.dataset.placed = '1';
+        card.tabIndex = -1;
+        hit.node.dataset.filled = '1';
+        if (layout !== 'bin') hit.node.tabIndex = -1;
+        hit.node.appendChild(card);
+        core.play(page.rightSound === 'correct' || page.rightSound === 'snap' ? page.rightSound : 'drag');
+        markNow(slots);
+        sceneStep();
+        if (page.onDrop) page.onDrop({ card: cardData(card), box: hit.data, right: true, node: card, board: board });
+        if (slots.every(function (t) { return t.node.dataset.filled; })) done();
+      } else if (hit) {
+        core.play('wrong');
+        void card.offsetWidth;
+        card.classList.add('is-wrong');
+        peek(slots);
+        var swp = page.wrongPopup;
+        var cur = page.sequential ? slots.filter(function (x) { return x.node.classList.contains('is-now'); })[0] : null;
+        var swt = (cur || hit).data.wrongText || (swp && swp.text);
+        if (swp && (swt || swp.title)) popup({ wrong: true, title: swp.title, sub: swt, button: swp.button });
+        if (page.onDrop) page.onDrop({ card: cardData(card), box: hit.data, right: false, node: card, board: board });
+      }
+    }
+    slots.forEach(function (s, idx) {
+      if (s.node.dataset.keyBound) return;
+      s.node.dataset.keyBound = '1';
+      s.node.tabIndex = 0;
+      s.node.setAttribute('role', 'button');
+      if (!s.node.getAttribute('aria-label')) s.node.setAttribute('aria-label', (s.data && (s.data.label || s.data.title)) || ('놓을 칸 ' + (idx + 1)));
+      s.node.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (keyPicked) {
+            var prev = keyPicked.card;
+            clearKeyPicked();
+            prev.focus();
+          }
+          return;
+        }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (busy || !keyPicked) return;
+        var picked = keyPicked;
+        clearKeyPicked();
+        picked.drop(s);
+        if (picked.card.dataset.placed) picked.card.tabIndex = -1;
+        if (!busy && core.usedKeyboard()) {
+          var nxt = board.querySelector('.drag-card:not([data-placed]), .drag-chip:not([data-placed])');
+          if (nxt) nxt.focus();
+        }
+      });
+    });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { clearKeyPicked(); return; }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (busy || card.dataset.placed) return;
+      if (keyPicked && keyPicked.card === card) { clearKeyPicked(); return; }
+      clearKeyPicked();
+      keyPicked = { card: card, drop: function (hit) { dropToSlot(hit, ''); } };
+      card.classList.add('is-key-picked');
+      var target = slots.filter(function (s) {
+        if (page.sequential) return s.node.classList.contains('is-now');
+        return layout === 'bin' || !s.node.dataset.filled;
+      })[0];
+      if (target) target.node.focus();
+    });
     core.dragCard(card, {
       canStart: function () { return !busy && !card.dataset.placed; },
       tail: layout === 'bin' && page.dragScale ? ' scale(' + page.dragScale + ')' : '',
@@ -607,28 +688,7 @@ Templates.drag = function (page, main, core) {
       onDrop: function (ev, tf, cr) {
         slots.forEach(function (t) { t.node.classList.remove('is-over'); });
         var hit = slotAt(slots, ev.clientX, ev.clientY, cr);
-        if (onHit) {
-          if (hit) onHit(card, hit, tf);
-        } else if (hit && accepts(hit, card) && (!page.sequential || hit.node.classList.contains('is-now'))) {
-          card.dataset.placed = '1';
-          hit.node.dataset.filled = '1';
-          hit.node.appendChild(card);
-          core.play(page.rightSound === 'correct' || page.rightSound === 'snap' ? page.rightSound : 'drag');
-          markNow(slots);
-          sceneStep();
-          if (page.onDrop) page.onDrop({ card: cardData(card), box: hit.data, right: true, node: card, board: board });
-          if (slots.every(function (t) { return t.node.dataset.filled; })) done();
-        } else if (hit) {
-          core.play('wrong');
-          void card.offsetWidth;
-          card.classList.add('is-wrong');
-          peek(slots);
-          var swp = page.wrongPopup;
-          var cur = page.sequential ? slots.filter(function (x) { return x.node.classList.contains('is-now'); })[0] : null;
-          var swt = (cur || hit).data.wrongText || (swp && swp.text);
-          if (swp && (swt || swp.title)) popup({ wrong: true, title: swp.title, sub: swt, button: swp.button });
-          if (page.onDrop) page.onDrop({ card: cardData(card), box: hit.data, right: false, node: card, board: board });
-        }
+        dropToSlot(hit, tf);
       }
     });
   }
@@ -658,6 +718,7 @@ Templates.drag = function (page, main, core) {
       core.go(page.next);
     });
     board.appendChild(btn);
+    if (core.usedKeyboard()) btn.focus();
   }
 
   function done() {
@@ -667,6 +728,7 @@ Templates.drag = function (page, main, core) {
   }
 
   function popup(o) {
+    var prevFocus = document.activeElement;
     var layer = el('div', 'avatar-popup drag-finish drag-pop is-off');
     var panel = el('div', 'avatar-popup-panel');
     var avatar = el('div', 'avatar-popup-avatar');
@@ -683,6 +745,7 @@ Templates.drag = function (page, main, core) {
       layer.classList.add('is-off');
       setTimeout(function () { layer.remove(); }, 350);
       if (o.onClose) o.onClose();
+      core.restoreFocus(prevFocus, board);
     };
     if (o.button) {
       var btn = el('button', 'card-btn is-popup avatar-popup-next', o.button);
@@ -691,6 +754,7 @@ Templates.drag = function (page, main, core) {
         core.playClick();
         close();
       });
+      core.trapModalKey(layer, function () { btn.click(); });
       body.appendChild(btn);
     } else {
       setTimeout(close, o.auto || 2000);
@@ -701,6 +765,7 @@ Templates.drag = function (page, main, core) {
     main.appendChild(layer);
     void layer.offsetWidth;
     layer.classList.remove('is-off');
+    if (o.button && core.usedKeyboard()) btn.focus();
   }
 
   function absorbCard(card, hit, tf) {

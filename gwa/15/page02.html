@@ -348,6 +348,19 @@ Templates.custom = function (page, main, core) {
     }, 600);
   });
 
+  shotCup.tabIndex = 0;
+  shotCup.setAttribute('role', 'button');
+  shotCup.setAttribute('aria-label', '샷 잔 붓기');
+  shotCup.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (busy || !shotReady || shots >= 3) return;
+    core.clearFingers();
+    hideDragGuide();
+    dragging = true;
+    endCupDrag(true);
+  });
+
   shotCup.addEventListener('pointerdown', function (e) {
     if (busy || !shotReady) return;
     e.preventDefault();
@@ -374,13 +387,13 @@ Templates.custom = function (page, main, core) {
     glassZone.classList.toggle('is-over', hit);
   });
 
-  var endCupDrag = function () {
+  var endCupDrag = function (forceHit) {
     if (!dragging) return;
     dragging = false;
     shotCup.classList.remove('is-dragging');
     var cRect = shotCup.getBoundingClientRect();
     var gRect = glassZone.getBoundingClientRect();
-    var hit = !(cRect.right < gRect.left || cRect.left > gRect.right || cRect.bottom < gRect.top || cRect.top > gRect.bottom);
+    var hit = !!forceHit || !(cRect.right < gRect.left || cRect.left > gRect.right || cRect.bottom < gRect.top || cRect.top > gRect.bottom);
     glassZone.classList.remove('is-over');
 
     if (hit && shots < 3) {

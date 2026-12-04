@@ -133,16 +133,51 @@ Templates.custom = function (page, main, core) {
     });
   }
 
+  var pickedTool = null;
   function faceMode() {
     var sub = document.getElementById('p12Sub');
     if (!subDone) sub.innerHTML = VLOGS[vi].head + '<br>' + VLOGS[vi].bad;
-    hits.forEach(function (h) { if (!h.done) h.hit.classList.add('is-target'); });
+    hits.forEach(function (h, hi) {
+      if (!h.done) {
+        h.hit.classList.add('is-target');
+        h.hit.tabIndex = 0;
+        h.hit.setAttribute('role', 'button');
+        h.hit.setAttribute('aria-label', '얼굴 ' + (hi + 1));
+        if (!h.hit.dataset.keyBound) {
+          h.hit.dataset.keyBound = '1';
+          h.hit.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            if (h.done || !pickedTool) return;
+            var it = pickedTool.it;
+            pickedTool.el.classList.remove('is-key-picked');
+            pickedTool = null;
+            h.hit.tabIndex = -1;
+            attach(h, it);
+          });
+        }
+      }
+    });
     sideBlue('<p class="p12-say">가리기 도구를 얼굴 위로<br>드래그해 보세요.</p><div class="p12-tools" id="p12Tools"></div>');
-    [{ cls: 'is-square' }, { cls: 'is-circle' }, { src: core.src('img/stk_star.png') }, { src: core.src('img/stk_heart.png') }].forEach(function (it) {
+    [{ cls: 'is-square' }, { cls: 'is-circle' }, { src: core.src('img/stk_star.png') }, { src: core.src('img/stk_heart.png') }].forEach(function (it, ti) {
       var o = document.createElement('div');
       o.className = 'p12-tool';
+      o.tabIndex = 0;
+      o.setAttribute('role', 'button');
+      o.setAttribute('aria-label', '가리기 도구 ' + (ti + 1));
       o.innerHTML = it.src ? '<img src="' + it.src + '" alt="">' : '<i class="' + (it.cls === 'is-circle' ? 'is-circle' : '') + '"></i>';
       o.addEventListener('pointerdown', function (e) { drag(e, o, it); });
+      o.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && pickedTool) { pickedTool.el.classList.remove('is-key-picked'); pickedTool = null; return; }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (pickedTool && pickedTool.el === o) { o.classList.remove('is-key-picked'); pickedTool = null; return; }
+        if (pickedTool) pickedTool.el.classList.remove('is-key-picked');
+        pickedTool = { el: o, it: it };
+        o.classList.add('is-key-picked');
+        var nh = hits.find(function (x) { return !x.done; });
+        if (nh) nh.hit.focus();
+      });
       document.getElementById('p12Tools').appendChild(o);
     });
   }

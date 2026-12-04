@@ -350,7 +350,25 @@
           var b = el('div', 'en-blk' + (pickable ? ' is-pick' : '') + (it.start ? ' is-start' : ''));
           b.innerHTML = numHtml(it.name);
           b.dataset.idx = it.idx === undefined ? i : it.idx;
-          if (pickable) b.addEventListener('pointerdown', function (e) { startPaletteDrag(e, b); });
+          if (pickable) {
+            b.tabIndex = 0;
+            b.setAttribute('role', 'button');
+            b.addEventListener('pointerdown', function (e) { startPaletteDrag(e, b); });
+            b.addEventListener('keydown', function (e) {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              e.preventDefault();
+              if (phase !== 'c' && phase !== 'g') return;
+              if (b.dataset.idx === '-1' || stray()) return;
+              Core.clearFingers();
+              var idx = Number(b.dataset.idx);
+              var n = phase === 'c' ? 0 : step;
+              var wb = makeWsBlock(b.textContent, idx);
+              wb.style.left = '60px';
+              wb.style.top = targetTop(n) + 'px';
+              dropInWs(wb, 0, 0, true);
+              fingerNext();
+            });
+          }
           listEl.appendChild(b);
         });
       }
@@ -381,9 +399,25 @@
       }
       function makeWsBlock(name, idx) {
         var b = el('div', 'en-blk is-pick');
+        b.tabIndex = 0;
+        b.setAttribute('role', 'button');
         b.innerHTML = numHtml(name);
         b.dataset.idx = idx;
         b.addEventListener('pointerdown', function (e) { startWsDrag(e, b); });
+        b.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          if (phase === 'd') {
+            Core.clearFingers();
+            toPhaseE();
+            fingerNext();
+          } else if (phase === 'e') {
+            Core.clearFingers();
+            Core.playClick();
+            b.remove();
+            onTrashed();
+          }
+        });
         wsArea.appendChild(b);
         return b;
       }
@@ -510,6 +544,7 @@
           if (phase !== 'a' || doneAreas.has(a.dataset.a)) return;
           Core.play('correct');
           doneAreas.add(a.dataset.a);
+          a.tabIndex = -1;
           a.classList.remove('is-lit', 'is-hint');
           a.classList.add('is-done');
           say((page.areaText || {})[a.dataset.a] || '');
@@ -517,11 +552,17 @@
           hintNext();
           if (doneAreas.size === 4) setTimeout(toPhaseB, 2200);
         });
+        a.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          a.click();
+        });
       });
 
       function toPhaseA() {
         phase = 'a';
         main.classList.add('phase-a');
+        areas.forEach(function (a) { a.tabIndex = 0; a.setAttribute('role', 'button'); });
         setNext(false);
         say(page.texts.phaseA);
         renderCats('시작');
@@ -532,7 +573,7 @@
       function toPhaseB() {
         phase = 'b';
         main.classList.remove('phase-a');
-        areas.forEach(function (a) { a.classList.remove('is-done', 'is-hint', 'is-lit'); });
+        areas.forEach(function (a) { a.tabIndex = -1; a.removeAttribute('role'); a.classList.remove('is-done', 'is-hint', 'is-lit'); });
         say(page.texts.phaseB);
         renderCats('시작', page.targetCat || '움직임');
         var btn = catsEl.querySelector('[data-cat="' + (page.targetCat || '움직임') + '"]');
@@ -693,12 +734,37 @@
         }
         blocksEl.innerHTML = h;
         var lo = blocksEl.querySelector('.is-loose');
-        if (lo) { lo.classList.add('hit-pulse'); lo.addEventListener('pointerdown', function (e) { startDrag(e, lo, st.loose.type, true); }); }
+        if (lo) {
+          lo.tabIndex = 0;
+          lo.setAttribute('role', 'button');
+          lo.classList.add('hit-pulse');
+          lo.addEventListener('pointerdown', function (e) { startDrag(e, lo, st.loose.type, true); });
+          lo.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            if (st.busy) return;
+            var tp = st.loose.type;
+            st.loose = null;
+            sfxSnapLoop();
+            onSnap(tp);
+          });
+        }
         var pk = listEl.querySelector('.is-pick');
         if (pk) pk.classList.toggle('hit-pulse', !st.loose);
         var lp = blocksEl.querySelector('.is-del');
-        if (lp) lp.addEventListener('pointerdown', function (e) { if (st.step === 5) startDrag(e, lp, 'delete', false); });
-        if (lp && st.step === 5) lp.classList.add('hit-pulse');
+        if (lp) {
+          lp.addEventListener('pointerdown', function (e) { if (st.step === 5) startDrag(e, lp, 'delete', false); });
+          if (st.step === 5) {
+            lp.tabIndex = 0;
+            lp.setAttribute('role', 'button');
+            lp.classList.add('hit-pulse');
+            lp.addEventListener('keydown', function (e) {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              e.preventDefault();
+              if (!st.busy && st.step === 5) onDelete();
+            });
+          }
+        }
         hint();
       }
 
@@ -713,8 +779,18 @@
           var ok = allow === type;
           node.classList.add(ok ? 'is-pick' : 'is-dim');
           if (ok) {
+            node.tabIndex = 0;
+            node.setAttribute('role', 'button');
             node.classList.add('hit-pulse');
             node.addEventListener('pointerdown', function (e) { startDrag(e, node, type, false); });
+            node.addEventListener('keydown', function (e) {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              e.preventDefault();
+              if (st.busy || st.loose) { hint(); return; }
+              Core.clearFingers();
+              sfxSnapLoop();
+              onSnap(type);
+            });
           }
           listEl.appendChild(node);
         });

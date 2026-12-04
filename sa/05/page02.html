@@ -20,7 +20,8 @@
 .p02-memo-text p:before{content:'';position:absolute;left:0;top:-10px;width:52px;height:52px;background:url('img/icon_star.png') center / contain no-repeat}
 .p02-opts{position:absolute;left:656px;top:247px;width:1141px;display:flex;justify-content:space-between}
 .p02-opt{width:355px;padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:26px}
-.p02-opt-img{width:355px;height:450px;box-sizing:border-box;border:solid 4px var(--c-white);border-radius:8px;background:center / cover no-repeat}
+.p02-opt-img{position:relative;width:355px;height:450px;box-sizing:border-box;border:solid 4px var(--c-white);border-radius:8px;background:center / cover no-repeat}
+.p02-opt-time{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:4px 22px;border-radius:10px;background:var(--c-white);box-shadow:0 4px 10px color-mix(in srgb,var(--c-ink) 20%,transparent);font-family:var(--ff-title);font-size:var(--fs-40);line-height:1.15;color:var(--c-ink);white-space:nowrap}
 .p02-opt .card-btn{display:flex;align-items:center;justify-content:center;min-width:0;width:358px;height:118px;padding:6px 10px;font-size:var(--fs-56);pointer-events:none}
 .p02-opt:hover .p02-opt-img{border-color:var(--c-violet)}
 .p02-opt:hover .card-btn{color:var(--c-violet)}
@@ -28,11 +29,14 @@
 .p02-opt.is-selected .card-btn{color:var(--c-orchid);box-shadow:0 4px 0 0 var(--c-btn-shade),0 3px 0 10px var(--c-btn-line);transform:translateY(9px)}
 .p02-opt.is-wrong{animation:quiz-shake .3s ease}
 .avatar-card.p02-pc{padding:90px 50px 46px}
-.avatar-card.p02-pc .avatar-card-title{margin-bottom:40px;text-align:center}
+.avatar-card.p02-pc .avatar-card-title{margin-left:0;margin-bottom:40px;text-align:center}
 .p02-pc-ask{position:relative;z-index:1;width:max-content;max-width:100%;margin:0 auto -50px;padding:8px 50px;box-sizing:border-box;background:var(--c-white);border:solid 5px #7d42f5;border-radius:50px;box-shadow:0 8px 0 0 color-mix(in srgb,var(--c-violet) 25%,transparent);font-family:var(--ff-title);font-size:var(--fs-60);line-height:1.3;color:#5c24ce;letter-spacing:-0.06em;text-align:center}
 .p02-pc-ask.is-small{font-size:var(--fs-48)}
-.p02-pc-opts{display:grid;grid-template-columns:1fr 1fr;gap:30px 40px;padding:70px 36px 36px;background:#a589ff;border:solid 5px #7d42f5;border-radius:50px}
-.p02-pc-opt{display:flex;align-items:center;min-width:0;width:100%;height:auto;min-height:100px;font-size:var(--fs-36);padding:12px 20px;line-height:1.15em;text-align:left;white-space:normal;word-break:keep-all;box-shadow:0 10px 0 0 var(--c-btn-shade),0 10px 0 10px #6009c3;color:var(--c-purple)}
+.p02-pc-opts{display:grid;grid-template-columns:1fr 1fr;gap: 30px 40px;padding: 50px 36px 36px;background:#a589ff;border:solid 5px #7d42f5;border-radius:50px}
+.p02-pc-head{justify-self:center;min-width:200px;padding:6px 36px;border-radius:999px;font-family:var(--ff-title);font-size:var(--fs-40);line-height:1.15;color:var(--c-white);text-align:center;letter-spacing:-0.04em;margin-bottom: -20px;}
+.p02-pc-head.is-pro{background: var(--c-purple);}
+.p02-pc-head.is-con{background: var(--c-purple);}
+.p02-pc-opt{display:flex;align-items:center;min-width:0;width:100%;height:auto;min-height: 80px;font-size: var(--fs-40);padding:12px 20px;line-height:1.15em;text-align:left;white-space:normal;word-break:keep-all;box-shadow:0 10px 0 0 var(--c-btn-shade),0 10px 0 10px #6009c3;color:var(--c-purple)}
 .p02-pc-opt.is-selected{translate:0 8px;box-shadow:0 2px 0 0 var(--c-btn-shade),0 2px 0 10px #6009c3}
 .p02-pc-opt:not(.is-selected):not(:disabled):not(.is-disabled):active{translate:0 8px;box-shadow:0 2px 0 0 var(--c-btn-shade),0 2px 0 10px #6009c3}
 .p02-pc-opt.is-wrong{animation:quiz-shake .3s ease}
@@ -83,7 +87,7 @@ function renderStage(body, q, ctx) {
   pcAv.className = 'avatar-card-avatar';
   pcCard.appendChild(pcAv);
   pcCard.appendChild(el('p', 'avatar-card-title', '정답이에요!'));
-  var pcAsk = el('p', 'p02-pc-ask' + (ctx.index === 1 ? ' is-small' : ''), q.pcText);
+  var pcAsk = el('p', 'p02-pc-ask' + (q.pcSmall ? ' is-small' : ''), q.pcText);
   pcCard.appendChild(pcAsk);
   var pcOpts = el('div', 'p02-pc-opts');
   pcCard.appendChild(pcOpts);
@@ -93,6 +97,8 @@ function renderStage(body, q, ctx) {
   var finishing = false;
   function openPc() {
     pcOpts.textContent = '';
+    pcOpts.appendChild(el('div', 'p02-pc-head is-pro', '장점'));
+    pcOpts.appendChild(el('div', 'p02-pc-head is-con', '단점'));
     var totalRight = q.pcOpts.filter(function (x) { return x.right; }).length;
     q.pcOpts.forEach(function (o) {
       var btn = core.cardBtn(o.text, 'p02-pc-opt', function () {
@@ -120,6 +126,7 @@ function renderStage(body, q, ctx) {
     btn.type = 'button';
     var imgSpan = el('span', 'p02-opt-img');
     imgSpan.style.backgroundImage = "url('" + core.src('img/p02_opt_' + (ctx.index + 1) + (i + 1) + '.png') + "')";
+    if (q.optTimes && q.optTimes[i]) imgSpan.appendChild(el('span', 'p02-opt-time', q.optTimes[i]));
     btn.appendChild(imgSpan);
     btn.appendChild(el('span', 'card-btn', label));
     btn.addEventListener('click', function () {
@@ -142,6 +149,11 @@ function renderStage(body, q, ctx) {
     });
     optsBox.appendChild(btn);
   });
+
+  var stepParam = parseInt(new URLSearchParams(location.search).get('step'), 10);
+  if (stepParam >= 1 && stepParam <= 6 && stepParam % 2 === 0 && Math.ceil(stepParam / 2) - 1 === ctx.index) {
+    openPc();
+  }
 }
 
 window.PAGE = {
@@ -149,24 +161,27 @@ window.PAGE = {
   subject: 'sa',
   title: '오늘의 선택 미션',
   stepHead: { count: 3 },
+  stepQuestion: function (s) { return s >= 1 && s <= 6 ? Math.ceil(s / 2) : s; },
   next: 'page03.html',
   questions: [
     {
       hideAsk: true,
       stage: 'STAGE1',
       stageTitle: '박물관까지 어떻게 갈까?',
-      memoAsk: '어떤 방법으로<br>박물관에 가야 할까요?',
-      memo: ['오전 10시까지 늦지 않게 박물관에 가야 해요.', '지금은 아침 9시 40분이에요.', '걸어서는 50분, 버스는 15분, 지하철은 30분이 걸려요.'],
+      memoAsk: '어떻게<br>박물관에 갈까요?',
+      memo: ['목표: 10시까지 도착!', '현재 시간 0시 40분'],
       options: ['버스 타기', '지하철 타기', '걸어가기'],
+      optTimes: ['15분', '30분', '50분'],
       answer: 0,
-      pcText: '다음 중, 버스 타기의 장점과 단점을 선택해봐요.',
+      pcText: '박물관으로 버스 타고 가요. 장점과 단점을 하나씩 골라보세요.',
+      pcSmall: true,
       pcOpts: [
-        { text: '시간을 절약할 수 있다. 지하철이 다니지 않는 곳까지도 이동할 수 있다.', right: true },
-        { text: '비용을 절약할 수 있고 운동 효과가 있다.' },
-        { text: '정확한 시간에 갈 수 있다.' },
-        { text: '교통 체증이 발생하면 약속한 시간에 가기 어렵다.', right: true },
-        { text: '시간이 오래 걸린다, 체력이 소모된다.' },
-        { text: '주변에 지하철역이 없으면 이용하기 어렵다.' }
+        { text: '지하철이나 걸어가는 것보다 빨라요.', right: true },
+        { text: '교통비를 아낄 수 있어요.' },
+        { text: '차가 막혀도 제시간에 가요.' },
+        { text: '차가 막히면 늦어요.', right: true },
+        { text: '오래 걸리고 힘들어요.' },
+        { text: '지하철역이 멀면 불편해요.' }
       ],
       pcWrong: '걸어 가기, 버스 타기, 지하철 타기 중<br>어떤 것의 장단점인지 다시 한 번 생각해봐요.',
       right: '잘했어요!<br>문제를 계속 풀어봐요.',
@@ -176,18 +191,19 @@ window.PAGE = {
       hideAsk: true,
       stage: 'STAGE2',
       stageTitle: '식사는 어떻게 해결할까?',
-      memoAsk: '점심식사는<br>어떻게 해야 할까요?',
-      memo: ['점심시간은 1시간이에요.', '박물관 안에 식당이 있어요.', '도시락을 챙기지 않았어요.', '급식을 먹으려면 학교로 돌아가야 하고 왕복 1시간이에요.'],
+      memoAsk: '점심은<br>어디서 먹을까요?',
+      memo: ['점심시간: 1시간', '박물관 안에 식당이 있어요.', '도시락이 없어요.', '학교는 왕복 1시간이 걸려요.'],
       options: ['도시락', '학교 급식', '박물관 식당'],
       answer: 2,
-      pcText: '다음 중, 식당에서 식사를 할 때의 장점과 단점을 선택해봐요.',
+      pcText: '박물관 식당을 이용해요. 장점과 단점을 하나씩 골라보세요.',
+      pcSmall: true,
       pcOpts: [
-        { text: '내가 원하는 음식점을 선택할 수 있다. 편리하다.', right: true },
-        { text: '직접 만들어야 한다. 쉽게 상할 수 있다.' },
-        { text: '돈이 들지 않고 균형 잡힌 식단이다.' },
-        { text: '비싸다. 식당을 가기 위해 이동해야 할 수도 있다.', right: true },
-        { text: '간편하게 먹을 수 있고 저렴한 편이다.' },
-        { text: '내가 메뉴를 선택할 수 없다.' }
+        { text: '음식을 직접 만들어야 해요.' },
+        { text: '식사비가 들어요.', right: true },
+        { text: '먹고 싶은 음식을 고를 수 있어요.', right: true },
+        { text: '음식이 쉽게 상할 수 있어요.' },
+        { text: '정해진 메뉴를 먹어요.' },
+        { text: '메뉴를 직접 고를 수 없어요.' }
       ],
       pcWrong: '도시락, 학교 급식, 박물관 식당 중<br>어떤 것의 장단점인지 다시 한 번 생각해봐요.',
       right: '잘했어요!<br>문제를 계속 풀어봐요.',
@@ -197,18 +213,19 @@ window.PAGE = {
       hideAsk: true,
       stage: 'STAGE3',
       stageTitle: '어떻게 활동할까?',
-      memoAsk: '박물관에서 어떻게 관람해야 할까요?',
-      memo: ['전교생이 함께 박물관에 왔어요.', '안전상의 이유로 선생님께서 개별 활동을 허락하지 않았어요.', '학교에서 모둠별 활동지를 받아서 챙겨왔어요.'],
+      memoAsk: '어떻게 관람할까요?',
+      memo: ['전교생이 박물관에 왔어요.', '혼자 관람하면 안 돼요.', '모둠별 활동지가 있어요.'],
       options: ['단체 활동', '모둠 활동', '개별 활동'],
       answer: 1,
-      pcText: '다음 중, 모둠 활동의 장점과 단점을 선택해봐요.',
+      pcText: '모둠 활동을 해요. 장점과 단점을 하나씩 골라보세요.',
+      pcSmall: true,
       pcOpts: [
-        { text: '많은 친구들과 함께 어울리며 즐거움을 나눌 수 있다.' },
-        { text: '내가 원하는 친구와 모둠이 되지 않을 수 있다.', right: true },
-        { text: '자유롭다. 내가 원하는 대로 활동할 수 있다.' },
-        { text: '문제가 발생했을 때 도움을 받기 어렵다.' },
-        { text: '같이 힘을 합쳐서 문제를 해결할 수 있다. 비교적 자유롭다.', right: true },
-        { text: '내가 원하는 대로 활동할 수 없다.' }
+        { text: '친한 친구하고만 다녀요.' },
+        { text: '친구의 도움을 받기 어려워요.' },
+        { text: '함께 문제를 해결할 수 있어요.', right: true },
+        { text: '혼자 모든 일을 해결해요.' },
+        { text: '혼자 자유롭게 다녀요.' },
+        { text: '내가 원하는 곳만 갈 수 없어요.', right: true }
       ],
       pcWrong: '개별 활동, 모둠 활동, 단체 활동 중<br>어떤 것의 장단점인지 다시 한 번 생각해봐요.',
       right: '좋아요!<br>모든 문제를 맞혔어요.',

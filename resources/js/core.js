@@ -185,7 +185,54 @@
     });
   }
 
+  function focusables(root) {
+    if (!root) return [];
+    var list = root.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
+    return Array.prototype.filter.call(list, function (node) {
+      return node.offsetParent !== null && !node.classList.contains('is-disabled') && !node.classList.contains('is-hidden');
+    });
+  }
+
+  function restoreFocus(prev, fallbackRoot) {
+    if (!usedKeyboard) return;
+    if (prev && prev.isConnected && !prev.disabled && prev.offsetParent !== null && !prev.classList.contains('is-off')) {
+      prev.focus();
+      return;
+    }
+    var list = focusables(fallbackRoot);
+    if (list.length) list[0].focus();
+  }
+
+  function trapModalKey(layer, onEsc) {
+    if (!layer || layer.dataset.modalBound) return;
+    layer.dataset.modalBound = '1';
+    layer.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && onEsc) {
+        e.preventDefault();
+        e.stopPropagation();
+        onEsc();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      var list = focusables(layer);
+      if (!list.length) {
+        e.preventDefault();
+        return;
+      }
+      var first = list[0];
+      var last = list[list.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !layer.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !layer.contains(document.activeElement))) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
+  }
+
   function photoPopup(main, o) {
+    var prevFocus = document.activeElement;
     var layer = el('div', 'photo-popup is-off');
     var card = el('div', 'photo-popup-card');
     var image = picture(o.img);
@@ -204,16 +251,11 @@
       layer.classList.add('is-off');
       setTimeout(function () { layer.remove(); }, 350);
       if (o.onClose) o.onClose();
-      if (usedKeyboard && (!document.activeElement || document.activeElement === document.body || layer.contains(document.activeElement))) {
-        var nextList = main.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
-        for (var i = 0; i < nextList.length; i++) {
-          if (nextList[i].offsetParent !== null && !nextList[i].classList.contains('is-disabled') && !nextList[i].classList.contains('is-hidden')) {
-            nextList[i].focus();
-            break;
-          }
-        }
+      if (!document.activeElement || document.activeElement === document.body || layer.contains(document.activeElement)) {
+        restoreFocus(prevFocus, main);
       }
     });
+    trapModalKey(layer, function () { btn.click(); });
     layer.appendChild(card);
     layer.appendChild(btn);
     main.appendChild(layer);
@@ -227,8 +269,14 @@
     var cfg = {};
     var layer = el('div', 'avatar-modal is-off');
     var timer = 0;
+    var prevFocus = null;
     var host = (opts && opts.parent) || document.querySelector('#stage > main') || document.body;
     host.appendChild(layer);
+    trapModalKey(layer, function () {
+      var btns = layer.querySelectorAll('.avatar-popup-next, button, a[href]');
+      if (btns.length === 1) btns[0].click();
+      else if (btns.length > 1 && cfg.onClose) hide();
+    });
 
     function fitTitle(node) {
       if (!node || !node.getClientRects().length) return;
@@ -254,8 +302,11 @@
       clearTimeout(timer);
       timer = 0;
       if (!layer.classList.contains('is-off')) {
+        var inLayer = !document.activeElement || document.activeElement === document.body || layer.contains(document.activeElement);
         layer.classList.add('is-off');
         if (cfg.onClose) cfg.onClose();
+        if (inLayer) restoreFocus(prevFocus, host);
+        prevFocus = null;
       }
     }
 
@@ -316,6 +367,7 @@
 
     function show() {
       clearTimeout(timer);
+      if (layer.classList.contains('is-off')) prevFocus = document.activeElement;
       layer.classList.remove('is-off');
       fit();
       if (!cfg.silent) {
@@ -381,16 +433,19 @@
     var a = el('a');
     a.href = opts.href || 'javascript:;';
     if (opts.id) a.id = opts.id;
+    if (opts.cls) a.className = opts.cls;
     var img = el('img');
     var dir = LEGACY + 'img/common/' + name;
     img.src = dir + '.png';
     img.alt = opts.alt || '';
     a.appendChild(img);
-    a.addEventListener('mouseenter', function () { img.src = dir + '_over.png'; });
-    a.addEventListener('mouseleave', function () { img.src = dir + '.png'; });
-    if (opts.pressed) {
-      a.addEventListener('mousedown', function () { img.src = dir + '_on.png'; });
-      a.addEventListener('mouseup', function () { img.src = dir + '_over.png'; });
+    if (!opts.noStates) {
+      a.addEventListener('mouseenter', function () { img.src = dir + '_over.png'; });
+      a.addEventListener('mouseleave', function () { img.src = dir + '.png'; });
+      if (opts.pressed) {
+        a.addEventListener('mousedown', function () { img.src = dir + '_on.png'; });
+        a.addEventListener('mouseup', function () { img.src = dir + '_over.png'; });
+      }
     }
     if (opts.tip) {
       var tip = el('span', 'btn-tooltip ' + opts.tip.side, opts.tip.alt);
@@ -417,12 +472,19 @@
     hd.appendChild(el('h2', 'toc-title', '목차'));
     var closeBtn = el('button', 'toc-close');
     closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', '목차 닫기');
     var cImg = el('img');
     cImg.src = LEGACY + 'img/common/btn_close.png';
     cImg.alt = '닫기';
     closeBtn.addEventListener('mouseenter', function () { cImg.src = LEGACY + 'img/common/btn_close_on.png'; });
     closeBtn.addEventListener('mouseleave', function () { cImg.src = LEGACY + 'img/common/btn_close.png'; });
-    closeBtn.addEventListener('click', function () { playClick(); layer.classList.remove('is-open'); });
+    function closeToc() {
+      playClick();
+      layer.classList.remove('is-open');
+      if (layer._opener) restoreFocus(layer._opener, stageEl);
+    }
+    closeBtn.addEventListener('click', closeToc);
+    trapModalKey(layer, closeToc);
     closeBtn.appendChild(cImg);
     hd.appendChild(closeBtn);
     layer.appendChild(hd);
@@ -438,11 +500,19 @@
         tog.textContent = lesson.title;
       }
       tog.type = 'button';
+      tog.setAttribute('aria-expanded', 'false');
       tog.addEventListener('click', function () {
         playClick();
         var wasOpen = acc.classList.contains('is-open');
-        accs.forEach(function (o) { o.classList.remove('is-open'); });
-        if (!wasOpen) acc.classList.add('is-open');
+        accs.forEach(function (o) {
+          o.classList.remove('is-open');
+          var b = o.querySelector('.toc-accordion-toggle');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+        if (!wasOpen) {
+          acc.classList.add('is-open');
+          tog.setAttribute('aria-expanded', 'true');
+        }
       });
       var panel = el('div', 'toc-accordion-panel');
       var activeLink = null;
@@ -467,6 +537,7 @@
       });
       if (activeLink) {
         acc.classList.add('is-open');
+        tog.setAttribute('aria-expanded', 'true');
         activeLink.classList.add('is-active');
       }
       acc.appendChild(tog);
@@ -479,6 +550,50 @@
     return layer;
   }
 
+  function initGlossary(stageEl, headerEl) {
+    if (!/\/(sa|gwa)\/\d\d\//i.test(location.pathname.replace(/\\/g, '/'))) return;
+    var right = headerEl && headerEl.querySelector('.header-right');
+    if (!right) return;
+    var modalApi = null;
+    var ready = false;
+    var pendingOpen = false;
+    var btn = navButton('btn_glossary', {
+      id: 'glossaryBtn', alt: '용어해설', pressed: true,
+      tip: { side: 'is-right', alt: '용어해설' },
+      onclick: function () {
+        playClick();
+        if (!ready) { pendingOpen = true; return; }
+        var lesson = Core.glossary && Core.glossary.findLesson();
+        if (!lesson) return;
+        if (!modalApi) modalApi = Core.glossary.create(stageEl, lesson, btn);
+        if (modalApi) modalApi.open();
+      }
+    });
+    right.insertBefore(btn, right.firstChild);
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = LEGACY + 'css/parts/glossary.css';
+    document.head.appendChild(link);
+    function loadJs(src, cb) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = cb;
+      document.head.appendChild(s);
+    }
+    loadJs(LEGACY + 'js/glossary-data.js', function () {
+      loadJs(LEGACY + 'js/parts/glossary.js', function () {
+        ready = true;
+        var lesson = Core.glossary && Core.glossary.findLesson();
+        if (!lesson) { btn.remove(); return; }
+        if (pendingOpen) {
+          pendingOpen = false;
+          modalApi = Core.glossary.create(stageEl, lesson, btn);
+          if (modalApi) modalApi.open();
+        }
+      });
+    });
+  }
+
   function buildHeader(page, tocLayer) {
     var header = el('header');
     var left = el('div', 'header-left');
@@ -487,21 +602,27 @@
       alt: '이전', href: backHref, sound: true, pressed: true, isBack: true,
       tip: { side: 'is-left', alt: '이전화면으로 가기' }
     }));
-    left.appendChild(navButton('btn_list', {
+    var listBtn = navButton('btn_list', {
       alt: '목차', pressed: true,
       tip: { side: 'is-left', alt: '목록으로 가기' },
       onclick: function () {
         playClick();
         if (tocLayer) {
+          tocLayer._opener = listBtn;
           var tocBody = tocLayer.querySelector('.toc-body');
           var openAcc = tocLayer.querySelector('.toc-accordion.is-open');
           if (tocBody && openAcc) {
             tocBody.scrollTop = Math.max(0, openAcc.offsetTop - tocBody.offsetTop - (tocBody.clientHeight - openAcc.offsetHeight) / 2);
           }
           tocLayer.classList.add('is-open');
+          if (usedKeyboard) {
+            var closeEl = tocLayer.querySelector('.toc-close');
+            if (closeEl) closeEl.focus();
+          }
         }
       }
-    }));
+    });
+    left.appendChild(listBtn);
     var nextHref = (page.noNext || page.next === false) ? '' : (page.next || stepPageHref(1));
     if (nextHref) {
       left.appendChild(navButton('btn_next', {
@@ -548,6 +669,53 @@
     document.body.appendChild(svg);
   }
 
+  function watchModals(main) {
+    if (!main || typeof MutationObserver === 'undefined') return;
+    function syncModal(node) {
+      if (!node || node.nodeType !== 1) return;
+      if (!node.classList || (!node.classList.contains('avatar-modal') && !node.classList.contains('avatar-popup'))) return;
+      if (node.dataset.modalBound && !node.dataset.modalAuto) return;
+      if (!node.dataset.modalBound) {
+        node.dataset.modalAuto = '1';
+        trapModalKey(node, function () {
+          var btns = node.querySelectorAll('.avatar-popup-next, button, a[href]');
+          if (btns.length === 1) btns[0].click();
+        });
+      }
+      var isOpen = !node.classList.contains('is-off');
+      var wasOpen = node.dataset.modalOpen === '1';
+      if (isOpen && !wasOpen) {
+        node.dataset.modalOpen = '1';
+        if (document.activeElement && !node.contains(document.activeElement)) node._prevFocus = document.activeElement;
+        if (usedKeyboard) {
+          var popBtn = node.querySelector('.avatar-popup-next, button, a[href]');
+          if (popBtn) popBtn.focus();
+        }
+      } else if (!isOpen && wasOpen) {
+        node.dataset.modalOpen = '0';
+        if (!document.activeElement || document.activeElement === document.body || node.contains(document.activeElement)) {
+          restoreFocus(node._prevFocus, main);
+        }
+        node._prevFocus = null;
+      }
+    }
+    Array.prototype.forEach.call(main.querySelectorAll('.avatar-modal, .avatar-popup'), syncModal);
+    var obs = new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        if (m.type === 'attributes') {
+          syncModal(m.target);
+        } else if (m.type === 'childList') {
+          Array.prototype.forEach.call(m.addedNodes, function (n) {
+            if (n.nodeType !== 1) return;
+            syncModal(n);
+            if (n.querySelectorAll) Array.prototype.forEach.call(n.querySelectorAll('.avatar-modal, .avatar-popup'), syncModal);
+          });
+        }
+      });
+    });
+    obs.observe(main, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  }
+
   function render() {
     var page = window.PAGE;
     if (!page) return;
@@ -572,7 +740,9 @@
       skip.href = '#mainContent';
       skip.addEventListener('click', function (e) { e.preventDefault(); main.focus(); });
       stage.appendChild(skip);
-      stage.appendChild(buildHeader(page, tocLayer));
+      var headerEl = buildHeader(page, tocLayer);
+      stage.appendChild(headerEl);
+      initGlossary(stage, headerEl);
     }
     stage.appendChild(main);
     spacer.appendChild(stage);
@@ -584,6 +754,7 @@
     app.appendChild(zoomInfo);
     var tpl = Templates[page.type];
     if (tpl) tpl(page, main, Core);
+    watchModals(main);
     bind(document);
     applyScale();
     window.addEventListener('resize', applyScale);
@@ -774,7 +945,7 @@
       var found = 0;
       var subj = document.body.dataset.subject || 'sa';
       var rightPop = popup({ kind: 'correct', subject: subj, text: qz.dataset.right || '정답이에요!' });
-      var wrongPop = popup({ kind: 'wrong', text: '다시 한번 생각해봐요!', autoClose: 2000 });
+      var wrongPop = popup({ kind: 'wrong', text: '다시 한번 생각해 볼까요?', autoClose: 2000 });
       opts.forEach(function (opt) {
         opt.addEventListener('click', function () {
           if (opt.dataset.correct === 'true') {
@@ -802,7 +973,7 @@
           } else {
             restartAnim(opt, 'is-wrong');
             var wmsg = opt.dataset.wrong || qz.dataset.wrong;
-            wrongPop.set({ text: wmsg || '다시 한번 생각해봐요!', small: !!wmsg }).show();
+            wrongPop.set({ text: wmsg || '다시 한번 생각해 볼까요?', small: !!wmsg }).show();
           }
         });
       });
@@ -1056,7 +1227,55 @@
     var o = opts || {};
     var cards = Array.prototype.slice.call(o.cards || []);
     var zones = Array.prototype.slice.call(o.zones || []);
-    zones.forEach(function (z) { z.classList.add('drop-zone'); });
+    var keyPicked = null;
+    function clearPicked() {
+      if (keyPicked) {
+        keyPicked.classList.remove('is-key-picked');
+        keyPicked = null;
+      }
+    }
+    function dropToZone(card, zone) {
+      if (zone && (o.match ? o.match(card, zone) : zone.dataset.key === card.dataset.key)) {
+        card.dataset.placed = '1';
+        card.tabIndex = -1;
+        zone.dataset.filled = '1';
+        zone.tabIndex = -1;
+        zone.appendChild(card);
+        if (!o.silent) play('drag');
+        if (o.onRight) o.onRight(card, zone);
+        if (o.onDone && zones.every(function (z) { return z.dataset.filled; })) o.onDone();
+        return true;
+      }
+      if (!o.silent && zone) play('wrong');
+      if (o.onWrong) o.onWrong(card, zone || null);
+      return false;
+    }
+    zones.forEach(function (z, idx) {
+      z.classList.add('drop-zone');
+      z.tabIndex = 0;
+      z.setAttribute('role', 'button');
+      if (!z.getAttribute('aria-label')) z.setAttribute('aria-label', '놓을 칸 ' + (idx + 1));
+      z.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && keyPicked) {
+          var prev = keyPicked;
+          clearPicked();
+          prev.focus();
+          return;
+        }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (!keyPicked || z.dataset.filled) return;
+        var picked = keyPicked;
+        clearPicked();
+        var ok = dropToZone(picked, z);
+        if (ok && usedKeyboard) {
+          var nxt = cards.filter(function (c) { return !c.dataset.placed; })[0];
+          if (nxt) nxt.focus();
+        } else if (!ok) {
+          picked.focus();
+        }
+      });
+    });
     function zoneAt(x, y) {
       var pad = (o.slop || 0) * stageScale();
       var found = null;
@@ -1071,6 +1290,20 @@
       return found;
     }
     cards.forEach(function (card) {
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { clearPicked(); return; }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (card.dataset.placed) return;
+        if (keyPicked === card) { clearPicked(); return; }
+        clearPicked();
+        keyPicked = card;
+        card.classList.add('is-key-picked');
+        var firstZone = zones.filter(function (z) { return !z.dataset.filled; })[0];
+        if (firstZone) firstZone.focus();
+      });
       dragCard(card, {
         canStart: function () { return !card.dataset.placed; },
         onMove: function (ev) {
@@ -1080,17 +1313,7 @@
         onDrop: function (ev) {
           zones.forEach(function (z) { z.classList.remove('is-over'); });
           var zone = zoneAt(ev.clientX, ev.clientY);
-          if (zone && (o.match ? o.match(card, zone) : zone.dataset.key === card.dataset.key)) {
-            card.dataset.placed = '1';
-            zone.dataset.filled = '1';
-            zone.appendChild(card);
-            if (!o.silent) play('drag');
-            if (o.onRight) o.onRight(card, zone);
-            if (o.onDone && zones.every(function (z) { return z.dataset.filled; })) o.onDone();
-          } else {
-            if (!o.silent && zone) play('wrong');
-            if (o.onWrong) o.onWrong(card, zone || null);
-          }
+          dropToZone(card, zone);
         }
       });
     });
@@ -1384,6 +1607,9 @@
     jigSvg: jigSvg,
     popup: popup,
     photoPopup: photoPopup,
+    trapModalKey: trapModalKey,
+    restoreFocus: restoreFocus,
+    usedKeyboard: function () { return usedKeyboard; },
     bind: bind,
     stepFlow: stepFlow,
     lines: lines,

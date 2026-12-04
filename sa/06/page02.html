@@ -34,9 +34,9 @@ window.PAGE = { type: 'custom', subject: 'sa', title: '출동! 우리 동네 심
 Templates.custom = function (page, main, core) {
   var MISSIONS = [
     { key: 'hospital', ask: '독감에 걸려서 아파요. 어디로 가야 할까요?', done: '병원에서 독감 진료를 받았어요!' },
-    { key: 'bakery', ask: '내일 친구의 생일 축하 케이크를 사주고 싶어요. 어디로 가야 할까요?', done: '빵집에서 맛있는 케이크를 구매했어요!' },
+    { key: 'bakery', ask: '친구의 생일 케이크를 사주고 싶어요. 어디로 가야 할까요?', done: '빵집에서 맛있는 케이크를 구매했어요!' },
     { key: 'salon', ask: '앞머리가 눈을 가려서 책을 읽을 때 불편해요. 어디로 가야 할까요?', done: '미용실에서 앞머리를 잘랐어요!' },
-    { key: 'stationery', ask: '내일은 미술시간이에요. 그런데 집에 다양한 색연필이 없어요. 어디로 가야 할까요?', done: '문구점에서 색연필을 구매했어요!' }
+    { key: 'stationery', ask: '내일은 미술 시간인데, 집에 색연필이 없어요. 어디로 가야 할까요?', done: '문구점에서 색연필을 구매했어요!' }
   ];
   var WRONG = '다시 한 번 잘 생각해봐요.';
   var PLACES_DATA = [
@@ -113,6 +113,40 @@ Templates.custom = function (page, main, core) {
       return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
     });
   }
+
+  var studentPicked = false;
+  student.tabIndex = 0;
+  student.setAttribute('role', 'button');
+  student.setAttribute('aria-label', '학생 선택');
+  student.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { studentPicked = false; student.classList.remove('is-key-picked'); return; }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (locked) return;
+    guide.style.display = 'none';
+    studentPicked = !studentPicked;
+    student.classList.toggle('is-key-picked', studentPicked);
+    if (studentPicked && places.length) places[0].focus();
+  });
+  places.forEach(function (p) {
+    p.tabIndex = 0;
+    p.setAttribute('role', 'button');
+    p.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && studentPicked) {
+        studentPicked = false;
+        student.classList.remove('is-key-picked');
+        student.focus();
+        return;
+      }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (locked || !studentPicked) return;
+      studentPicked = false;
+      student.classList.remove('is-key-picked');
+      drop(p);
+      student.focus();
+    });
+  });
 
   student.addEventListener('pointerdown', function (e) {
     if (locked) return;

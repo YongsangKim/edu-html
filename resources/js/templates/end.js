@@ -22,7 +22,7 @@ Templates.end = function (page, main, core) {
   main.appendChild(panel);
 
   var row = el('div', 'end-buttons');
-  var retry = el('button', 'card-btn is-start', '다시하기');
+  var retry = el('button', 'card-btn is-start', '다시 하기');
   retry.type = 'button';
   retry.addEventListener('click', function () { core.go(page.retry); });
   var quit = el('button', 'card-btn is-start is-auto', '학습 종료하기');

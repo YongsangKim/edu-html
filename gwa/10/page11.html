@@ -489,6 +489,20 @@ Templates.custom = function (page, main, core) {
       }
     }
 
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (el.classList.contains('is-placed') || isDancing) return;
+      if (!targetSlot || targetSlot.classList.contains('is-filled')) return;
+      el.tabIndex = -1;
+      core.play('drag');
+      onSnap();
+      var nxt = main.querySelector('.p11-blk[tabindex="0"]:not(.is-placed), .p11-loop-block[tabindex="0"]:not(.is-placed)');
+      if (nxt) nxt.focus();
+    });
+
     el.addEventListener('pointerdown', function (e) {
       if (el.classList.contains('is-placed') || isDancing) return;
       e.preventDefault();

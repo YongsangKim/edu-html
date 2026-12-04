@@ -250,7 +250,63 @@ Templates.custom = function (page, main, core) {
     if (hit(bodyPanel.getBoundingClientRect(), x, y, 0)) wrongPop.show();
   }
 
+  var keyPicked = null;
+  function clearKeyPicked() {
+    if (keyPicked) {
+      keyPicked.classList.remove('is-key-picked');
+      keyPicked = null;
+    }
+  }
+  [slotHeart].concat(Array.prototype.slice.call(slotVessels)).forEach(function (sl, idx) {
+    sl.tabIndex = 0;
+    sl.setAttribute('role', 'button');
+    sl.setAttribute('aria-label', sl === slotHeart ? '심장 놓을 칸' : ('혈관 놓을 칸 ' + idx));
+    sl.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && keyPicked) {
+        var prev = keyPicked;
+        clearKeyPicked();
+        prev.focus();
+        return;
+      }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (!keyPicked) return;
+      var c = keyPicked;
+      clearKeyPicked();
+      var r = sl.getBoundingClientRect();
+      drop(c, r.left + r.width / 2, r.top + r.height / 2);
+      if (c.classList.contains('is-placed')) {
+        c.tabIndex = -1;
+        sl.tabIndex = -1;
+        if (vesselCount >= 2) loopBtn.focus();
+        else {
+          var nxt = Array.prototype.find.call(cards, function (x) { return !x.classList.contains('is-placed'); });
+          if (nxt) nxt.focus();
+        }
+      } else {
+        c.focus();
+      }
+    });
+  });
+
   cards.forEach(function (card) {
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { clearKeyPicked(); return; }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (card.classList.contains('is-placed')) return;
+      if (keyPicked === card) { clearKeyPicked(); return; }
+      clearKeyPicked();
+      keyPicked = card;
+      card.classList.add('is-key-picked');
+      if (!heartDone) slotHeart.focus();
+      else {
+        var sv = Array.prototype.find.call(slotVessels, function (x) { return !x.dataset.filled; });
+        if (sv) sv.focus();
+      }
+    });
     card.addEventListener('pointerdown', function (e) {
       if (card.classList.contains('is-placed')) return;
       e.preventDefault();

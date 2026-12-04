@@ -769,6 +769,14 @@ Templates.custom = function (page, main, core) {
           window.addEventListener('touchcancel', onEnd);
         };
 
+        dragBranch.setAttribute('tabindex', '0');
+        dragBranch.setAttribute('role', 'button');
+        dragBranch.setAttribute('aria-label', '가지 연결하기');
+        dragBranch.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          snapToTarget();
+        });
         dragBranch.addEventListener('pointerdown', onStart);
         dragBranch.addEventListener('touchstart', onStart, { passive: false });
         if (targetSlot) {
@@ -903,6 +911,19 @@ Templates.custom = function (page, main, core) {
           window.addEventListener('touchcancel', onElemEnd);
         };
 
+        elemDrag.tabIndex = 0;
+        elemDrag.setAttribute('role', 'button');
+        elemDrag.setAttribute('aria-label', '단계에 요소 놓기');
+        elemDrag.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          if (isElemDragging || isElemDone) return;
+          isElemDone = true;
+          elemDrag.tabIndex = -1;
+          elemDrag.classList.add('is-dragging-src');
+          if (fingerEl) fingerEl.style.display = 'none';
+          handleStep5Sub(step5Sub);
+        });
         elemDrag.addEventListener('pointerdown', onElemStart);
         elemDrag.addEventListener('touchstart', onElemStart, { passive: false });
       }

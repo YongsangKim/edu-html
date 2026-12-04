@@ -119,11 +119,80 @@ Templates.custom = function (page, main, core) {
   var trayCounts = { 1: 0, 2: 0, 3: 0 };
   var totalPlaced = 0;
   var trays = Array.from(main.querySelectorAll('.p05-box-tray'));
+  var keyPicked = null;
+
+  function dropCup(item, hitTray) {
+    var targetShot = Number(hitTray.dataset.targetShot);
+    var itemShot = Number(item.dataset.shot);
+
+    if (targetShot === itemShot) {
+      core.playCorrect();
+      item.classList.add('is-done');
+      item.tabIndex = -1;
+      item.style.transform = '';
+      var slotIdx = trayCounts[targetShot];
+      trayCounts[targetShot] += 1;
+      totalPlaced += 1;
+
+      var dropMat = main.querySelector('#p05Drop' + targetShot);
+      var placed = document.createElement('div');
+      placed.className = 'p05-placed-cup slot-' + slotIdx;
+      placed.innerHTML = '<img src="' + core.src('img/p05_cup_' + targetShot + '.png') + '" alt="">';
+      dropMat.appendChild(placed);
+
+      if (totalPlaced === 9) {
+        setTimeout(function () {
+          finishModal.show();
+        }, 600);
+      } else if (core.usedKeyboard()) {
+        var nxt = grid.querySelector('.p05-cup-item:not(.is-done)');
+        if (nxt) nxt.focus();
+      }
+    } else {
+      item.style.transform = '';
+      wrongModal.show();
+    }
+  }
+
+  trays.forEach(function (tray, idx) {
+    tray.tabIndex = 0;
+    tray.setAttribute('role', 'button');
+    tray.setAttribute('aria-label', (idx + 1) + '번 상자');
+    tray.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && keyPicked) {
+        keyPicked.classList.remove('is-key-picked');
+        keyPicked.focus();
+        keyPicked = null;
+        return;
+      }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (!keyPicked) return;
+      var item = keyPicked;
+      keyPicked.classList.remove('is-key-picked');
+      keyPicked = null;
+      dropCup(item, tray);
+    });
+  });
 
   grid.querySelectorAll('.p05-cup-item').forEach(function (item) {
     var startX = 0;
     var startY = 0;
     var dragging = false;
+    item.tabIndex = 0;
+    item.setAttribute('role', 'button');
+    item.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && keyPicked) { keyPicked.classList.remove('is-key-picked'); keyPicked = null; return; }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (item.classList.contains('is-done')) return;
+      core.clearFingers();
+      if (keyPicked === item) { item.classList.remove('is-key-picked'); keyPicked = null; return; }
+      if (keyPicked) keyPicked.classList.remove('is-key-picked');
+      keyPicked = item;
+      item.classList.add('is-key-picked');
+      if (trays.length) trays[0].focus();
+    });
 
     item.addEventListener('pointerdown', function (e) {
       if (item.classList.contains('is-done')) return;
@@ -168,32 +237,7 @@ Templates.custom = function (page, main, core) {
         return;
       }
 
-      var targetShot = Number(hitTray.dataset.targetShot);
-      var itemShot = Number(item.dataset.shot);
-
-      if (targetShot === itemShot) {
-        core.playCorrect();
-        item.classList.add('is-done');
-        item.style.transform = '';
-        var slotIdx = trayCounts[targetShot];
-        trayCounts[targetShot] += 1;
-        totalPlaced += 1;
-
-        var dropMat = main.querySelector('#p05Drop' + targetShot);
-        var placed = document.createElement('div');
-        placed.className = 'p05-placed-cup slot-' + slotIdx;
-        placed.innerHTML = '<img src="' + core.src('img/p05_cup_' + targetShot + '.png') + '" alt="">';
-        dropMat.appendChild(placed);
-
-        if (totalPlaced === 9) {
-          setTimeout(function () {
-            finishModal.show();
-          }, 600);
-        }
-      } else {
-        item.style.transform = '';
-        wrongModal.show();
-      }
+      dropCup(item, hitTray);
     };
 
     item.addEventListener('pointerup', finishDrag);

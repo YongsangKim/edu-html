@@ -423,6 +423,26 @@ Templates.custom = function (page, main, core) {
     dragFinger(cam, target);
   }
 
+  cam.tabIndex = 0;
+  cam.setAttribute('role', 'button');
+  cam.setAttribute('aria-label', '카메라 검색 영역으로 이동');
+  cam.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (cam.dataset.locked || e.target.closest('.p09-shutter')) return;
+    e.preventDefault();
+    clearExtraFingers();
+    cam.style.left = target.offsetLeft + 'px';
+    cam.style.top = target.offsetTop + 'px';
+    cam.dataset.locked = '1';
+    cam.tabIndex = -1;
+    show(target, false);
+    core.playCorrect();
+    show(shutter, true);
+    say('검색 아이콘을 클릭해보세요.');
+    setTimeout(function () { core.pointFingerAt(shutter, fgo('shutter', { onMain: true })); }, 350);
+    shutter.focus();
+  });
+
   cam.addEventListener('pointerdown', function (e) {
     if (cam.dataset.locked || e.target.closest('.p09-shutter')) return;
     e.preventDefault();
@@ -556,6 +576,25 @@ Templates.custom = function (page, main, core) {
       });
     }
   }
+
+  sheet.tabIndex = 0;
+  sheet.setAttribute('role', 'button');
+  sheet.setAttribute('aria-label', '상세 정보 펼치기');
+  sheet.addEventListener('keydown', function (e) {
+    if (sheet.classList.contains('is-open')) return;
+    if (e.key !== 'ArrowUp' && e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    sheet.classList.add('is-anim');
+    sheet.style.top = SHEET_OPEN + 'px';
+    sheet.classList.add('is-open');
+    sheet.tabIndex = -1;
+    clearExtraFingers();
+    show(askEl, true);
+    say('더보기 버튼을 눌러<br>내용을 자세히 확인해봐요.', null, '04');
+    setTimeout(function () { core.pointFingerAt(scrollEl.querySelector('.p09-more'), fgo('more', { onMain: true })); }, 400);
+    var moreBtn = scrollEl.querySelector('.p09-more');
+    if (moreBtn) moreBtn.focus();
+  });
 
   sheet.addEventListener('pointerdown', function (e) {
     if (sheet.classList.contains('is-open')) return;

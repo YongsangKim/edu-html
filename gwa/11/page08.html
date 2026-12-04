@@ -168,8 +168,19 @@ window.PAGE = {
       blocks.innerHTML = h;
       var lo = blocks.querySelector('.is-loose');
       if (lo) {
+        lo.tabIndex = 0;
+        lo.setAttribute('role', 'button');
         lo.classList.add('hit-pulse');
         lo.addEventListener('pointerdown', function (e) { startDrag(e, lo, st.loose.type, true); });
+        lo.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          if (st.busy) return;
+          var tp = st.loose.type;
+          st.loose = null;
+          snap();
+          onSnap(tp);
+        });
       }
       var pk = list.querySelector('.is-pick');
       if (pk) pk.classList.toggle('hit-pulse', !st.loose);
@@ -186,8 +197,18 @@ window.PAGE = {
         var ok = allow === type;
         node.classList.add(ok ? 'is-pick' : 'is-dim');
         if (ok) {
+          node.tabIndex = 0;
+          node.setAttribute('role', 'button');
           node.classList.add('hit-pulse');
           node.addEventListener('pointerdown', function (e) { startDrag(e, node, type, false); });
+          node.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            if (st.busy || st.loose) { hint(); return; }
+            Core.clearFingers();
+            snap();
+            onSnap(type);
+          });
         }
         list.appendChild(node);
       });

@@ -431,6 +431,36 @@ Templates.custom = function (page, main, core) {
     }
   }
 
+  cv.tabIndex = 0;
+  cv.setAttribute('role', 'button');
+  cv.setAttribute('aria-label', '그림 그리기 완성');
+  cv.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (trace && !trace.done) {
+      var r = cv.getBoundingClientRect();
+      trace.hit.fill(false);
+      trace.aiIdx = 0;
+      clearTraceStrokes();
+      trace.down = true;
+      trace.line = null;
+      trace.pts.forEach(function (p) {
+        handleTracePoint({ clientX: r.left + p[0] * r.width / 1828, clientY: r.top + p[1] * r.height / 608 });
+      });
+      trace.down = false;
+      if (trace.judged && !trace.done) finishTrace();
+      return;
+    }
+    if (!free || free.done) return;
+    if (FISH) {
+      free.pts = free.gd.Body.concat(free.gd.Tail, free.gd.Eye);
+      fishEval();
+      free.done = true;
+    } else {
+      freeWord(2);
+    }
+  });
+
   cv.addEventListener('pointerdown', function (e) {
     if (trace && !trace.done) {
       if (!trace.judged) {

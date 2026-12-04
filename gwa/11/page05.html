@@ -182,7 +182,42 @@ Templates.custom = function (page, main, core) {
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   }
 
+  var keyPicked = null;
+  blank.tabIndex = 0;
+  blank.setAttribute('role', 'button');
+  blank.setAttribute('aria-label', '실험판에 카드 놓기');
+  blank.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && keyPicked) {
+      keyPicked.classList.remove('is-key-picked');
+      keyPicked.focus();
+      keyPicked = null;
+      return;
+    }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (!keyPicked) return;
+    var c = keyPicked;
+    c.classList.remove('is-key-picked');
+    keyPicked = null;
+    core.play('drag');
+    place(c.dataset.color);
+    c.focus();
+  });
+
   cards.forEach(function (card) {
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && keyPicked) { keyPicked.classList.remove('is-key-picked'); keyPicked = null; return; }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      core.playClick();
+      if (keyPicked === card) { card.classList.remove('is-key-picked'); keyPicked = null; return; }
+      if (keyPicked) keyPicked.classList.remove('is-key-picked');
+      keyPicked = card;
+      card.classList.add('is-key-picked');
+      blank.focus();
+    });
     card.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       core.playClick();

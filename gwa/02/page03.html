@@ -185,7 +185,54 @@ Templates.custom = function (page, main, core) {
     window.addEventListener('pointercancel', up);
   }
 
-  main.querySelector('#p03Source').addEventListener('pointerdown', function (e) { startDrag(e, null); });
+  var srcEl = main.querySelector('#p03Source');
+  var srcPicked = false;
+  srcEl.tabIndex = 0;
+  srcEl.setAttribute('role', 'button');
+  srcEl.setAttribute('aria-label', '100g 블록 선택');
+  srcEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { srcPicked = false; srcEl.classList.remove('is-key-picked'); return; }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    srcPicked = !srcPicked;
+    srcEl.classList.toggle('is-key-picked', srcPicked);
+    if (srcPicked) {
+      var st = stacks.find(function (s) { return !s.classList.contains('is-ok'); });
+      if (st) st.focus();
+    }
+  });
+  stacks.forEach(function (st, idx) {
+    st.tabIndex = 0;
+    st.setAttribute('role', 'button');
+    st.setAttribute('aria-label', (FISH[idx] ? FISH[idx].name + ' ' : '') + '저울에 블록 놓기 또는 빼기');
+    st.addEventListener('keydown', function (e) {
+      if (e.key === 'Backspace' || e.key === 'Delete') {
+        e.preventDefault();
+        if (!st.classList.contains('is-ok') && st.lastElementChild) {
+          st.lastElementChild.remove();
+          refresh(st);
+          core.play('drag');
+        }
+        return;
+      }
+      if (e.key === 'Escape' && srcPicked) {
+        srcPicked = false;
+        srcEl.classList.remove('is-key-picked');
+        srcEl.focus();
+        return;
+      }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (st.classList.contains('is-ok') || st.children.length >= MAX_BLOCKS) return;
+      var b = core.el('div', 'p03-block');
+      b.style.zIndex = st.children.length + 1;
+      st.appendChild(b);
+      refresh(st);
+      core.play('drag');
+    });
+  });
+
+  srcEl.addEventListener('pointerdown', function (e) { startDrag(e, null); });
   board.addEventListener('pointerdown', function (e) {
     var b = e.target.closest('.p03-block');
     if (!b) return;

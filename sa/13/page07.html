@@ -122,6 +122,32 @@ Templates.custom = function (page, main, core) {
   cv.addEventListener('pointerenter', moveCursor);
   cv.addEventListener('pointerleave', function () { cursor.classList.remove('is-show'); });
 
+  cv.tabIndex = 0;
+  cv.setAttribute('role', 'button');
+  cv.setAttribute('aria-label', '지우개로 개인정보 지우기');
+  cv.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (busy) return;
+    if (!on) { core.playWrong(); say('먼저, 매직 지우개 버튼을 클릭해요.'); return; }
+    var target = px(PHOTOS[pi].box);
+    busy = true;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(target[0], target[1], target[2], target[3]);
+    core.playCorrect();
+    mark.classList.add('is-glow');
+    setTimeout(function () {
+      pi += 1;
+      if (pi === PHOTOS.length) {
+        $('p07Done').classList.remove('is-off');
+        var db = document.querySelector('#p07Done button');
+        if (db) db.focus();
+      } else {
+        renderRound();
+      }
+    }, 2000);
+  });
+
   cv.addEventListener('pointerdown', function (e) {
     if (busy) return;
     e.preventDefault();

@@ -10,7 +10,7 @@
 <style>
 .is-off,.p09-machine .card-btn.is-start.is-off{display:none}
 .p09-machine{position:absolute;left:185px;top:87px;width:1550px;height:826px;box-sizing:border-box;background:linear-gradient(#faf8ff 0,#fff 14%,#fff 36%,#e9eaf2 58%,#d5d7ea 82%,#e4e1f4 100%);border:solid 28px #2a6bd0;border-radius:120px;box-shadow:0 14px 0 0 rgba(63,111,181,.25)}
-.p09-machine .card-btn.is-start{position:absolute;right:100px;bottom:23px;letter-spacing:0.2em;padding-left:10px;z-index:10}
+.p09-machine .card-btn.is-start{position:absolute;right:100px;bottom:-6px;letter-spacing:0;z-index:10}
 .p09-title{position:absolute;left:50%;top:-70px;width:880px;height:120px;margin:0 0 0 -440px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--c-white);border:solid 15px #2a6bd0;border-radius:60px;box-shadow:0 15px 0 0 #e0e7fb;font-family:var(--ff-title);font-size:var(--fs-70);color:#053c85;letter-spacing:-0.05em;gap:10px}
 .p09-title span{color:#266cc8}
 .p09-prompt{position:absolute;left:50px;top:95px;width:1394px;height:146px;box-sizing:border-box;padding:0 46px;display:flex;align-items:center;background:#1c1840;border:solid 12px #eef0ff;box-shadow:0 0 0 2px #8f96cc;border-radius:30px;font-family:var(--ff-title);font-size:var(--fs-60);color:#e9f6ff;letter-spacing:-0.05em;white-space:nowrap}
@@ -113,6 +113,17 @@ Templates.custom = function (page, main, core) {
 
   var dragY = null;
   var soundOnUp = false;
+  joystick.tabIndex = 0;
+  joystick.setAttribute('role', 'button');
+  joystick.setAttribute('aria-label', '레버 당기기');
+  joystick.addEventListener('keydown', function (e) {
+    if (pulled) return;
+    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      core.play('drag');
+      joystick.click();
+    }
+  });
   joystick.addEventListener('pointerdown', function (e) {
     if (pulled) return;
     dragY = e.clientY;

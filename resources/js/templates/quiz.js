@@ -88,7 +88,7 @@ Templates.quiz = function (page, main, core) {
   });
   var wrongPopup = core.popup({
     kind: 'wrong',
-    text: '다시 한번 생각해봐요!',
+    text: '다시 한번 생각해 볼까요?',
     parent: main,
     autoClose: 2000
   });
@@ -266,7 +266,7 @@ Templates.quiz = function (page, main, core) {
       flashHl(q);
       var choice = q.choices && q.choices[i];
       var wrongMsg = (choice && typeof choice === 'object' && choice.wrong) || q.wrong;
-      showWrong(wrongMsg || '다시 한번 생각해봐요!', !!wrongMsg, !!wrongMsg);
+      showWrong(wrongMsg || '다시 한번 생각해 볼까요?', !!wrongMsg, !!wrongMsg);
       return;
     }
     if (found.indexOf(i) > -1) return;
@@ -284,8 +284,11 @@ Templates.quiz = function (page, main, core) {
     var answer = q.answer.split('');
     var wrap = el('div', 'quiz-cs');
     var slotRow = el('div', 'quiz-cs-slots');
-    var slots = chars.map(function (c) {
+    var slots = chars.map(function (c, si) {
       var slot = el('div', 'quiz-cs-slot');
+      slot.tabIndex = 0;
+      slot.setAttribute('role', 'button');
+      slot.setAttribute('aria-label', (si + 1) + '번째 초성 칸 ' + c);
       slot.appendChild(el('span', 'quiz-cs-jamo', c));
       slotRow.appendChild(slot);
       return slot;
@@ -295,17 +298,50 @@ Templates.quiz = function (page, main, core) {
     var perRow = q.cards.length > 8 ? Math.ceil(q.cards.length / 2) : q.cards.length;
     var row = null;
     var nodes = [];
+    var pickedCard = null;
+    function clearPickedCard() {
+      if (pickedCard) {
+        pickedCard.classList.remove('is-key-picked');
+        pickedCard = null;
+      }
+    }
     q.cards.forEach(function (ch, i) {
       if (i % perRow === 0) {
         row = el('div', 'quiz-cs-row');
         tray.appendChild(row);
       }
       var card = el('div', 'quiz-cs-card', ch);
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
       card.dataset.ch = ch;
       row.appendChild(card);
       nodes.push(card);
     });
     wrap.appendChild(tray);
+
+    function placeChosung(card, hit) {
+      if (hit && answer[slots.indexOf(hit)] === card.dataset.ch) {
+        touched = true;
+        clearPickedCard();
+        card.dataset.placed = '1';
+        card.tabIndex = -1;
+        hit.dataset.filled = '1';
+        hit.tabIndex = -1;
+        hit.classList.add('is-lit');
+        hit.appendChild(card);
+        core.play('drag');
+        if (slots.every(function (s) { return s.dataset.filled; })) win();
+        else if (core.usedKeyboard()) {
+          var nxt = nodes.filter(function (n) { return !n.dataset.placed; })[0];
+          if (nxt) nxt.focus();
+        }
+        return true;
+      }
+      void card.offsetWidth;
+      card.classList.add('is-wrong');
+      if (hit) showWrong(q.wrong || '다시 한번 생각해 볼까요?', false, (q.wrong || '').length > 12);
+      return false;
+    }
 
     function slotAt(x, y) {
       var pad = 30 * core.stageScale();
@@ -322,6 +358,18 @@ Templates.quiz = function (page, main, core) {
     }
 
     nodes.forEach(function (card) {
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { clearPickedCard(); return; }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (busy || card.dataset.placed) return;
+        if (pickedCard === card) { clearPickedCard(); return; }
+        clearPickedCard();
+        pickedCard = card;
+        card.classList.add('is-key-picked');
+        var firstEmpty = slots.filter(function (s) { return !s.dataset.filled; })[0];
+        if (firstEmpty) firstEmpty.focus();
+      });
       core.dragCard(card, {
         canStart: function () { return !busy && !card.dataset.placed; },
         onMove: function (ev) {
@@ -331,19 +379,20 @@ Templates.quiz = function (page, main, core) {
         onDrop: function (ev) {
           slots.forEach(function (s) { s.classList.remove('is-over'); });
           var hit = slotAt(ev.clientX, ev.clientY);
-          if (hit && answer[slots.indexOf(hit)] === card.dataset.ch) {
-            touched = true;
-            card.dataset.placed = '1';
-            hit.dataset.filled = '1';
-            hit.classList.add('is-lit');
-            hit.appendChild(card);
-            core.play('drag');
-            if (slots.every(function (s) { return s.dataset.filled; })) win();
-            return;
-          }
-          void card.offsetWidth;
-          card.classList.add('is-wrong');
-          if (hit) showWrong(q.wrong || '다시 한번 생각해봐요!', false, (q.wrong || '').length > 12);
+          placeChosung(card, hit);
+        }
+      });
+    });
+
+    slots.forEach(function (slot) {
+      slot.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (busy || !pickedCard || slot.dataset.filled) return;
+        var c = pickedCard;
+        if (!placeChosung(c, slot)) {
+          clearPickedCard();
+          c.focus();
         }
       });
     });
@@ -384,7 +433,7 @@ Templates.quiz = function (page, main, core) {
           void btn.offsetWidth;
           btn.classList.add('is-wrong');
           flashHl(q);
-          showWrong(q.wrong || '다시 한번 생각해봐요!', !!q.wrong, !!q.wrong);
+          showWrong(q.wrong || '다시 한번 생각해 볼까요?', !!q.wrong, !!q.wrong);
           return;
         }
         if (btn.classList.contains('is-selected')) return;
@@ -423,6 +472,8 @@ Templates.quiz = function (page, main, core) {
     svg.setAttribute('height', '960');
     var leftEls = (q.left || []).map(function (it) {
       var card = el('div', 'quiz-line-item is-left' + (it.tone ? ' is-' + it.tone : ''));
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
       card.dataset.id = it.id;
       card.style.top = it.top + 'px';
       if (it.img) {
@@ -440,6 +491,8 @@ Templates.quiz = function (page, main, core) {
     });
     var rightEls = (q.right || []).map(function (it) {
       var card = el('div', 'quiz-line-item is-right' + (it.tone ? ' is-' + it.tone : ''));
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
       card.dataset.id = it.id;
       card.style.top = it.top + 'px';
       var dot = el('span', 'quiz-line-dot');
@@ -473,11 +526,14 @@ Templates.quiz = function (page, main, core) {
         void l.card.offsetWidth;
         l.card.classList.add('is-wrong');
         r.card.classList.add('is-wrong');
-        showWrong(q.wrong || '다시 한번 생각해봐요!', !!q.wrong, !!q.wrong);
+        showWrong(q.wrong || '다시 한번 생각해 볼까요?', !!q.wrong, !!q.wrong);
         return;
       }
+      l.card.classList.remove('is-key-picked');
       l.card.classList.add('is-matched');
       r.card.classList.add('is-matched');
+      l.card.tabIndex = -1;
+      r.card.tabIndex = -1;
       l.dot.classList.add('is-on');
       r.dot.classList.add('is-on');
       var p1 = centerOf(l.dot);
@@ -491,7 +547,13 @@ Templates.quiz = function (page, main, core) {
       svg.appendChild(line);
       matched += 1;
       if (matched >= leftEls.length) win();
-      else core.play('correct');
+      else {
+        core.play('correct');
+        if (core.usedKeyboard()) {
+          var nxtL = leftEls.filter(function (it) { return !it.card.classList.contains('is-matched'); })[0];
+          if (nxtL) nxtL.card.focus();
+        }
+      }
     }
 
     function inUnionBox(x, y, rectA, rectB) {
@@ -547,13 +609,48 @@ Templates.quiz = function (page, main, core) {
       window.addEventListener('pointercancel', up);
     });
 
+    leftEls.forEach(function (l) {
+      l.card.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeLeft) {
+          activeLeft.card.classList.remove('is-key-picked');
+          if (!activeLeft.card.classList.contains('is-matched')) activeLeft.dot.classList.remove('is-on');
+          activeLeft = null;
+          return;
+        }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (busy || l.card.classList.contains('is-matched')) return;
+        if (activeLeft && activeLeft !== l) {
+          activeLeft.card.classList.remove('is-key-picked');
+          if (!activeLeft.card.classList.contains('is-matched')) activeLeft.dot.classList.remove('is-on');
+        }
+        if (activeLeft === l) {
+          l.card.classList.remove('is-key-picked');
+          l.dot.classList.remove('is-on');
+          activeLeft = null;
+          return;
+        }
+        activeLeft = l;
+        l.card.classList.add('is-key-picked');
+        l.dot.classList.add('is-on');
+        var nxtR = rightEls.filter(function (it) { return !it.card.classList.contains('is-matched'); })[0];
+        if (nxtR) nxtR.card.focus();
+      });
+    });
+
     rightEls.forEach(function (r) {
       r.card.addEventListener('click', function () {
         if (busy || !activeLeft || r.card.classList.contains('is-matched')) return;
         var l = activeLeft;
         activeLeft = null;
+        l.card.classList.remove('is-key-picked');
         if (!l.card.classList.contains('is-matched')) l.dot.classList.remove('is-on');
         matchPair(l, r);
+      });
+      r.card.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        r.card.click();
       });
     });
     return wrap;
@@ -847,7 +944,7 @@ Templates.quiz = function (page, main, core) {
         card.style.top = '';
       },
       onWrong: function () {
-        showWrong(q.wrong || '다시 한번 생각해봐요!', false, false);
+        showWrong(q.wrong || '다시 한번 생각해 볼까요?', false, false);
       },
       onDone: function () {
         win();
@@ -964,8 +1061,9 @@ Templates.quiz = function (page, main, core) {
   }
 
   var wantStep = parseInt(new URLSearchParams(window.location.search).get('step'), 10);
-  if (questions.length > 1 && wantStep >= 1 && wantStep <= questions.length) {
-    index = wantStep - 1;
+  var qStep = typeof page.stepQuestion === 'function' ? page.stepQuestion(wantStep) : wantStep;
+  if (questions.length > 1 && qStep >= 1 && qStep <= questions.length) {
+    index = qStep - 1;
     pos = index;
   }
 

@@ -151,7 +151,59 @@ Templates.custom = function (page, main, core) {
     return x >= r.left - 40 * sc && x <= r.right + 40 * sc && y >= r.top - 32 * sc && y <= r.bottom + 32 * sc;
   }
 
+  var keyPicked = null;
+  function clearKeyPicked() {
+    if (keyPicked) {
+      keyPicked.classList.remove('is-key-picked');
+      keyPicked = null;
+    }
+  }
+  slots.forEach(function (z, idx) {
+    z.tabIndex = 0;
+    z.setAttribute('role', 'button');
+    z.setAttribute('aria-label', '폐포 빈 칸 ' + (idx + 1));
+    z.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && keyPicked) {
+        var prev = keyPicked;
+        clearKeyPicked();
+        prev.focus();
+        return;
+      }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (!keyPicked || !isActive(z)) return;
+      var orig = keyPicked;
+      clearKeyPicked();
+      if (orig.dataset.shape === (stage === 1 ? 'ov' : 'rc')) {
+        core.playCorrect();
+        fill(z, orig.dataset.shape);
+        afterFill();
+        var nextActive = slots.find(function (t) { return isActive(t); });
+        if (nextActive) orig.focus();
+      } else {
+        core.playWrong();
+        orig.focus();
+      }
+    });
+  });
+
   shapes.forEach(function (orig) {
+    orig.tabIndex = 0;
+    orig.setAttribute('role', 'button');
+    orig.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { clearKeyPicked(); return; }
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (dragging || !midPop.el.classList.contains('is-off') || !finModal.classList.contains('is-off')) return;
+      fingerDone = true;
+      core.clearFingers();
+      if (keyPicked === orig) { clearKeyPicked(); return; }
+      clearKeyPicked();
+      keyPicked = orig;
+      orig.classList.add('is-key-picked');
+      var z = slots.find(function (t) { return isActive(t); });
+      if (z) z.focus();
+    });
     orig.addEventListener('pointerdown', function (e) {
       if (dragging || !midPop.el.classList.contains('is-off') || !finModal.classList.contains('is-off')) return;
       e.preventDefault();

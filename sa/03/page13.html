@@ -40,6 +40,9 @@ main{overflow:hidden}
 .p12-banner{position:absolute;left:545px;top:385px;width:1285px;margin:0;text-align:center;z-index:20}
 .p12-banner span{display:inline-block;min-width:655px;box-sizing:border-box;padding:14px 60px;border:solid 9px #e4f4ff;border-radius:80px;background:#043f9b;font-family:var(--ff-title);font-size:var(--fs-76);color:var(--c-white);letter-spacing:-0.03em}
 .p12 .is-off{display:none}
+.p12.is-preview #p12Cards{left:545px;top:158px;right:auto;bottom:auto;width:1285px;height:675px;padding:8px;box-sizing:border-box;clip-path:none;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;overflow-y:auto;pointer-events:auto;z-index:10}
+.p12.is-preview .p12-card{position:static;flex:0 0 auto;pointer-events:auto}
+.p12-preview-bar{position:absolute;left:545px;top:848px;display:flex;gap:12px;z-index:25}
 </style>
 </head>
 <body>
@@ -60,7 +63,7 @@ Templates.custom = function (page, main, core) {
       good: ['상 받은 거 정말 축하해! 열심히 노력했구나.', '그동안 열심히 연습했잖아. 정말 잘했어!', '좋은 결과가 나와서 기쁘겠다. 정말 축하해!', '끝까지 노력해서 상을 받았구나. 정말 멋지다!', '열심히 준비한 만큼 좋은 결과가 나왔네. 축하해!'],
       bad: ['상을 못 받아서 속상하겠다. 다음에는 잘할 거야!', '상 하나 받은 게 뭐가 대단해? 별거 아니잖아.', '다음에는 더 열심히 해서 더 좋은 상을 받아야 해.', '나는 대회에서 상을 받지 못해서 속상해.', '그게 대단한 건가? 잘 모르겠어.'] },
     { say: '내일은 내가 처음<br>발표하는 날이야.<br>너무 긴장돼!',
-      good: ['처음이라 긴장되겠다. 그래도 넌 잘할 수 있어!', '너무 걱정하지 마. 차분히 발표하면 괜찮을 거야.', '열심히 준비했잖아! 자신 있게 발표해 봐!', '긴장해도 괜찮아. 내가 옆에서 응원할게!', '조금 실수해도 괜찮아. 편하게 발표해 봐!'],
+      good: ['처음이라 긴장되겠다. 그래도 넌 잘할 수 있어!', '너무 걱정하지 마. 차분히 발표하면 괜찮을 거야.', '열심히 준비했잖아! 자신 있게 발표해 봐!', '긴장해도 괜찮아.<br>내가 옆에서 응원할게!', '조금 실수해도 괜찮아. 편하게 발표해 봐!'],
       bad: ['발표를 정말 잘했구나! 멋진 발표였어.', '발표하는 게 뭐가 긴장돼? 하나도 어렵지 않잖아.', '사람들 앞에서 실수하면 정말 창피할 것 같아.', '나는 발표할 때 하나도 긴장하지 않아!', '긴장되면 그냥 발표하지 않는 게 좋을 것 같아.'] }
   ];
   var TOTAL_GOOD = 15;
@@ -281,7 +284,36 @@ Templates.custom = function (page, main, core) {
   bowlProbe.src = core.src('img/p13_basket.png');
 
   setGauge();
-  startRound();
+  if (/[?&]preview(=|&|$)/.test(location.search)) {
+    main.classList.add('is-preview');
+    var bar = core.el('div', 'p12-preview-bar');
+    var rBtns = ROUNDS.map(function (_, idx) {
+      var b = core.el('button', 'card-btn', (idx + 1) + '라운드');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        core.playClick();
+        showPreviewRound(idx);
+      });
+      bar.appendChild(b);
+      return b;
+    });
+    function showPreviewRound(idx) {
+      var r = ROUNDS[idx];
+      bubble.innerHTML = r.say;
+      stu.style.backgroundImage = "url('" + core.src('img/p13_guest' + (idx + 1) + '.png') + "')";
+      cardsBox.innerHTML = '';
+      r.good.concat(r.bad).forEach(function (t) {
+        var node = core.el('div', 'p12-card');
+        node.innerHTML = t;
+        cardsBox.appendChild(node);
+      });
+      rBtns.forEach(function (b, i) { b.classList.toggle('is-selected', i === idx); });
+    }
+    main.appendChild(bar);
+    showPreviewRound(0);
+  } else {
+    startRound();
+  }
 };
 </script>
 </body>

@@ -144,11 +144,29 @@ Templates.custom = function (page, main, core) {
       };
       var el = document.createElement('div');
       el.className = 'p02-piece';
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', '퍼즐 조각 ' + (idx + 1));
       el.style.cssText = 'width:' + pw + 'px;height:' + ph + 'px;background-image:' + url(st) + ';background-size:' + IW + 'px ' + IH + 'px;background-position:' + (-(idx % st.cols) * pw) + 'px ' + (-Math.floor(idx / st.cols) * ph) + 'px';
       main.appendChild(el);
       var p = { el: el, idx: idx, home: home, s: s, pw: pw, ph: ph, cols: st.cols, done: false };
       place(p, home.x, home.y, s);
       el.addEventListener('pointerdown', function (e) { grab(e, p); });
+      el.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (p.done || busy || board.classList.contains('is-hint')) return;
+        var br = board.getBoundingClientRect(), sc = scale();
+        var bx = br.left - main.getBoundingClientRect().left, by = br.top - main.getBoundingClientRect().top;
+        var sx = bx / sc + BORDER + (p.idx % p.cols) * p.pw + p.pw / 2;
+        var sy = by / sc + BORDER + Math.floor(p.idx / p.cols) * p.ph + p.ph / 2;
+        drop(p, { x: sx, y: sy });
+        if (p.done) {
+          p.el.tabIndex = -1;
+          var nxt = pieces.find(function (x) { return !x.done; });
+          if (nxt) nxt.el.focus();
+        }
+      });
       pieces.push(p);
     });
   }
@@ -199,6 +217,10 @@ Templates.custom = function (page, main, core) {
       var b = core.cardBtn(t, '', function () { answer(b, k === st.ans); }, { parent: box });
     });
     document.getElementById('p02Quiz').classList.remove('is-off');
+    if (core.usedKeyboard()) {
+      var fb = box.querySelector('button');
+      if (fb) fb.focus();
+    }
   }
 
   function answer(b, ok) {

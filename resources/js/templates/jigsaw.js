@@ -93,6 +93,8 @@ Templates.jigsaw = function (page, main, core) {
     }
 
     function render() {
+      clearTimeout(timer);
+      timer = null;
       var p = puzzles[index];
       guide.say(p.ask, p.pose || page.pose || 'main');
       filled = 0;
@@ -120,6 +122,7 @@ Templates.jigsaw = function (page, main, core) {
         btn.innerHTML = jigSvg(TS, TM, item.edges, item.color, 'tray-' + i) + '<span class="jig-label" style="' + labelBox(TS, TM, item.edges, 0, 0) + '">' + item.piece.text + '</span>';
         btn.style.top = (((item.edges[0] > 0) - (item.edges[2] > 0)) * TS * 0.07).toFixed(1) + 'px';
         btn.addEventListener('click', function () {
+          if (filled >= 4) return;
           if (item.piece.cell === undefined) {
             core.play('wrong');
             btn.classList.remove('is-wrong');
@@ -134,12 +137,17 @@ Templates.jigsaw = function (page, main, core) {
           }
           core.play('correct');
           btn.classList.add('is-used');
+          btn.disabled = true;
           drawCell(item.piece.cell, item.piece.text, item.color);
           filled += 1;
           if (filled === 4) {
             clearTimeout(timer);
             guide.say(p.done);
             nextBtn.classList.remove('is-off');
+            if (core.usedKeyboard()) nextBtn.focus();
+          } else if (core.usedKeyboard()) {
+            var nextPiece = tray.querySelector('.jig-piece:not(.is-used)');
+            if (nextPiece) nextPiece.focus();
           }
         });
         tray.appendChild(btn);
@@ -147,6 +155,8 @@ Templates.jigsaw = function (page, main, core) {
     }
 
     nextBtn.addEventListener('click', function () {
+      clearTimeout(timer);
+      timer = null;
       if (index < puzzles.length - 1) {
         core.playClick();
         index += 1;
@@ -188,13 +198,55 @@ Templates.jigsaw = function (page, main, core) {
     nextBtn.type = 'button';
     playWrap.appendChild(nextBtn);
 
-    var index = 0, filled = 0, timer = null, savedLines = [];
+    var index = 0, filled = 0, timer = null, savedLines = [], picked = null;
 
-    function makeSlot(x, y, edges, text, id) {
+    function clearPicked() {
+      if (picked) {
+        picked.el.classList.remove('is-key-picked');
+        picked = null;
+      }
+    }
+
+    function makeSlot(x, y, edges, text, id, si) {
       var slot = el('div', 'jig-slot');
       slot.style.cssText = 'left:' + (x - TM) + 'px;top:' + (y - TM) + 'px';
       var lblStyle = isDrag ? ('left:' + TM + 'px;top:' + TM + 'px;width:' + TS + 'px;height:' + TS + 'px') : labelBox(TS, TM, edges, 0, 0);
       slot.innerHTML = jigSvg(TS, TM, edges, null, id) + '<span class="jig-label is-hint" style="' + lblStyle + '">' + text + '</span>';
+      if (isDrag) {
+        slot.tabIndex = 0;
+        slot.setAttribute('role', 'button');
+        slot.setAttribute('aria-label', '빈 퍼즐 자리 ' + (si + 1));
+        slot.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          if (!picked || slot.classList.contains('is-filled')) return;
+          var p = puzzles[index];
+          var b = picked.b;
+          var pieceEl = picked.el;
+          if (si === b.i) {
+            pieceEl.dataset.placed = '1';
+            pieceEl.classList.add('is-used');
+            pieceEl.disabled = true;
+            clearPicked();
+            slot.tabIndex = -1;
+            core.play('drag');
+            fillSlot(slot, b.edges, b.color, b.t, 'ff-' + si);
+            filled += 1;
+            if (filled === p.answer.length) complete(p);
+            else {
+              var nxt = piecesBox.querySelector('.jig-free:not(.is-used)');
+              if (nxt) nxt.focus();
+            }
+          } else {
+            core.play('wrong');
+            pieceEl.classList.remove('is-wrong');
+            void pieceEl.offsetWidth;
+            pieceEl.classList.add('is-wrong');
+            clearPicked();
+            pieceEl.focus();
+          }
+        });
+      }
       slotsBox.appendChild(slot);
       return slot;
     }
@@ -230,18 +282,22 @@ Templates.jigsaw = function (page, main, core) {
       btn.addEventListener('click', function () { core.go(page.next); });
       sum.appendChild(btn);
       main.appendChild(sum);
+      if (core.usedKeyboard()) btn.focus();
     }
 
     function render() {
+      clearTimeout(timer);
+      timer = null;
       var p = puzzles[index];
       filled = 0;
+      clearPicked();
       guide.say(p.ask, p.pose || page.pose || 'main');
       sentence.classList.add('is-off');
       nextBtn.classList.add('is-off');
       slotsBox.classList.remove('jig-view-off');
       slotsBox.innerHTML = '';
       p.answer.forEach(function (t, k) {
-        makeSlot(TRAY_X + k * STEP, TRAY_Y, EDGES[k], isDrag ? (k + 1) : t, 'fs-' + k);
+        makeSlot(TRAY_X + k * STEP, TRAY_Y, EDGES[k], isDrag ? (k + 1) : t, 'fs-' + k, k);
       });
       piecesBox.innerHTML = '';
       var spots = shuffle(SPOTS);
@@ -271,11 +327,31 @@ Templates.jigsaw = function (page, main, core) {
             }
             core.playClick();
             pieceEl.classList.add('is-used');
+            pieceEl.disabled = true;
             fillSlot(slotsBox.children[b.i], b.edges, b.color, b.t, 'ff-' + b.i);
             filled += 1;
             if (filled === p.answer.length) complete(p);
+            else if (core.usedKeyboard()) {
+              var nxtP = piecesBox.querySelector('.jig-free:not(.is-used)');
+              if (nxtP) nxtP.focus();
+            }
           });
         } else {
+          pieceEl.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { clearPicked(); return; }
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            if (pieceEl.dataset.placed) return;
+            if (picked && picked.el === pieceEl) {
+              clearPicked();
+              return;
+            }
+            clearPicked();
+            picked = { el: pieceEl, b: b };
+            pieceEl.classList.add('is-key-picked');
+            var firstEmpty = slotsBox.querySelector('.jig-slot:not(.is-filled)');
+            if (firstEmpty) firstEmpty.focus();
+          });
           core.dragCard(pieceEl, {
             canStart: function () { return !pieceEl.dataset.placed; },
             onDrop: function (ev) {
@@ -290,6 +366,8 @@ Templates.jigsaw = function (page, main, core) {
               if (hitIdx === b.i && !slotsBox.children[hitIdx].classList.contains('is-filled')) {
                 pieceEl.dataset.placed = '1';
                 pieceEl.classList.add('is-used');
+                pieceEl.disabled = true;
+                slotsBox.children[hitIdx].tabIndex = -1;
                 core.play('drag');
                 fillSlot(slotsBox.children[hitIdx], b.edges, b.color, b.t, 'ff-' + hitIdx);
                 filled += 1;
@@ -342,13 +420,17 @@ Templates.jigsaw = function (page, main, core) {
           sentence.textContent = text;
           sentence.classList.remove('is-off');
           nextBtn.classList.remove('is-off');
+          if (core.usedKeyboard()) nextBtn.focus();
         }, 400);
       } else {
         nextBtn.classList.remove('is-off');
+        if (core.usedKeyboard()) nextBtn.focus();
       }
     }
 
     nextBtn.addEventListener('click', function () {
+      clearTimeout(timer);
+      timer = null;
       if (index < puzzles.length - 1) {
         core.playClick();
         index += 1;
@@ -357,6 +439,28 @@ Templates.jigsaw = function (page, main, core) {
         showSummary();
       }
     });
-    render();
+    var wantStep = parseInt(new URLSearchParams(location.search).get('step'), 10);
+    var maxStep = puzzles.length * 2 + (page.summary ? 1 : 0);
+    if (wantStep >= 1 && wantStep <= maxStep) {
+      var doneCnt = page.summary && wantStep === maxStep ? puzzles.length : Math.floor((wantStep - 1) / 2);
+      for (var k = 0; k < doneCnt; k++) savedLines.push(puzzles[k].answer.join(' '));
+      if (page.summary && wantStep === maxStep) {
+        showSummary();
+      } else {
+        index = doneCnt;
+        render();
+        if (wantStep % 2 === 0) {
+          puzzles[index].answer.forEach(function (ans) {
+            var plain = ans.replace(/<br\s*\/?>/gi, '').trim();
+            var btn = Array.prototype.find.call(tray.querySelectorAll('.jig-piece:not(.is-used)'), function (el) {
+              return el.textContent.trim() === plain;
+            });
+            if (btn) btn.click();
+          });
+        }
+      }
+    } else {
+      render();
+    }
   }
 };

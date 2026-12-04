@@ -233,9 +233,19 @@ Templates.custom = function (page, main, core) {
     labels.forEach(function (k) {
       var d = DRINKS[k];
       var st = core.el('div', 'p12-st');
+      st.tabIndex = 0;
+      st.setAttribute('role', 'button');
       st.dataset.key = k;
       var traitsHtml = d.lines.map(function (line) { return '<div class="trait-row">' + line + '</div>'; }).join('');
       st.innerHTML = '<div class="sticker-pic"><img src="' + core.src('img/p12_lbl_' + k + '.png') + '" alt=""></div><div class="sticker-info"><span class="sticker-name">' + d.name + '</span><div class="sticker-traits">' + traitsHtml + '</div></div>';
+      st.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (busy) return;
+        core.playClick();
+        if (st.dataset.key === LEVELS[level].bottles[idx][0]) stickAndDrop();
+        else { core.playWrong(); wrongs++; setMg(); }
+      });
       tray.appendChild(st);
     });
   }

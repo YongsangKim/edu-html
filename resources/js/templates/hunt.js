@@ -54,6 +54,9 @@ Templates.hunt = function (page, main, core) {
 
   var pages = (page.finish && page.finish.pages) || [];
   var doneIdx = 0;
+  var lastBtn = null;
+  core.trapModalKey(infoLayer, function () { infoBtn.click(); });
+  core.trapModalKey(doneLayer, function () { doneBtn.click(); });
   function showDone() {
     var p = pages[doneIdx];
     if (!p) { core.go(page.next, { silent: true }); return; }
@@ -61,6 +64,7 @@ Templates.hunt = function (page, main, core) {
     doneBtn.textContent = p.btn || '다음';
     doneBtn.classList.toggle('is-arrow', p.btn === '→');
     doneLayer.classList.remove('is-off');
+    if (core.usedKeyboard()) doneBtn.focus();
   }
 
   doneBtn.addEventListener('click', function () {
@@ -76,7 +80,12 @@ Templates.hunt = function (page, main, core) {
   infoBtn.addEventListener('click', function () {
     core.playClick();
     infoLayer.classList.add('is-off');
-    if (found === items.length) showDone();
+    if (found === items.length) {
+      showDone();
+    } else {
+      var nextObj = main.querySelector('.hunt-obj:not(.is-found)');
+      core.restoreFocus(nextObj || lastBtn, main);
+    }
   });
 
   items.forEach(function (it) {
@@ -90,6 +99,7 @@ Templates.hunt = function (page, main, core) {
     btn.addEventListener('click', function () {
       if (btn.classList.contains('is-found')) return;
       core.playClick();
+      lastBtn = btn;
       btn.classList.add('is-found');
       found += 1;
       var t = it.title != null ? it.title : page.infoTitle;
@@ -99,6 +109,7 @@ Templates.hunt = function (page, main, core) {
       infoLayer.classList.remove('is-off');
       infoTitle.classList.remove('is-small');
       if (infoTitle.offsetHeight > (parseFloat(getComputedStyle(infoTitle).lineHeight) || 100) * 1.5) infoTitle.classList.add('is-small');
+      if (core.usedKeyboard()) infoBtn.focus();
     });
     main.appendChild(btn);
   });
